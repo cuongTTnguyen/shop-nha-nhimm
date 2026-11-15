@@ -4,37 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vòng Quay May Mắn - Nhà Nhimm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- Hiệu ứng Pháo giấy -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         body { background-color: #fcf9f2; }
-        .main-title { font-family: 'Luminari Custom', 'Cinzel Decorative', fantasy, serif; text-align: center; color: #d35400; font-size: 40px; margin-top: 100px; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);}
+        .main-title { font-family: 'Luminari Custom', 'Cinzel Decorative', fantasy, serif; text-align: center; color: #d35400; font-size: 40px; margin-top: 100px; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
         .sub-title { text-align: center; color: #666; font-size: 15px; margin-bottom: 40px; }
 
         .vq-container { max-width: 1100px; margin: 0 auto 50px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-        
-        .wheel-section { background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; border: 3px solid #e0d9c5; position: relative;}
+
+        .wheel-section { background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; border: 3px solid #e0d9c5; position: relative; }
         .wheel-wrapper { position: relative; width: 380px; height: 380px; margin: 0 auto; }
-        
-        /* Viền ngoài của vòng quay */
-        .wheel-border { position: absolute; top: -10px; left: -10px; width: 400px; height: 400px; border-radius: 50%; background: linear-gradient(135deg, #f1c40f, #d35400); box-shadow: 0 5px 20px rgba(0,0,0,0.2); z-index: 1;}
-        
+
+        .wheel-border { position: absolute; top: -10px; left: -10px; width: 400px; height: 400px; border-radius: 50%; background: linear-gradient(135deg, #f1c40f, #d35400); box-shadow: 0 5px 20px rgba(0,0,0,0.2); z-index: 1; }
+
         #wheel-canvas { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 15px rgba(0,0,0,0.2); background: #fff; transition: transform 5s cubic-bezier(0.15, 0.9, 0.15, 1); }
-        
-        /* Kim chỉ nhọn và hướng đúng xuống dưới, tâm xoay ở đỉnh */
+
         .wheel-pointer { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 40px; height: 50px; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23c0392b"><path d="M0 0 H24 L12 24 Z"/></svg>') no-repeat center; z-index: 10; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.4)); transform-origin: top center; }
-        
-        /* Hiệu ứng kim giật tự động thay đổi theo biến CSS */
+
         @keyframes pointer-wiggle {
             0%, 50%, 100% { transform: translateX(-50%) rotate(0deg); }
             25% { transform: translateX(-50%) rotate(calc(-1 * var(--wiggle-angle, 15deg))); }
             75% { transform: translateX(-50%) rotate(var(--wiggle-angle, 15deg)); }
         }
         .pointer-spinning { animation: pointer-wiggle var(--wiggle-speed, 0.1s) ease-in-out infinite; }
-        
-        /* --- BẢNG TIN VÒNG QUAY (LIVE TICKER) --- */
+
+        /* Bảng tin vòng quay (Live Ticker) */
         .ticker-wrap {
             width: 100%; max-width: 1100px; margin: 0 auto 30px auto;
             background: #2c3e50; color: #fff; padding: 0;
@@ -50,65 +46,60 @@
         }
         .ticker-viewport {
             flex: 1; overflow: hidden; white-space: nowrap; padding: 12px 0;
-            /* Tạo mờ 2 bên viền để chữ trôi ra vào nhìn mượt hơn */
             mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
             -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
         }
         .ticker-move {
             display: inline-block; white-space: nowrap;
-            /* Tăng thời gian lên 40s để chữ chạy chậm và êm hơn */
             animation: ticker-anim 40s linear infinite;
         }
         .ticker-move:hover { animation-play-state: paused; cursor: default; }
-        .ticker-item {
-            display: inline-block; margin-right: 50px; font-size: 14px;
-        }
+        .ticker-item { display: inline-block; margin-right: 50px; font-size: 14px; }
         .ticker-item .t-name { color: #3498db; font-weight: bold; }
         .ticker-item .t-prize { color: #f1c40f; font-weight: bold; text-transform: uppercase; }
-        
+
         @keyframes ticker-anim {
             0% { transform: translateX(100%); }
             100% { transform: translateX(-100%); }
         }
 
-        .btn-spin { margin-top: 35px; background: linear-gradient(135deg, #d35400, #c0392b); color: white; border: none; padding: 18px 50px; border-radius: 40px; font-size: 22px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(211,84,0,0.4); transition: 0.3s; width: 80%; text-transform: uppercase; letter-spacing: 2px; border: 2px solid #f1c40f;}
+        .btn-spin { margin-top: 35px; background: linear-gradient(135deg, #d35400, #c0392b); color: white; border: none; padding: 18px 50px; border-radius: 40px; font-size: 22px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(211,84,0,0.4); transition: 0.3s; width: 80%; text-transform: uppercase; letter-spacing: 2px; border: 2px solid #f1c40f; }
         .btn-spin:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 25px rgba(211,84,0,0.5); }
-        .btn-spin:disabled { background: #ccc; border-color: #aaa; cursor: not-allowed; box-shadow: none; transform: none;}
+        .btn-spin:disabled { background: #ccc; border-color: #aaa; cursor: not-allowed; box-shadow: none; transform: none; }
 
-        .allocation-box { background: #fdfaf3; border: 2px dashed #f39c12; padding: 20px; border-radius: 15px; margin-top: 25px; text-align: left;}
+        .allocation-box { background: #fdfaf3; border: 2px dashed #f39c12; padding: 20px; border-radius: 15px; margin-top: 25px; text-align: left; }
         .alloc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        .alloc-pts { font-size: 18px; font-weight: 900; color: #d35400; background: #ffeaa7; padding: 5px 15px; border-radius: 20px;}
-        
-        .prize-alloc-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 8px; background: #fff; border-radius: 8px; border: 1px solid #eee;}
-        .p-name { font-weight: bold; color: #2c3e50; font-size: 14px; flex: 1;}
-        .p-base { font-size: 12px; color: #888; width: 60px; text-align: center;}
-        .p-controls { display: flex; align-items: center; gap: 8px;}
-        .btn-alloc { background: #ecf0f1; border: 1px solid #bdc3c7; border-radius: 5px; width: 26px; height: 26px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; color: #333; transition: 0.2s;}
-        .btn-alloc:hover:not(:disabled) { background: #d35400; color: white; border-color: #d35400;}
-        .btn-alloc:disabled { opacity: 0.3; cursor: not-allowed;}
-        .p-val { font-weight: 900; color: #e74c3c; width: 30px; text-align: center; font-size: 15px;}
-        
-        .btn-save-alloc { width: 100%; background: #27ae60; color: white; padding: 12px; border-radius: 10px; font-weight: bold; border: none; margin-top: 15px; cursor: pointer; font-size: 15px; transition: 0.3s;}
+        .alloc-pts { font-size: 18px; font-weight: 900; color: #d35400; background: #ffeaa7; padding: 5px 15px; border-radius: 20px; }
+
+        .prize-alloc-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 8px; background: #fff; border-radius: 8px; border: 1px solid #eee; }
+        .p-name { font-weight: bold; color: #2c3e50; font-size: 14px; flex: 1; }
+        .p-base { font-size: 12px; color: #888; width: 60px; text-align: center; }
+        .p-controls { display: flex; align-items: center; gap: 8px; }
+        .btn-alloc { background: #ecf0f1; border: 1px solid #bdc3c7; border-radius: 5px; width: 26px; height: 26px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; color: #333; transition: 0.2s; }
+        .btn-alloc:hover:not(:disabled) { background: #d35400; color: white; border-color: #d35400; }
+        .btn-alloc:disabled { opacity: 0.3; cursor: not-allowed; }
+        .p-val { font-weight: 900; color: #e74c3c; width: 30px; text-align: center; font-size: 15px; }
+
+        .btn-save-alloc { width: 100%; background: #27ae60; color: white; padding: 12px; border-radius: 10px; font-weight: bold; border: none; margin-top: 15px; cursor: pointer; font-size: 15px; transition: 0.3s; }
         .btn-save-alloc:hover { background: #2ecc71; }
 
         .tasks-section { background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e0d9c5; }
-        .tasks-section h2 { margin-top: 0; color: #4a6741; border-bottom: 2px solid #eee; padding-bottom: 10px; font-family: 'Montserrat', sans-serif;}
-        
-        .task-list { display: flex; flex-direction: column; gap: 15px; margin-top: 20px;}
+        .tasks-section h2 { margin-top: 0; color: #4a6741; border-bottom: 2px solid #eee; padding-bottom: 10px; font-family: 'Montserrat', sans-serif; }
+
+        .task-list { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
         .task-item { background: #faf9f5; border: 1px solid #eee; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
         .task-info h4 { margin: 0 0 5px 0; color: #2c3e50; }
         .task-info p { margin: 0; font-size: 13px; color: #888; }
-        
-        .btn-do-task { background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.3s;}
+
+        .btn-do-task { background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.3s; }
         .btn-do-task:hover { background: #2980b9; }
         .btn-done { background: #27ae60 !important; cursor: not-allowed; }
 
         .search-task-box { display: flex; gap: 5px; margin-top: 10px; }
         .search-task-box input { padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; }
 
-        .lock-screen { position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.95); z-index:100; display:flex; flex-direction:column; justify-content:center; align-items:center; border-radius: 20px;}
+        .lock-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 20px; }
 
-        /* Style cho Popup thông báo chung thay vì Alert */
         .toast-msg {
             position: fixed; bottom: 30px; right: 30px; background: #34495e; color: white;
             padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
@@ -123,16 +114,19 @@
         .alert-icon { font-size: 70px; margin-bottom: 20px; }
         .icon-win { color: #f1c40f; text-shadow: 0 4px 10px rgba(241, 196, 15, 0.4); }
         .icon-lose { color: #95a5a6; }
-        .alert-title { font-size: 26px; font-weight: 900; color: #2c3e50; margin-bottom: 10px; text-transform: uppercase;}
+        .alert-title { font-size: 26px; font-weight: 900; color: #2c3e50; margin-bottom: 10px; text-transform: uppercase; }
         .alert-msg { font-size: 16px; color: #555; margin-bottom: 30px; line-height: 1.5; }
         .btn-close-alert { background: #d35400; color: white; border: none; padding: 12px 35px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
         .btn-close-alert:hover { background: #c0392b; transform: scale(1.05); }
 
-        @media (max-width: 900px) { .vq-container { grid-template-columns: 1fr; } .wheel-wrapper, .wheel-border { width: 300px; height: 300px; } .wheel-border { top: -8px; left: -8px; width: 316px; height: 316px; } }
+        @media (max-width: 900px) {
+            .vq-container { grid-template-columns: 1fr; }
+            .wheel-wrapper, .wheel-border { width: 300px; height: 300px; }
+            .wheel-border { top: -8px; left: -8px; width: 316px; height: 316px; }
+        }
     </style>
 </head>
 <body class="index-page">
-
     <header id="global-header" class="index-header"></header>
     <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
     <div id="left-sidebar" class="left-sidebar"></div>
@@ -140,7 +134,6 @@
     <h1 class="main-title">VÒNG QUAY MAY MẮN</h1>
     <p class="sub-title">Làm nhiệm vụ hoặc mua hàng để nhận thêm Lượt Quay và Điểm May Mắn!</p>
 
-    <!-- BẢNG TIN LIVE TICKER CHẠY NGANG -->
     <div class="ticker-wrap">
         <div class="ticker-title"><i class="fas fa-bullhorn"></i> TIN MỚI NHẤT</div>
         <div class="ticker-viewport">
@@ -155,8 +148,7 @@
     </div>
 
     <div class="vq-container">
-        
-        <!-- CỘT 1: VÒNG QUAY -->
+        <!-- Cột 1: Vòng quay -->
         <div class="wheel-section">
             <div id="lock-screen" class="lock-screen">
                 <i class="fas fa-lock" style="font-size: 50px; color:#e74c3c; margin-bottom:15px;"></i>
@@ -168,7 +160,6 @@
             <div class="wheel-wrapper">
                 <div class="wheel-border"></div>
                 <div class="wheel-pointer"></div>
-                <!-- Canvas vẽ vòng quay -->
                 <canvas id="wheel-canvas" width="600" height="600"></canvas>
             </div>
 
@@ -182,7 +173,7 @@
                 <p style="font-size:11px; color:#888; margin-top:-5px; margin-bottom:15px;">
                     * Tổng tỉ lệ trúng các phần quà không vượt quá 70% (Luôn có 3 ô Trượt 10%). Nếu bạn bơm điểm quá 70%, hệ thống tự động bòn rút điểm của các quà khác để cân bằng. Điểm đã bấm [Lưu] không thể giảm xuống.
                 </p>
-                
+
                 <div id="alloc-list">
                     <div style="text-align:center; padding:10px; color:#888;"><i class="fas fa-spinner fa-spin"></i> Đang tải danh sách quà...</div>
                 </div>
@@ -191,17 +182,15 @@
             </div>
         </div>
 
-        <!-- CỘT 2: NHIỆM VỤ -->
+        <!-- Cột 2: Nhiệm vụ -->
         <div class="tasks-section">
             <h2><i class="fas fa-clipboard-list"></i> Nhiệm vụ kiếm lượt</h2>
             <div class="task-list" id="task-list-container">
                 <div style="text-align:center; padding:20px; color:#888;"><i class="fas fa-spinner fa-spin"></i> Đang tải nhiệm vụ...</div>
             </div>
         </div>
-
     </div>
 
-    <!-- Tích hợp Toast notification thay vì Alert -->
     <div id="sys-toast" class="toast-msg"></div>
 
     <div id="custom-alert" class="custom-alert-overlay">
@@ -216,15 +205,22 @@
     <footer id="global-footer" class="main-footer"></footer>
 
     <script src="script.js"></script>
+    <script type="module" src="auth-helper.js"></script>
     <script src="layout-helper.js"></script>
 
-    <!-- SCRIPT CHÍNH VÒNG QUAY -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-        const firebaseConfig = { apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0", authDomain: "rootvn-3eeca.firebaseapp.com", projectId: "rootvn-3eeca", storageBucket: "rootvn-3eeca.firebasestorage.app", messagingSenderId: "92355209659", appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e" };
+        const firebaseConfig = {
+            apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
+            authDomain: "rootvn-3eeca.firebaseapp.com",
+            projectId: "rootvn-3eeca",
+            storageBucket: "rootvn-3eeca.firebasestorage.app",
+            messagingSenderId: "92355209659",
+            appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
+        };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
@@ -235,22 +231,25 @@
         let tasks = [];
         let wheelSegments = [];
         let currentRotation = 0;
-        
+
         let tempAllocated = {};
         let tempAvailable = 0;
 
-        // HÀM HỖ TRỢ: Lấy chuỗi ngày hôm nay (VD: 14/08/2026) để kiểm tra Nhiệm vụ Hàng ngày
         function getTodayString() {
             const d = new Date();
-            return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+            return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+        }
+
+        function isDailyTask(taskName = "") {
+            const low = taskName.toLowerCase();
+            return low.includes('mỗi ngày') || low.includes('hằng ngày') || low.includes('hàng ngày') || low.includes('điểm danh');
         }
 
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
                 document.getElementById('lock-screen').style.display = 'none';
-                await fetchUserData();
-                await fetchData();
+                await Promise.all([fetchUserData(), fetchData()]);
             } else {
                 document.getElementById('lock-screen').style.display = 'flex';
             }
@@ -261,11 +260,10 @@
             const snap = await getDoc(userRef);
             if (snap.exists()) {
                 userData = snap.data();
-                if(!userData.allocatedPoints) userData.allocatedPoints = {};
-                if(!userData.wonPrizes) userData.wonPrizes = [];
-                if(!userData.completedTasks) userData.completedTasks = [];
-                // Bổ sung kho lưu trữ nhiệm vụ điểm danh theo ngày
-                if(!userData.dailyTasks) userData.dailyTasks = {}; 
+                if (!userData.allocatedPoints) userData.allocatedPoints = {};
+                if (!userData.wonPrizes) userData.wonPrizes = [];
+                if (!userData.completedTasks) userData.completedTasks = [];
+                if (!userData.dailyTasks) userData.dailyTasks = {};
             } else {
                 userData = { spins: 0, luckyPoints: 0, allocatedPoints: {}, wonPrizes: [], completedTasks: [], dailyTasks: {} };
                 await setDoc(userRef, userData);
@@ -273,23 +271,73 @@
         }
 
         async function fetchData() {
-            const prizeSnap = await getDocs(collection(db, "vong-quay-qua"));
+            const [prizeSnap, taskSnap] = await Promise.all([
+                getDocs(collection(db, "vong-quay-qua")),
+                getDocs(collection(db, "vong-quay-nhiem-vu"))
+            ]);
+
             basePrizes = [];
             prizeSnap.forEach(d => basePrizes.push({ id: d.id, ...d.data() }));
 
-            const taskSnap = await getDocs(collection(db, "vong-quay-nhiem-vu"));
             tasks = [];
             taskSnap.forEach(d => tasks.push({ id: d.id, ...d.data() }));
 
             initAllocationUI();
             updateSpinsUI();
             renderTasks();
-            drawWheel(); 
+            drawWheel();
+            loadLiveTicker();
+        }
+
+        async function loadLiveTicker() {
+            try {
+                const [tkSnap, vqSnap] = await Promise.all([
+                    getDocs(collection(db, "tai-khoan")),
+                    getDocs(collection(db, "users-vong-quay"))
+                ]);
+
+                const emailMap = {};
+                tkSnap.forEach(docSnap => { emailMap[docSnap.id] = docSnap.data().email; });
+
+                const allPrizes = [];
+                const currentYear = new Date().getFullYear();
+
+                vqSnap.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.wonPrizes && data.wonPrizes.length > 0) {
+                        let email = emailMap[docSnap.id] || "Khach***@gmail.com";
+                        if (email.includes('@')) {
+                            const parts = email.split('@');
+                            email = `${parts[0].substring(0, 3)}***@${parts[1]}`;
+                        }
+
+                        data.wonPrizes.forEach(prizeStr => {
+                            const match = prizeStr.match(/(.*?)\s\((\d{1,2})\/(\d{1,2})\)$/);
+                            if (match) {
+                                const time = new Date(currentYear, parseInt(match[3]) - 1, parseInt(match[2])).getTime();
+                                allPrizes.push({ email, prize: match[1], time });
+                            }
+                        });
+                    }
+                });
+
+                allPrizes.sort((a, b) => b.time - a.time);
+                const top3 = allPrizes.slice(0, 3);
+
+                if (top3.length > 0) {
+                    const ticker = document.getElementById('live-ticker');
+                    let html = top3.map(w => `<div class="ticker-item">🎉 Khách hàng <span class="t-name">${w.email}</span> vừa quay trúng <span class="t-prize">[${w.prize}]</span></div>`).join('');
+                    html += `<div class="ticker-item">⭐ Bạn có muốn là người tiếp theo? Hãy thử vận may ngay bên dưới!</div>`;
+                    ticker.innerHTML = html;
+                }
+            } catch (e) {
+                console.log("Lỗi tải Live Ticker:", e);
+            }
         }
 
         function initAllocationUI() {
             tempAvailable = userData.luckyPoints || 0;
-            tempAllocated = JSON.parse(JSON.stringify(userData.allocatedPoints || {})); 
+            tempAllocated = JSON.parse(JSON.stringify(userData.allocatedPoints || {}));
             renderAllocList();
         }
 
@@ -300,12 +348,10 @@
             const list = document.getElementById('alloc-list');
             let html = "";
             basePrizes.forEach(p => {
-                let savedAlloc = userData.allocatedPoints[p.id] || 0;
-                let added = tempAllocated[p.id] || 0;
-                let total = p.prob + added;
-                
-                let disableMinus = added <= savedAlloc ? "disabled" : "";
-                
+                const savedAlloc = userData.allocatedPoints[p.id] || 0;
+                const added = tempAllocated[p.id] || 0;
+                const disableMinus = added <= savedAlloc ? "disabled" : "";
+
                 html += `
                     <div class="prize-alloc-row">
                         <div class="p-name">${p.name}</div>
@@ -321,7 +367,6 @@
             list.innerHTML = html;
         }
 
-        // Hiện Toast Notification đẹp thay vì Alert
         function showToast(msg) {
             const toast = document.getElementById('sys-toast');
             toast.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${msg}`;
@@ -329,66 +374,45 @@
             setTimeout(() => toast.classList.remove('show'), 4000);
         }
 
-        // ==============================================================
-        // THUẬT TOÁN: CÂN BẰNG TỈ LỆ VÒNG QUAY Ở MỨC TỐI ĐA 70%
-        // ==============================================================
         window.changeAlloc = function(prizeId, amt) {
-            let currentAlloc = tempAllocated[prizeId] || 0;
-            let savedAlloc = userData.allocatedPoints[prizeId] || 0;
-            
-            // Xử lý Trừ
-            if(amt < 0) {
-                if(currentAlloc > savedAlloc) {
+            const currentAlloc = tempAllocated[prizeId] || 0;
+            const savedAlloc = userData.allocatedPoints[prizeId] || 0;
+
+            if (amt < 0) {
+                if (currentAlloc > savedAlloc) {
                     tempAllocated[prizeId] = currentAlloc - 1;
                     tempAvailable += 1;
                     renderAllocList();
                 }
-            } 
-            // Xử lý Cộng
-            else {
-                if(tempAvailable > 0) {
-                    let totalProb = 0;
-                    basePrizes.forEach(p => {
-                        totalProb += p.prob + (tempAllocated[p.id] || 0);
-                    });
+            } else if (tempAvailable > 0) {
+                let totalProb = 0;
+                basePrizes.forEach(p => {
+                    totalProb += p.prob + (tempAllocated[p.id] || 0);
+                });
 
-                    // Nếu chưa quá 70% thì cứ cộng thoải mái
-                    if (totalProb < 70) {
+                if (totalProb < 70) {
+                    tempAllocated[prizeId] = currentAlloc + 1;
+                    tempAvailable -= 1;
+                    renderAllocList();
+                } else {
+                    const candidates = basePrizes.filter(p => p.id !== prizeId && (tempAllocated[p.id] || 0) > 0);
+
+                    if (candidates.length > 0) {
+                        candidates.sort((a, b) => (b.prob + (tempAllocated[b.id] || 0)) - (a.prob + (tempAllocated[a.id] || 0)));
+                        const targetToSteal = candidates[0].id;
+
+                        tempAllocated[targetToSteal] -= 1;
                         tempAllocated[prizeId] = currentAlloc + 1;
                         tempAvailable -= 1;
+
                         renderAllocList();
-                    } 
-                    // Nếu đã chạm mốc 70%, đi trộm của phần quà đang có Tỉ lệ bự nhất (nhưng phải trừ đi số đã lưu)
-                    else {
-                        // Lọc các ứng viên: Khác phần quà đang ấn + VÀ Có số điểm có thể bòn rút được (Số đang tạm cộng > số đã khóa)
-                        let candidates = basePrizes.filter(p => 
-                            p.id !== prizeId && (tempAllocated[p.id] || 0) > 0
-                        );
-                        
-                        if (candidates.length > 0) {
-                            // Sắp xếp quà từ to đến nhỏ (ưu tiên đè thằng to nhất xuống)
-                            candidates.sort((a, b) => {
-                                let totalA = a.prob + (tempAllocated[a.id] || 0);
-                                let totalB = b.prob + (tempAllocated[b.id] || 0);
-                                return totalB - totalA; 
-                            });
-                            
-                            let targetToSteal = candidates[0].id;
-                            
-                            // Tiến hành bòn rút điểm và chuyển sang cho quà mới
-                            tempAllocated[targetToSteal] -= 1;
-                            tempAllocated[prizeId] += 1;
-                            tempAvailable -= 1; // Khách vẫn bị mất 1 điểm may mắn đang rảnh
-                            
-                            renderAllocList();
-                            showToast(`Hệ thống đã tự động bòn rút 1% từ quà "${candidates[0].name}" để nhường chỗ cho món bạn vừa chọn!`);
-                        } else {
-                            showToast("Tổng tỉ lệ đã đạt mức trần 70%. Bạn không thể nâng thêm được nữa!");
-                        }
+                        showToast(`Hệ thống đã tự động bòn rút 1% từ quà "${candidates[0].name}" để nhường chỗ cho món bạn vừa chọn!`);
+                    } else {
+                        showToast("Tổng tỉ lệ đã đạt mức trần 70%. Bạn không thể nâng thêm được nữa!");
                     }
                 }
             }
-        }
+        };
 
         window.saveAllocatedPoints = async function() {
             const btn = document.getElementById('btn-save-alloc');
@@ -405,21 +429,21 @@
                 });
                 btn.innerHTML = "<i class='fas fa-check'></i> ĐÃ LƯU & KHÓA TỈ LỆ THÀNH CÔNG";
                 btn.style.background = "#2c3e50";
-                
-                drawWheel(); 
-                
+
+                drawWheel();
+
                 setTimeout(() => {
                     btn.innerHTML = "<i class='fas fa-save'></i> LƯU TỈ LỆ LÊN VÒNG QUAY";
                     btn.style.background = "#27ae60";
                     btn.disabled = false;
-                    renderAllocList(); // Render lại để cập nhật nút trừ bị khóa mờ
+                    renderAllocList();
                 }, 2000);
-            } catch(e) {
+            } catch (e) {
                 showToast("Lỗi lưu dữ liệu!");
                 btn.innerHTML = "LƯU TỈ LỆ LÊN VÒNG QUAY";
                 btn.disabled = false;
             }
-        }
+        };
 
         function updateSpinsUI() {
             document.getElementById('val-spins').innerText = userData.spins;
@@ -436,55 +460,43 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             let totalPrizeProb = 0;
-            let activePrizes = [];
-            
-            basePrizes.forEach(p => {
-                let userAdded = userData.allocatedPoints[p.id] || 0;
-                let actualProb = p.prob + userAdded;
+            const activePrizes = basePrizes.map(p => {
+                const actualProb = p.prob + (userData.allocatedPoints[p.id] || 0);
                 totalPrizeProb += actualProb;
-                activePrizes.push({ id: p.id, name: p.name, color: p.color, prob: actualProb, isMiss: false });
+                return { id: p.id, name: p.name, color: p.color, prob: actualProb, isMiss: false };
             });
 
-            // Luôn đảm bảo 3 ô trượt. Vì phần quà max 70%, nên phần trượt min = 30% (Mỗi ô 10%).
-            let totalMissProb = 100 - totalPrizeProb;
-            if (totalMissProb < 0) totalMissProb = 0; 
-            
-            let missProbPerSegment = totalMissProb / 3;
+            const totalMissProb = Math.max(0, 100 - totalPrizeProb);
+            const missProbPerSegment = totalMissProb / 3;
 
             wheelSegments = [];
-            
-            let chunks = 3;
-            let itemsPerChunk = Math.ceil(activePrizes.length / chunks);
-            
+            const itemsPerChunk = Math.ceil(activePrizes.length / 3);
             let prizeIndex = 0;
-            for(let i=0; i<3; i++) {
-                for(let j=0; j<itemsPerChunk; j++) {
-                    if(prizeIndex < activePrizes.length) {
-                        wheelSegments.push(activePrizes[prizeIndex]);
-                        prizeIndex++;
+
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < itemsPerChunk; j++) {
+                    if (prizeIndex < activePrizes.length) {
+                        wheelSegments.push(activePrizes[prizeIndex++]);
                     }
                 }
-                if(missProbPerSegment > 0) {
+                if (missProbPerSegment > 0) {
                     wheelSegments.push({ name: "Chúc may mắn lần sau", color: "#bdc3c7", prob: missProbPerSegment, isMiss: true });
                 }
             }
-            while(prizeIndex < activePrizes.length) {
-                wheelSegments.push(activePrizes[prizeIndex]);
-                prizeIndex++;
+            while (prizeIndex < activePrizes.length) {
+                wheelSegments.push(activePrizes[prizeIndex++]);
             }
 
-            let sumProb = 0;
-            wheelSegments.forEach(s => sumProb += s.prob);
-            
-            if(sumProb > 0) {
-                wheelSegments.forEach(s => s.drawProb = (s.prob / sumProb) * 100);
+            const sumProb = wheelSegments.reduce((sum, s) => sum + s.prob, 0);
+            if (sumProb > 0) {
+                wheelSegments.forEach(s => { s.drawProb = (s.prob / sumProb) * 100; });
             } else {
-                wheelSegments = [{name:"Lỗi tải quà", color:"#ccc", prob:100, drawProb:100, isMiss:true}];
+                wheelSegments = [{ name: "Lỗi tải quà", color: "#ccc", prob: 100, drawProb: 100, isMiss: true }];
             }
 
             let startAngle = 0;
             wheelSegments.forEach(seg => {
-                let sliceAngle = (seg.drawProb / 100) * 2 * Math.PI;
+                const sliceAngle = (seg.drawProb / 100) * 2 * Math.PI;
                 seg.startAngle = startAngle;
                 seg.endAngle = startAngle + sliceAngle;
 
@@ -504,11 +516,9 @@
                 ctx.textAlign = "right";
                 ctx.fillStyle = seg.isMiss ? "#7f8c8d" : "#ffffff";
                 ctx.font = "bold 24px 'Montserrat', sans-serif";
-                
-                let text = seg.name;
-                if(text.length > 15) text = text.substring(0, 15) + '...';
-                
-                if(!seg.isMiss) {
+
+                const text = seg.name.length > 15 ? `${seg.name.substring(0, 15)}...` : seg.name;
+                if (!seg.isMiss) {
                     ctx.shadowColor = "rgba(0,0,0,0.5)";
                     ctx.shadowBlur = 4;
                 }
@@ -521,7 +531,7 @@
 
         window.startSpin = async function() {
             if (userData.spins <= 0) return;
-            
+
             const btn = document.getElementById('btn-spin');
             btn.disabled = true;
 
@@ -531,127 +541,96 @@
             pointer.style.setProperty('--wiggle-angle', '10deg');
             pointer.style.setProperty('--wiggle-speed', '0.15s');
 
-            setTimeout(() => {
-                pointer.style.setProperty('--wiggle-angle', '25deg');
-                pointer.style.setProperty('--wiggle-speed', '0.08s');
-            }, 400);
-
-            setTimeout(() => {
-                pointer.style.setProperty('--wiggle-angle', '12deg');
-                pointer.style.setProperty('--wiggle-speed', '0.2s');
-            }, 2500);
-
-            setTimeout(() => {
-                pointer.style.setProperty('--wiggle-angle', '4deg');
-                pointer.style.setProperty('--wiggle-speed', '0.4s');
-            }, 4200);
+            setTimeout(() => { pointer.style.setProperty('--wiggle-angle', '25deg'); pointer.style.setProperty('--wiggle-speed', '0.08s'); }, 400);
+            setTimeout(() => { pointer.style.setProperty('--wiggle-angle', '12deg'); pointer.style.setProperty('--wiggle-speed', '0.2s'); }, 2500);
+            setTimeout(() => { pointer.style.setProperty('--wiggle-angle', '4deg'); pointer.style.setProperty('--wiggle-speed', '0.4s'); }, 4200);
 
             userData.spins -= 1;
             await updateDoc(doc(db, "users-vong-quay", currentUser.uid), { spins: userData.spins });
             updateSpinsUI();
 
-            let roll = Math.random() * 100;
+            const roll = Math.random() * 100;
             let currentThresh = 0;
             let wonSegment = null;
 
-            for (let seg of wheelSegments) {
-                currentThresh += seg.prob; 
+            for (const seg of wheelSegments) {
+                currentThresh += seg.prob;
                 if (roll <= currentThresh) {
                     wonSegment = seg;
                     break;
                 }
             }
-            if(!wonSegment) wonSegment = wheelSegments[wheelSegments.length - 1]; 
+            if (!wonSegment) wonSegment = wheelSegments[wheelSegments.length - 1];
 
-            let midAngle = (wonSegment.startAngle + wonSegment.endAngle) / 2;
-            let midAngleDeg = midAngle * (180 / Math.PI);
-            
-            let currentMod = currentRotation % 360;
-            
-            let targetRotation = currentRotation + (360 - currentMod) + (360 * 6) + (270 - midAngleDeg); 
-            currentRotation = targetRotation;
+            const midAngleDeg = ((wonSegment.startAngle + wonSegment.endAngle) / 2) * (180 / Math.PI);
+            const currentMod = currentRotation % 360;
+            currentRotation = currentRotation + (360 - currentMod) + (360 * 6) + (270 - midAngleDeg);
 
-            const canvas = document.getElementById('wheel-canvas');
-            canvas.style.transform = `rotate(${currentRotation}deg)`;
+            document.getElementById('wheel-canvas').style.transform = `rotate(${currentRotation}deg)`;
 
             setTimeout(async () => {
                 pointer.classList.remove('pointer-spinning');
-                
+
                 if (wonSegment.isMiss) {
                     userData.luckyPoints += 1;
                     await updateDoc(doc(db, "users-vong-quay", currentUser.uid), { luckyPoints: userData.luckyPoints });
-                    initAllocationUI(); 
-                    
+                    initAllocationUI();
+
                     showCustomAlert(false, "TRƯỢT RỒI!", "Rất tiếc! Chúc bạn may mắn lần sau. <br>Bạn được hoàn lại <b>1 Điểm may mắn</b> để phục thù!");
                 } else {
-                    let d = new Date();
-                    let dateStr = `${d.getDate()}/${d.getMonth()+1}`;
+                    const d = new Date();
+                    const dateStr = `${d.getDate()}/${d.getMonth() + 1}`;
                     userData.wonPrizes.push(`${wonSegment.name} (${dateStr})`);
-                    
-                    // THUẬT TOÁN: Giảm 1 nửa số % được tăng thêm của món quà vừa trúng
-                    let prizeId = wonSegment.id;
+
+                    const prizeId = wonSegment.id;
                     if (prizeId && userData.allocatedPoints[prizeId] > 0) {
-                        let currentAdded = userData.allocatedPoints[prizeId];
-                        userData.allocatedPoints[prizeId] = Math.floor(currentAdded / 2); // Giảm đi 1 nửa (làm tròn xuống)
+                        userData.allocatedPoints[prizeId] = Math.floor(userData.allocatedPoints[prizeId] / 2);
                     }
-                    
-                    await updateDoc(doc(db, "users-vong-quay", currentUser.uid), { 
+
+                    await updateDoc(doc(db, "users-vong-quay", currentUser.uid), {
                         wonPrizes: userData.wonPrizes,
                         allocatedPoints: userData.allocatedPoints
                     });
-                    
-                    initAllocationUI(); // Reset lại bảng tỉ lệ bên dưới
-                    drawWheel(); // Vẽ lại vòng quay
-                    
+
+                    initAllocationUI();
+                    drawWheel();
+                    loadLiveTicker();
+
                     fireConfetti();
                     showCustomAlert(true, "TRÚNG LỚN DÒ NHA!", `🎉 Bạn đã tuyệt vời quay trúng:<br><strong style="font-size:20px; color:#d35400;">${wonSegment.name}</strong><br><br><span style="font-size:13px;color:#888;">(Hệ thống đã tiêu hao một nửa số % mà bạn đã bơm thêm vào món quà này)</span><br><br>Hãy chụp màn hình lại và inbox Admin Fanpage để nhận quà nhé!`);
                 }
 
                 updateSpinsUI();
-            }, 5100); 
-        }
+            }, 5100);
+        };
 
         function renderTasks() {
             const container = document.getElementById('task-list-container');
+            const todayStr = getTodayString();
             let html = "";
-            let todayStr = getTodayString(); // Lấy ngày hôm nay
 
             tasks.forEach(t => {
-                let taskNameLow = t.name.toLowerCase();
-                // Thuật toán nhận diện Nhiệm vụ Hàng ngày qua từ khóa
-                let isDaily = taskNameLow.includes('mỗi ngày') || taskNameLow.includes('hằng ngày') || taskNameLow.includes('hàng ngày') || taskNameLow.includes('điểm danh');
-                
-                let isDone = false;
-                
-                // Nếu là nhiệm vụ hàng ngày -> Check xem hôm nay đã làm chưa
-                if (isDaily) {
-                    isDone = (userData.dailyTasks && userData.dailyTasks[t.id] === todayStr);
-                } 
-                // Nhiệm vụ thường -> Check xem đã từng làm vĩnh viễn chưa
-                else {
-                    isDone = userData.completedTasks.includes(t.id);
-                }
+                const isDaily = isDailyTask(t.name);
+                const isDone = isDaily
+                    ? (userData.dailyTasks && userData.dailyTasks[t.id] === todayStr)
+                    : userData.completedTasks.includes(t.id);
 
                 let btnHtml = "";
-
                 if (isDone) {
                     btnHtml = `<button class="btn-do-task btn-done" disabled><i class="fas fa-check"></i> Đã nhận</button>`;
-                } else {
-                    // Truyền thêm từ khóa 'this' để truyền chính cái nút bấm đó vào hàm xử lý chống Spam
-                    if (t.type === 'click') {
-                        btnHtml = `<button class="btn-do-task" onclick="window.doTask('${t.id}', '${t.type}', '${t.reward}', null, this)">Nhận ngay</button>`;
-                    } else if (t.type === 'link') {
-                        btnHtml = `<button class="btn-do-task" onclick="window.doTask('${t.id}', '${t.type}', '${t.reward}', '${t.target}', this)">Đi tới trang</button>`;
-                    } else if (t.type === 'search') {
-                        btnHtml = `
-                            <div class="search-task-box">
-                                <input type="text" id="input-${t.id}" placeholder="Nhập keyword web...">
-                                <button class="btn-do-task" onclick="window.doTask('${t.id}', 'search', '${t.reward}', '${t.target}', this)">Gửi</button>
-                            </div>
-                        `;
-                    } else if (t.type === 'buy') {
-                        btnHtml = `<div style="font-size:12px; color:#d35400; font-weight:bold;"><i class="fas fa-magic"></i> Duyệt tự động khi mua hàng</div>`;
-                    }
+                } else if (t.type === 'click') {
+                    btnHtml = `<button class="btn-do-task" onclick="window.doTask('${t.id}', '${t.type}', '${t.reward}', null, this)">Nhận ngay</button>`;
+                } else if (t.type === 'link') {
+                    btnHtml = `<button class="btn-do-task" onclick="window.doTask('${t.id}', '${t.type}', '${t.reward}', '${t.target}', this)">Đi tới trang</button>`;
+                } else if (t.type === 'search') {
+                    btnHtml = `
+                        <div class="search-task-box">
+                            <input type="text" id="input-${t.id}" placeholder="Nhập keyword web...">
+                            <button class="btn-do-task" onclick="window.doTask('${t.id}', 'search', '${t.reward}', '${t.target}', this)">Gửi</button>
+                        </div>
+                    `;
+                } else if (t.type === 'buy') {
+                    btnHtml = `<div style="font-size:12px; color:#d35400; font-weight:bold;"><i class="fas fa-magic"></i> Duyệt tự động khi mua hàng</div>`;
                 }
 
                 html += `
@@ -668,72 +647,54 @@
         }
 
         window.doTask = async function(taskId, type, reward, target, btnEl) {
-            // LỚP BẢO VỆ 1: Khóa cứng nút ngay lập tức để chống Auto-click / Spam tay
             if (btnEl) {
-                if (btnEl.disabled) return; // Nếu đang bị khóa thì chặn luôn
+                if (btnEl.disabled) return;
                 btnEl.disabled = true;
                 btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Xử lý...';
             }
 
-            let numReward = parseInt(reward);
+            const numReward = parseInt(reward);
 
             if (type === 'link') {
                 window.open(target, '_blank');
-                // Chờ hệ thống xử lý xong mới nhả nút
-                await finishTask(taskId, numReward, btnEl); 
-            } 
-            else if (type === 'search') {
-                let val = document.getElementById(`input-${taskId}`).value.trim().toLowerCase();
+                await finishTask(taskId, numReward, btnEl);
+            } else if (type === 'search') {
+                const val = document.getElementById(`input-${taskId}`).value.trim().toLowerCase();
                 if (val === target.toLowerCase()) {
                     await finishTask(taskId, numReward, btnEl);
                 } else {
                     showCustomAlert(false, "SAI TỪ KHÓA", "Từ khóa không chính xác. Hãy dạo quanh web tìm hiểu kỹ nhé!");
-                    // Nếu sai từ khóa thì mở lại nút để khách nhập lại
                     if (btnEl) {
                         btnEl.disabled = false;
                         btnEl.innerHTML = 'Gửi';
                     }
                 }
-            } 
-            else if (type === 'click') {
+            } else if (type === 'click') {
                 await finishTask(taskId, numReward, btnEl);
             }
-        }
+        };
 
         async function finishTask(taskId, reward, btnEl) {
-            // Tìm thông tin task để biết nó là loại gì
             const taskDef = tasks.find(x => x.id === taskId);
-            let taskNameLow = taskDef ? taskDef.name.toLowerCase() : "";
-            let isDaily = taskNameLow.includes('mỗi ngày') || taskNameLow.includes('hằng ngày') || taskNameLow.includes('hàng ngày') || taskNameLow.includes('điểm danh');
-            let todayStr = getTodayString();
+            const isDaily = isDailyTask(taskDef ? taskDef.name : "");
+            const todayStr = getTodayString();
 
-            // LỚP BẢO VỆ 2: Kiểm tra chéo xem khoảnh khắc này khách có đang bị lặp data không
             if (isDaily) {
-                if (userData.dailyTasks && userData.dailyTasks[taskId] === todayStr) {
-                    console.log("Phát hiện spam click: Nhiệm vụ ngày đã xong.");
-                    return; // Ngừng chạy ngay
-                }
+                if (userData.dailyTasks && userData.dailyTasks[taskId] === todayStr) return;
             } else {
-                if (userData.completedTasks.includes(taskId)) {
-                    console.log("Phát hiện spam click: Nhiệm vụ vĩnh viễn đã xong.");
-                    return; // Ngừng chạy ngay
-                }
+                if (userData.completedTasks.includes(taskId)) return;
             }
 
-            // Nếu vượt qua 2 lớp bảo vệ, mới bắt đầu cộng điểm
             userData.spins += reward;
 
             if (isDaily) {
-                // Lưu mốc thời gian của ngày hôm nay vào kho
-                if(!userData.dailyTasks) userData.dailyTasks = {};
+                if (!userData.dailyTasks) userData.dailyTasks = {};
                 userData.dailyTasks[taskId] = todayStr;
             } else {
-                // Lưu vĩnh viễn
                 userData.completedTasks.push(taskId);
             }
 
             try {
-                // Cập nhật lên máy chủ Firebase
                 await updateDoc(doc(db, "users-vong-quay", currentUser.uid), {
                     spins: userData.spins,
                     completedTasks: userData.completedTasks,
@@ -745,7 +706,6 @@
                 renderTasks();
             } catch (error) {
                 console.log("Lỗi mạng khi cộng điểm:", error);
-                // Nếu bị lỗi kết nối, nhả lại nút bấm
                 if (btnEl) {
                     btnEl.disabled = false;
                     btnEl.innerHTML = 'Thử lại';
@@ -756,35 +716,28 @@
         window.showCustomAlert = function(isWin, title, message) {
             const overlay = document.getElementById('custom-alert');
             const icon = document.getElementById('alert-icon');
-            
+
             document.getElementById('alert-title').innerHTML = title;
             document.getElementById('alert-msg').innerHTML = message;
-            
-            if(isWin) {
-                icon.className = "fas fa-gift alert-icon icon-win";
-            } else {
-                icon.className = "fas fa-sad-tear alert-icon icon-lose";
-            }
-            
+            icon.className = isWin ? "fas fa-gift alert-icon icon-win" : "fas fa-sad-tear alert-icon icon-lose";
             overlay.style.display = 'flex';
-        }
+        };
 
         window.closeAlert = function() {
             document.getElementById('custom-alert').style.display = 'none';
-        }
+        };
 
         function fireConfetti() {
-            var duration = 3 * 1000;
-            var animationEnd = Date.now() + duration;
-            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10001 };
+            const duration = 3000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10001 };
+            const randomInRange = (min, max) => Math.random() * (max - min) + min;
 
-            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
-
-            var interval = setInterval(function() {
-                var timeLeft = animationEnd - Date.now();
+            const interval = setInterval(() => {
+                const timeLeft = animationEnd - Date.now();
                 if (timeLeft <= 0) return clearInterval(interval);
-                var particleCount = 50 * (timeLeft / duration);
-                
+                const particleCount = 50 * (timeLeft / duration);
+
                 confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
                 confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
             }, 250);

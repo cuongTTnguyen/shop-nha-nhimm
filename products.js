@@ -10,7 +10,10 @@ const danhSachSanPham = [
         GioiThieu: "Bộ cơ bản, bắt buộc phải mua nếu bạn chưa có bộ ROOT nào cả.",
         ThanhPhan: "Gồm 4 phe: Nữ Bá Tước Mèo, Vương Triều Tổ Chim, Liên Minh Khu Rừng, Vagabond.",
         anh: "https://ledergames.com/cdn/shop/products/1-RootGameBox-Edit-Web.png?height=1024&v=1595294735",
-        anhChiTiet: ["https://ledergames.com/cdn/shop/products/1-RootGameBox-Edit-Web.png?height=1024&v=1595294735", "https://ledergames.com/cdn/shop/products/50-RootBaseGameBoxwGameSetup-Editv2-Web.png?height=1024&v=1617976948"]
+        anhChiTiet: [
+            "https://ledergames.com/cdn/shop/products/1-RootGameBox-Edit-Web.png?height=1024&v=1595294735",
+            "https://ledergames.com/cdn/shop/products/50-RootBaseGameBoxwGameSetup-Editv2-Web.png?height=1024&v=1617976948"
+        ]
     },
     {
         ten: "Root: Riverfolk Expansion",
@@ -22,8 +25,12 @@ const danhSachSanPham = [
         ],
         GioiThieu: "<br><strong>Số người chơi:</strong> Tốt nhất cho nhóm đông (5-6 người). <br><strong> Đặc điểm:</strong> Bổ sung 2 phe Insurgents (ít chiếm đóng), giúp ván đấu nhẹ nhàng, ít va chạm trực tiếp. <br><strong>Điểm cộng:</strong> Thêm bảng Vagabond và 3 nhân vật mới (dễ chơi, ít luật mới). Có thêm chế độ đấu với máy (Mèo Máy).",
         ThanhPhan: "Gồm 2 phe mới - Thương Hội Hải Ly, Giáo Phái Thằn Lằn. Bổ sung 1 Vagabond và Mèo máy 1.",
-        anh: "https://ledergames.com/cdn/shop/products/20-RootRiverfolkBox-Edit-Web.png?v=1595306138", 
-        anhChiTiet: ["https://ledergames.com/cdn/shop/products/20-RootRiverfolkBox-Edit-Web.png?v=1595306138","images/riverfolkRF.png", "images/riverfolkL.png"]
+        anh: "https://ledergames.com/cdn/shop/products/20-RootRiverfolkBox-Edit-Web.png?v=1595306138",
+        anhChiTiet: [
+            "https://ledergames.com/cdn/shop/products/20-RootRiverfolkBox-Edit-Web.png?v=1595306138",
+            "images/riverfolkRF.png",
+            "images/riverfolkL.png"
+        ]
     },
     {
         ten: "Root: Underworld Expansion",
@@ -36,8 +43,11 @@ const danhSachSanPham = [
         GioiThieu: "<br><strong>Số người chơi:</strong> Phù hợp nhóm trung bình (4-5 người). <br><strong> Đặc điểm:</strong> Có Chuột Chũi (Militants) giúp thay thế Mèo/Chim, và Quạ tạo ra nhiều tổ hợp chiến thuật mới. <br><strong>Điểm cộng:</strong> Cực kỳ đáng tiền nhờ có thêm 2 Bản đồ mới và 2 Landmark (Phong cảnh) tạo điểm nhấn cho bàn chơi.",
         ThanhPhan: "Gồm 2 phe mới - Công Quốc Chuột Chũi, Âm Mưu của Bầy Quạ. Bổ sung 2 bản đồ mới và 2 Landmark mới (Phong cảnh).",
         anh: "https://ledergames.com/cdn/shop/products/10-RootUnderworldBox-Edit-Web.png?height=1024&v=1595310452",
-        anhChiTiet: ["https://ledergames.com/cdn/shop/products/10-RootUnderworldBox-Edit-Web.png?height=1024&v=1595310452", "https://ledergames.com/cdn/shop/products/13-RootUnderworldComponentsLake-Edit-Web.png?height=1024&v=1617977143","https://victorypointlgs.com/cdn/shop/products/91vHasof_-L._AC_SL1500_868x700.jpg?v=1600370412"]
-
+        anhChiTiet: [
+            "https://ledergames.com/cdn/shop/products/10-RootUnderworldBox-Edit-Web.png?height=1024&v=1595310452",
+            "https://ledergames.com/cdn/shop/products/13-RootUnderworldComponentsLake-Edit-Web.png?height=1024&v=1617977143",
+            "https://victorypointlgs.com/cdn/shop/products/91vHasof_-L._AC_SL1500_868x700.jpg?v=1600370412"
+        ]
     },
     {
         ten: "Root: Marauder Expansion",
@@ -147,7 +157,7 @@ const danhSachSanPham = [
     },
     {
         ten: "Root: The Exiles and Partisans Deck",
-        tags: ["Pack lẻ","Deck"],
+        tags: ["Pack lẻ", "Deck"],
         bienTheGia: [
             { nhan: "Real", soTien: "600.000đ" },
             { nhan: "DIY", soTien: "170.000đ" },
@@ -220,7 +230,7 @@ const danhSachSanPham = [
         ten: "Root: Minibox",
         tags: ["Pack lẻ", "Fanmade"],
         bienTheGia: [
-            { nhan: "DIY", soTien: "15.000đ/box"}
+            { nhan: "DIY", soTien: "15.000đ/box" }
         ],
         GioiThieu: "Có những hộp nhỏ để đựng thành phần của từng phe riêng biệt, giúp hộp game gọn gàng hơn.",
         ThanhPhan: "Giá chỉ bao gồm 1 box, chọn số lượng và loài để mua.",
@@ -230,7 +240,7 @@ const danhSachSanPham = [
         ten: "Root: Deck Chính Nghĩa & Ngụy Đạo",
         tags: ["Fanmade", "Deck"],
         bienTheGia: [
-            { nhan: "DIY", soTien: "150.000đ"}
+            { nhan: "DIY", soTien: "150.000đ" }
         ],
         GioiThieu: "Bộ bài Fanmade nổi tiếng giúp thay đổi lối chơi.",
         ThanhPhan: "Bao gồm 1 bộ bài in chất lượng cao.",
@@ -240,7 +250,7 @@ const danhSachSanPham = [
         ten: "Root: Deck Bình Minh & Hoàng Hôn",
         tags: ["Fanmade", "Deck"],
         bienTheGia: [
-            { nhan: "DIY", soTien: "200.000đ"}
+            { nhan: "DIY", soTien: "200.000đ" }
         ],
         GioiThieu: "Bộ bài Fanmade nổi tiếng giúp thay đổi lối chơi.",
         ThanhPhan: "Bao gồm 1 bộ bài in chất lượng cao.",
@@ -250,7 +260,7 @@ const danhSachSanPham = [
         ten: "Root: Deck Thuật Sư & Rừng Đen",
         tags: ["Fanmade", "Deck"],
         bienTheGia: [
-            { nhan: "DIY", soTien: "170.000đ"}
+            { nhan: "DIY", soTien: "170.000đ" }
         ],
         GioiThieu: "Bộ bài Fanmade nổi tiếng giúp thay đổi lối chơi.",
         ThanhPhan: "Bao gồm 1 bộ bài in chất lượng cao.",
@@ -260,7 +270,7 @@ const danhSachSanPham = [
         ten: "Root: Deck Tân Binh & Phản Bội",
         tags: ["Fanmade", "Deck"],
         bienTheGia: [
-            { nhan: "DIY", soTien: "200.000đ"}
+            { nhan: "DIY", soTien: "200.000đ" }
         ],
         GioiThieu: "Bộ bài Fanmade nổi tiếng giúp thay đổi lối chơi.",
         ThanhPhan: "Bao gồm 1 bộ bài in chất lượng cao.",
@@ -270,20 +280,18 @@ const danhSachSanPham = [
         ten: "Root: Dark Deck",
         tags: ["Fanmade", "Deck"],
         bienTheGia: [
-            { nhan: "DIY", soTien: "500.000đ"}
+            { nhan: "DIY", soTien: "500.000đ" }
         ],
         GioiThieu: "Bộ bài Fanmade nổi tiếng giúp thay đổi lối chơi.",
         ThanhPhan: "Bao gồm 1 bộ bài in chất lượng cao.",
         anh: "images/DarkDeck.png"
     },
-    // Các phe Fanmade
     {
         ten: "Root FanFaction: Sứ Đồ Axololt",
         tags: ["Fanmade", "FanFaction"],
         bienTheGia: [
-            { nhan: "Bản VIP", soTien: "100.000đ"},            
-            { nhan: "Bản thường", soTien: "85.000đ"}
-
+            { nhan: "Bản VIP", soTien: "100.000đ" },
+            { nhan: "Bản thường", soTien: "85.000đ" }
         ],
         GioiThieu: "<br>Tiết lộ lá bài bạn đã chế tạo để làm hành động. <br>Buff cho các phe khác để nhận vp. <br>KHÔNG THỂ chiến đấu.<br><strong>Thích hợp cho: </strong>Ai muốn chơi phe chill để thắng, giúp đỡ mọi người.",
         ThanhPhan: "Bao gồm thành phần và minibox phe Sứ đồ Axolotl.",
@@ -293,8 +301,8 @@ const danhSachSanPham = [
         ten: "Root FanFaction: Nam Tước Cá Sấu",
         tags: ["Fanmade", "FanFaction"],
         bienTheGia: [
-            { nhan: "Bản VIP", soTien: "200.000đ"},            
-            { nhan: "Bản thường", soTien: "150.000đ"}
+            { nhan: "Bản VIP", soTien: "200.000đ" },
+            { nhan: "Bản thường", soTien: "150.000đ" }
         ],
         GioiThieu: "<br>Tăng slot xây dựng cho vùng đất.<br>Chiếm đóng đất, đứa nào dám đặt nhà hay token zô là xác định chịu khổ sai bởi quy tắc làm việc.<br>Lên điểm dễ dàng bằng việc cuối lượt rút bao nhiêu lá thì nhận bấy nhiêu VP, nhưng bị giới hạn bởi quy tắc làm việc.<br><strong>Thích hợp cho:</strong> Ai muốn chơi phe đi xây dựng chill chill, chiếm đất mà không cần đổ máu, khiến kẻ thù ngậm ngùi chịu thiệt.",
         ThanhPhan: "Bao gồm thành phần và minibox phe Nam Tước Cá Sấu.",
@@ -304,8 +312,8 @@ const danhSachSanPham = [
         ten: "Root FanFaction: Tiên Tri Gật Gù",
         tags: ["Fanmade", "FanFaction"],
         bienTheGia: [
-            { nhan: "Bản VIP", soTien: "200.000đ"},            
-            { nhan: "Bản thường", soTien: "150.000đ"}
+            { nhan: "Bản VIP", soTien: "200.000đ" },
+            { nhan: "Bản thường", soTien: "150.000đ" }
         ],
         GioiThieu: "<br>Thay đổi cách chiến đấu theo mỗi vòng, tạo đột biến cho toàn bản đồ khi chiến đấu.<br>Phe này luôn phòng thủ (lấy xúc xắc nhỏ).<br>Chiến binh mất càng nhiều thì càng mạnh.<br><strong>Thích hợp cho:</strong> Ai muốn chơi phe ít đánh nhau, nhưng thích tạo đột biến. Phá chiến thuật cực mạnh khi thay đổi lối chiến đấu.",
         ThanhPhan: "Bao gồm thành phần và minibox phe Tiên Tri Gật Gù.",
@@ -315,8 +323,8 @@ const danhSachSanPham = [
         ten: "Root FanFaction: Đấu Trường Chân Lý (TFT)",
         tags: ["Fanmade", "FanFaction"],
         bienTheGia: [
-            { nhan: "Bản VIP", soTien: "250.000đ"},            
-            { nhan: "Bản thường", soTien: "200.000đ"}
+            { nhan: "Bản VIP", soTien: "250.000đ" },
+            { nhan: "Bản thường", soTien: "200.000đ" }
         ],
         GioiThieu: "<br>Có các điểm độc đáo của thể loại game Auto chess.<br>Chiến binh chiêu mộ khắp nơi.<br>Cơ chế thăng cấp: 2 chiến binh 1 sao -> 1 chiến binh 2 sao.<br>Mỗi chiến binh 2-3 sao có skill riêng.<br>Chiến binh chết sẽ đặt lại bản đồ trong lượt sau.<br><strong>Thích hợp cho:</strong> Ai muốn chơi phe đánh nhau lẻ tẻ, gây khó chịu phe khác. Ai thích thể loại game Auto chess.",
         ThanhPhan: "Bao gồm thành phần và minibox phe Đấu Trường Chân Lý.",
@@ -326,8 +334,8 @@ const danhSachSanPham = [
         ten: "Root FanFaction: Đảng Phái Nhím Bờm",
         tags: ["Fanmade", "FanFaction"],
         bienTheGia: [
-            { nhan: "Bản VIP", soTien: "250.000đ"},            
-            { nhan: "Bản thường", soTien: "200.000đ"}
+            { nhan: "Bản VIP", soTien: "250.000đ" },
+            { nhan: "Bản thường", soTien: "200.000đ" }
         ],
         GioiThieu: "<br>Điều khiển 1 lúc 2 loại chiến binh khác nhau (trắng và đen).<br>Trắng: là của tất cả phe phòng thủ, VP chạy ngược từ 30 về 0. Có các token buff cho phe phòng thủ.trừ điểm càng nhanh càng tốt.<br>Đen: Cố gắng xây nhà để lấy VP.<br>Khi VP trắng = đen: bỏ VP trắng, buff điểm cho VP đen. Từ giờ Trắng chỉ buff cho Đen, không cho mọi người.Cơ chế đặt chiến binh lên bảng chơi vào lá bài hành động nào, sau đó mới được làm hành động đó. <br>Thứ tự hành động thay đổi, vừa ép phải làm như chim nhưng có thể thay đổi thứ tự <br><strong>Thích hợp cho:</strong> Ai muốn thử phe độ phức tạp cao, cân bằng cả 2 phe 1 lúc.Ai muốn phe siêu độc đáo.",
         ThanhPhan: "Bao gồm thành phần và minibox phe Đảng Phái Nhím Bờm.",
@@ -335,46 +343,45 @@ const danhSachSanPham = [
     }
 ];
 
+let currentProduct = null;
+let selectedLang = "Tiếng Việt";
+
 function hienThiTheoLoai(tagCanLoc = 'tat-ca') {
     const container = document.getElementById('product-grid');
-    let htmlContent = "";
-    let currentProduct = null;
+    if (!container) return;
 
-    const danhSachDaLoc = tagCanLoc === 'tat-ca' 
-        ? danhSachSanPham 
+    const danhSachDaLoc = tagCanLoc === 'tat-ca'
+        ? danhSachSanPham
         : danhSachSanPham.filter(sp => sp.tags.includes(tagCanLoc));
 
+    let htmlContent = "";
     danhSachDaLoc.forEach((sp) => {
-        let giaHTML = "";
-        sp.bienTheGia.forEach(g => {
-            let colorClass = g.nhan.toLowerCase()
-                            .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // Lệnh loại bỏ dấu Tiếng Việt
-                            .replace(/đ/g, "d")
-                            .replace(/\s+/g, '-');
-            giaHTML += `
+        const safeName = sp.ten.replace(/'/g, "\\'");
+        const giaHTML = sp.bienTheGia.map(g => {
+            const colorClass = g.nhan.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d")
+                .replace(/\s+/g, '-');
+            return `
                 <div class="price-row">
                     <span class="price-label ${colorClass}">${g.nhan}</span>
                     <span class="price-value">${g.soTien}</span>
                 </div>
             `;
-        });
-        let tagsHTML = sp.tags.map(t => `<span class="category">${t}</span>`).join(' ');
+        }).join('');
+
+        const tagsHTML = sp.tags.map(t => `<span class="category">${t}</span>`).join(' ');
 
         htmlContent += `
             <div class="product-card">
-                <img src="${sp.anh}" alt="${sp.ten}" 
-                    onclick="openModal('${sp.ten.replace(/'/g, "\\'")}')" 
-                    style="cursor:pointer">
-                
+                <img src="${sp.anh}" alt="${sp.ten}" onclick="openModal('${safeName}')" style="cursor:pointer">
                 <div class="product-info">
-                    <div onclick="openModal('${sp.ten.replace(/'/g, "\\'")}')" style="cursor:pointer">
+                    <div onclick="openModal('${safeName}')" style="cursor:pointer">
                         <div class="tag-container">${tagsHTML}</div>
                         <h3>${sp.ten}</h3>
                         <div class="price-container">${giaHTML}</div>
                     </div>
-
-                    <button class="btn-buy" 
-                            onclick="event.stopPropagation(); openConfigModal('${sp.ten.replace(/'/g, "\\'")}')">
+                    <button class="btn-buy" onclick="event.stopPropagation(); openModal('${safeName}')">
                         Thêm vào giỏ hàng
                     </button>
                 </div>
@@ -388,47 +395,30 @@ function hienThiTheoLoai(tagCanLoc = 'tat-ca') {
 function locSanPham(tag) {
     const buttons = document.querySelectorAll('.filter-btn');
     buttons.forEach(btn => {
-        btn.classList.remove('active');
-        if(btn.innerText === tag || (tag === 'tat-ca' && btn.innerText === 'Tất cả')) {
-            btn.classList.add('active');
-        }
+        btn.classList.toggle('active', btn.innerText === tag || (tag === 'tat-ca' && btn.innerText === 'Tất cả'));
     });
-
     hienThiTheoLoai(tag);
 }
-
-let currentProduct = null;
-let selectedLang = "Tiếng Việt";
 
 function openModal(tenSp) {
     const sp = danhSachSanPham.find(item => item.ten === tenSp);
     if (!sp) return;
-    
+
     currentProduct = sp;
     const modal = document.getElementById('product-modal');
     const body = document.getElementById('modal-body');
     const dsAnh = sp.anhChiTiet || [sp.anh];
 
-    let thumbHTML = '';
-    dsAnh.forEach((imgSrc, index) => {
-        thumbHTML += `
-            <img src="${imgSrc}" 
-                 class="thumb-img ${index === 0 ? 'active' : ''}" 
-                 onclick="changeMainImage(this, '${imgSrc}')"
-                 alt="thumbnail">
-        `;
-    });
-    let variantHTML = '';
-    sp.bienTheGia.forEach((bt, index) => {
-        variantHTML += `
-            <button class="variant-btn ${index === 0 ? 'active' : ''}" 
-                    onclick="selectVariant(this, '${bt.nhan}', '${bt.soTien}')">
-                ${bt.nhan}: ${bt.soTien.toLocaleString()}đ
-            </button>
-        `;
-    });
-    
-    // Gán biến thể mặc định là cái đầu tiên
+    const thumbHTML = dsAnh.map((imgSrc, index) => `
+        <img src="${imgSrc}" class="thumb-img ${index === 0 ? 'active' : ''}" onclick="changeMainImage(this, '${imgSrc}')" alt="thumbnail">
+    `).join('');
+
+    const variantHTML = sp.bienTheGia.map((bt, index) => `
+        <button class="variant-btn ${index === 0 ? 'active' : ''}" onclick="selectVariant(this, '${bt.nhan}', '${bt.soTien}')">
+            ${bt.nhan}: ${bt.soTien.toLocaleString()}đ
+        </button>
+    `).join('');
+
     currentProduct.selectedVariant = sp.bienTheGia[0];
 
     body.innerHTML = `
@@ -437,9 +427,7 @@ function openModal(tenSp) {
                 <div class="main-image-container">
                     <img src="${sp.anh}" alt="${sp.ten}" id="config-img" class="main-display-img" onclick="openFullscreen()">
                 </div>
-                <div class="thumbnail-container">
-                    ${thumbHTML}
-                </div>
+                <div class="thumbnail-container">${thumbHTML}</div>
             </div>
 
             <div class="modal-right">
@@ -449,9 +437,7 @@ function openModal(tenSp) {
                         <p><strong>Giới thiệu:</strong> ${sp.GioiThieu}</p>
                         <p><strong>Thành phần:</strong> ${sp.ThanhPhan}</p>
                     </div>
-                    
                     <hr style="border: 0; border-top: 1px dashed #ddd; margin: 15px 0;">
-
                     <div class="config-section">
                         <p><strong>Ngôn ngữ:</strong></p>
                         <div class="language-options">
@@ -459,42 +445,32 @@ function openModal(tenSp) {
                             <button class="lang-btn" onclick="selectLanguage(this, 'Tiếng Anh')">Tiếng Anh</button>
                         </div>
                     </div>
-
                     <div class="config-section">
                         <p><strong>Loại hàng:</strong></p>
-                        <div id="config-variants" class="variant-options">
-                            ${variantHTML}
-                        </div>
+                        <div id="config-variants" class="variant-options">${variantHTML}</div>
                     </div>
-
                     <div class="config-section">
                         <p><strong>Số lượng:</strong></p>
                         <div class="q-btns">
                             <button class="qty-btn" onclick="changeQty(-1)">-</button>
-                            <input type="number" id="config-qty" value="1" min="1" readonly 
-                                   style="width: 50px; text-align: center; border:none; font-weight:bold;">
+                            <input type="number" id="config-qty" value="1" min="1" readonly style="width: 50px; text-align: center; border:none; font-weight:bold;">
                             <button class="qty-btn" onclick="changeQty(1)">+</button>
                         </div>
                     </div>
                 </div>
-
                 <div class="modal-footer-action">
-                    <button class="btn-confirm-add" onclick="confirmAddToCart()">
-                        🛒 THÊM VÀO GIỎ HÀNG
-                    </button>
+                    <button class="btn-confirm-add" onclick="confirmAddToCart()">🛒 THÊM VÀO GIỎ HÀNG</button>
                 </div>
             </div>
         </div>
     `;
-    
+
     modal.style.display = "block";
     document.body.classList.add('modal-open');
 }
+
 function changeMainImage(el, imgSrc) {
-    // Đổi link ảnh chính
     document.getElementById('config-img').src = imgSrc;
-    
-    // Xử lý class active cho ảnh nhỏ
     document.querySelectorAll('.thumb-img').forEach(img => img.classList.remove('active'));
     el.classList.add('active');
 }
@@ -506,10 +482,9 @@ function closeModal() {
 
 window.onclick = function(event) {
     if (event.target.classList.contains('modal')) {
-        closeModal(); 
-        closeConfigModal();
+        closeModal();
     }
-}
+};
 
 function selectVariant(el, nhan, gia) {
     document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
@@ -524,8 +499,8 @@ function selectLanguage(el, lang) {
 }
 
 function changeQty(num) {
-    let input = document.getElementById('config-qty');
-    let val = parseInt(input.value) + num;
+    const input = document.getElementById('config-qty');
+    const val = parseInt(input.value) + num;
     if (val >= 1) input.value = val;
 }
 
@@ -542,11 +517,11 @@ function confirmAddToCart() {
         anh: currentProduct.anh
     };
 
-    let gioHang = JSON.parse(localStorage.getItem('cart')) || [];
-    const existingIndex = gioHang.findIndex(i => 
+    const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+    const existingIndex = gioHang.findIndex(i =>
         i.ten === cartItem.ten && i.loai === cartItem.loai && i.ngonNgu === cartItem.ngonNgu
     );
-    
+
     if (existingIndex > -1) {
         gioHang[existingIndex].soLuong += qty;
     } else {
@@ -554,34 +529,33 @@ function confirmAddToCart() {
     }
 
     localStorage.setItem('cart', JSON.stringify(gioHang));
-    closeModal(); // Đóng modal gộp
+    closeModal();
     updateCartCount();
 
-    // Hiệu ứng rung icon giỏ hàng
     const cartIcon = document.querySelector('.cart-icon-container');
     if (cartIcon) {
         cartIcon.classList.add('cart-shake');
         setTimeout(() => cartIcon.classList.remove('cart-shake'), 500);
     }
 }
+
 function openFullscreen() {
-    const mainImg = document.getElementById('config-img'); // Lấy ảnh đang hiển thị ở popup
+    const mainImg = document.getElementById('config-img');
     const fullModal = document.getElementById('fullscreen-modal');
     const fullImg = document.getElementById('img-full');
 
     if (mainImg && fullModal && fullImg) {
         fullModal.style.display = "flex";
-        fullImg.src = mainImg.src; // Lấy nguồn từ ảnh hiện tại
-        document.body.style.overflow = "hidden"; // Chặn cuộn trang nền
+        fullImg.src = mainImg.src;
+        document.body.style.overflow = "hidden";
     }
 }
 
-// Hàm đóng ảnh toàn màn hình
 function closeFullscreen() {
     const fullModal = document.getElementById('fullscreen-modal');
     if (fullModal) {
         fullModal.style.display = "none";
-        document.body.style.overflow = "auto"; // Mở lại cuộn trang
+        document.body.style.overflow = "auto";
     }
 }
 
@@ -593,6 +567,7 @@ function updateCartCount() {
         countElement.innerText = tongSoLuong;
     }
 }
+
 document.addEventListener('DOMContentLoaded', () => {
     const cartBtn = document.querySelector('.cart-icon-container');
     if (cartBtn) {
@@ -601,8 +576,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
 window.addEventListener('load', () => {
     hienThiTheoLoai('tat-ca');
     updateCartCount();
 });
-window.onload = () => hienThiTheoLoai('tat-ca');

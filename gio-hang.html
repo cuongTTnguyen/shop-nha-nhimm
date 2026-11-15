@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giỏ hàng & Thanh toán - Shop Nhà Nhimm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         .checkout-container {
             max-width: 1000px;
@@ -59,6 +59,40 @@
             color: #ff4757; background: none; border: none; cursor: pointer; font-size: 18px;
         }
 
+        /* Dòng quà tặng kèm tự động (0đ) trong giỏ */
+        .gift-cart-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            margin-top: 10px;
+            background: #fff9e6;
+            border: 1px dashed #f39c12;
+            border-radius: 10px;
+        }
+        .gift-icon-box {
+            width: 55px; height: 55px;
+            border-radius: 8px;
+            background: #f39c12;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .gift-badge {
+            display: inline-block;
+            background: #e67e22;
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
         .checkout-section {
             background: #fdfaf3;
             padding: 25px;
@@ -83,13 +117,12 @@
             border: 1px dashed #f39c12;
             margin-bottom: 15px;
         }
-        .voucher-box > label { color: #d35400; display: flex; align-items: center; gap: 8px; margin-bottom: 10px;}
-        
+        .voucher-box > label { color: #d35400; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: bold; }
+
         .voucher-list {
             display: flex; flex-direction: column; gap: 8px;
             max-height: 200px; overflow-y: auto; padding-right: 5px;
         }
-        /* Làm đẹp thanh cuộn */
         .voucher-list::-webkit-scrollbar { width: 4px; }
         .voucher-list::-webkit-scrollbar-thumb { background: #f39c12; border-radius: 4px; }
 
@@ -100,9 +133,16 @@
         }
         .voucher-item:hover { border-color: #f39c12; background: #fffdf5; }
         .voucher-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: #d35400; cursor: pointer; }
-        /* Style khi được chọn */
         .voucher-item.selected { background: #f39c12; color: #fff; border-color: #d35400; }
-        
+
+        .voucher-warn-msg {
+            color: #e74c3c;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            display: none;
+        }
+
         .shipping-note-box {
             background: linear-gradient(to right bottom, #fffaf0, #fff5e6);
             padding: 18px;
@@ -124,40 +164,121 @@
         .note-item i { font-size: 18px; color: #e67e22; margin-top: 2px; }
         .note-item ul { margin: 5px 0 0 0; padding-left: 20px; list-style-type: square; }
         .note-item ul li { margin-bottom: 3px; }
-        
+
+        /* Bảng kê chi tiết thanh toán */
+        .price-breakdown {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #e0d9c5;
+            font-size: 14px;
+        }
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        .breakdown-row.discount-row {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .freeship-badge {
+            background: #27ae60;
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
         .total-row {
             display: flex; justify-content: space-between; align-items: center;
-            font-size: 18px; font-weight: bold; margin: 20px 0; padding-top: 15px; border-top: 2px solid #e0d9c5;
+            font-size: 18px; font-weight: bold; margin: 12px 0 20px 0; padding-top: 12px; border-top: 1px dashed #ccc;
         }
         .total-price { color: #ff4757; font-size: 24px; }
-        
+
         .btn-confirm-order {
             width: 100%; padding: 15px; background: #4a6741; color: white; border: none;
             border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s;
         }
-        .btn-confirm-order:hover { background: #ff4757; }
-        
+        .btn-confirm-order:hover:not(:disabled) { background: #ff4757; }
+        .btn-confirm-order:disabled { background: #ccc; cursor: not-allowed; }
+
         .empty-cart { text-align: center; padding: 50px 20px; color: #666; }
+
+        /* Popup VietQR sau khi đặt hàng thành công */
+        .qr-modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+            z-index: 10000; align-items: center; justify-content: center; padding: 15px;
+            backdrop-filter: blur(4px);
+        }
+        .qr-modal-box {
+            background: #fff; max-width: 440px; width: 100%; border-radius: 20px;
+            padding: 25px; text-align: center; border: 3px solid #4a6741;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35); max-height: 92vh; overflow-y: auto;
+            animation: slideDown 0.35s ease;
+        }
+        .qr-modal-title { color: #27ae60; font-size: 22px; font-weight: 800; margin: 0 0 5px 0; }
+        .qr-order-code {
+            display: inline-block; background: #fdfaf3; border: 1px dashed #d35400;
+            color: #d35400; font-weight: bold; padding: 4px 12px; border-radius: 20px;
+            font-size: 14px; margin-bottom: 12px;
+        }
+        .qr-tabs { display: flex; gap: 8px; margin: 12px 0; }
+        .qr-tab-btn {
+            flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #ddd;
+            background: #f9f9f9; font-size: 12px; font-weight: bold; cursor: pointer; color: #555; transition: 0.2s;
+        }
+        .qr-tab-btn.active { background: #4a6741; color: #fff; border-color: #4a6741; }
+        .qr-img-wrapper {
+            background: #fdfaf3; padding: 12px; border-radius: 12px; border: 1px solid #e0d9c5;
+            margin-bottom: 12px;
+        }
+        .qr-img-wrapper img { width: 100%; max-width: 240px; border-radius: 8px; display: block; margin: 0 auto; }
+        .qr-bank-details {
+            background: #f8f9fa; padding: 10px 14px; border-radius: 10px; font-size: 13px;
+            text-align: left; line-height: 1.6; color: #333; margin-bottom: 15px; border: 1px solid #eee;
+        }
+        .qr-actions { display: flex; gap: 10px; }
+        .btn-qr-done {
+            flex: 1; padding: 12px; background: #4a6741; color: #fff; border: none;
+            border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s;
+        }
+        .btn-qr-done:hover { background: #2c3e50; }
+        .btn-qr-chat {
+            flex: 1; padding: 12px; background: #0068ff; color: #fff; border: none;
+            border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px;
+            text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+
+        body.dark-theme .breakdown-row { color: #bdc3c7; }
+        body.dark-theme .gift-cart-item { background: #23313d; border-color: #f39c12; }
+        body.dark-theme .qr-modal-box { background: #1a252f; border-color: #f1c40f; color: #ecf0f1; }
+        body.dark-theme .qr-bank-details, body.dark-theme .qr-img-wrapper { background: #23313d; border-color: #34495e; color: #ecf0f1; }
 
         @media (max-width: 768px) {
             .checkout-container { grid-template-columns: 1fr; }
+            .qr-actions { flex-direction: column; }
         }
     </style>
 </head>
 <body class="index-page">
 
-    <!-- HEADER DÙNG CHUNG -->
     <header id="global-header" class="index-header"></header>
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
+    <div id="left-sidebar" class="left-sidebar"></div>
 
     <div class="checkout-container">
         <!-- Cột Trái: Danh sách Giỏ hàng -->
         <div class="cart-section">
-            <h2 style="margin-top:0; color:#333;"><i class="fas fa-shopping-cart"></i> Giỏ hàng của bạn</h2>
-            <div id="cart-list">
-                <!-- Danh sách sản phẩm sẽ được render ở đây -->
-            </div>
+            <h2 style="margin-top:0;"><i class="fas fa-shopping-cart"></i> Giỏ hàng của bạn</h2>
+            <div id="cart-list"></div>
+            <div id="gift-items-list"></div>
         </div>
 
+        <!-- Cột Phải: Thông tin nhận hàng -->
         <div class="checkout-section">
             <h3><i class="fas fa-shipping-fast"></i> Thông tin nhận hàng</h3>
             <div class="form-group">
@@ -172,20 +293,19 @@
                 <label>Địa chỉ giao hàng *</label>
                 <textarea id="order-address" placeholder="Nhập chi tiết số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."></textarea>
             </div>
-            
+
             <div class="form-group">
                 <label>Ngôn ngữ bản in</label>
                 <input type="text" id="order-language" placeholder="Nếu để trống, tự động chọn Tiếng Việt">
             </div>
 
-            <!-- PHẦN CHỌN NHIỀU VOUCHER -->
+            <!-- Phần chọn Voucher -->
             <div class="voucher-box" id="voucher-container" style="display: none;">
                 <label><i class="fas fa-gift"></i> Quà tặng từ Vòng Quay May Mắn</label>
-                <div class="voucher-list" id="voucher-list">
-                    <!-- Sẽ sinh ra list voucher hoặc dòng chữ báo trống ở đây -->
-                </div>
-                <div style="font-size: 11px; color: #888; margin-top: 8px;">
-                    * <strong>Điều kiện:</strong> Đơn hàng từ 100.000đ trở lên. Mỗi loại quà chỉ được dùng tối đa 1 cái/đơn. Các món quà được tick chọn sẽ tự động biến mất khỏi tài khoản sau khi chốt đơn.
+                <div class="voucher-list" id="voucher-list"></div>
+                <div id="voucher-warn-msg" class="voucher-warn-msg"></div>
+                <div style="font-size: 11px; color: #888; margin-top: 8px; line-height: 1.5;">
+                    * <strong>Điều kiện:</strong> Đơn hàng từ 100.000đ trở lên. Chỉ được áp dụng <strong>1 Voucher giảm giá</strong> cho mỗi đơn (có thể dùng kèm Freeship hoặc quà hiện vật khác). Các quà được chọn sẽ biến mất khỏi tài khoản sau khi chốt đơn.
                 </div>
             </div>
 
@@ -194,10 +314,10 @@
                 <textarea id="order-note" placeholder="Ví dụ: Giao giờ hành chính, bọc chống sốc kỹ..."></textarea>
             </div>
 
-            <!-- GHI CHÚ PHÍ VẬN CHUYỂN -->
+            <!-- Ghi chú phí vận chuyển -->
             <div class="shipping-note-box">
                 <div class="note-title"><i class="fas fa-bullhorn"></i> Thông tin giao hàng cần lưu ý</div>
-                
+
                 <div class="note-item">
                     <i class="fas fa-motorcycle"></i>
                     <div>
@@ -219,6 +339,22 @@
                 </div>
             </div>
 
+            <!-- Bảng kê chi tiết Tạm tính / Phí ship / Giảm giá -->
+            <div class="price-breakdown">
+                <div class="breakdown-row">
+                    <span>Tạm tính tiền hàng:</span>
+                    <strong id="subtotal-amount">0đ</strong>
+                </div>
+                <div class="breakdown-row">
+                    <span>Phí vận chuyển:</span>
+                    <span id="shipping-amount">0đ</span>
+                </div>
+                <div class="breakdown-row discount-row" id="discount-row" style="display: none;">
+                    <span><i class="fas fa-tags"></i> Giảm giá Voucher:</span>
+                    <span id="discount-amount">-0đ</span>
+                </div>
+            </div>
+
             <div class="total-row">
                 <span>Tổng thanh toán:</span>
                 <span class="total-price" id="final-total">0đ</span>
@@ -229,7 +365,47 @@
         </div>
     </div>
 
-    <!-- FOOTER DÙNG CHUNG -->
+    <!-- POPUP XÁC NHẬN ĐƠN HÀNG & MÃ VIETQR ĐỘNG -->
+    <div id="qr-payment-modal" class="qr-modal-overlay">
+        <div class="qr-modal-box">
+            <i class="fas fa-check-circle" style="font-size: 48px; color: #27ae60; margin-bottom: 8px;"></i>
+            <h3 class="qr-modal-title">ĐẶT HÀNG THÀNH CÔNG!</h3>
+            <div class="qr-order-code" id="qr-order-id">Mã đơn: #000000</div>
+            <p style="font-size: 13px; color: #666; margin: 0 0 10px 0;">
+                Bạn có thể quét mã VietQR bên dưới để chuyển khoản nhanh hoặc bấm hoàn tất để thanh toán khi nhận hàng (COD).
+            </p>
+
+            <div class="qr-tabs" id="qr-mode-tabs" style="display: none;">
+                <button type="button" class="qr-tab-btn active" id="tab-qr-full" onclick="window.switchQrMode('full')">
+                    Thanh toán 100% (<span id="lbl-full-amt">0đ</span>)
+                </button>
+                <button type="button" class="qr-tab-btn" id="tab-qr-deposit" onclick="window.switchQrMode('deposit')">
+                    Đặt cọc 50% (<span id="lbl-deposit-amt">0đ</span>)
+                </button>
+            </div>
+
+            <div class="qr-img-wrapper">
+                <img id="vietqr-img" src="" alt="Mã QR Chuyển khoản MB Bank">
+            </div>
+
+            <div class="qr-bank-details">
+                <div>🏦 Ngân hàng: <strong>MB Bank</strong></div>
+                <div>💳 Số tài khoản: <strong>0375772302</strong> (NGUYEN MANH CUONG)</div>
+                <div>💰 Số tiền: <strong style="color:#e74c3c;" id="qr-amount-text">0đ</strong></div>
+                <div>📝 Nội dung CK: <strong style="color:#d35400;" id="qr-memo-text">RootVN</strong></div>
+            </div>
+
+            <div class="qr-actions">
+                <a href="https://zalo.me/0375772302" target="_blank" class="btn-qr-chat">
+                    <i class="fas fa-comment-dots"></i> Nhắn Zalo Admin
+                </a>
+                <button type="button" class="btn-qr-done" onclick="window.location.href='tai-khoan.html'">
+                    Xem Lịch Sử Đơn Hàng <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <footer id="global-footer" class="main-footer"></footer>
 
     <script src="script.js"></script>
@@ -237,7 +413,7 @@
     <script type="module" src="auth-helper.js"></script>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -250,12 +426,13 @@
             appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         let currentUserUid = "khach-vang-lai";
         let userWonPrizes = [];
+        let lastCreatedOrder = { code: "", total: 0 };
 
         onAuthStateChanged(auth, async (user) => {
             if (user) {
@@ -264,55 +441,314 @@
             }
         });
 
-        // HÀM TẢI VOUCHER VÀ RENDER DẠNG DANH SÁCH CHECKBOX
+        // 1. TẢI VOUCHER TỪ VÒNG QUAY MAY MẮN
         async function loadUserVouchers(uid) {
             try {
                 const userVqRef = doc(db, "users-vong-quay", uid);
                 const userVqSnap = await getDoc(userVqRef);
-                
+
                 const voucherContainer = document.getElementById('voucher-container');
                 const voucherList = document.getElementById('voucher-list');
-                
-                // Nếu khách đã đăng nhập, LUÔN HIỆN khu vực hộp Voucher
+
                 voucherContainer.style.display = 'block';
-                
+
                 if (userVqSnap.exists()) {
                     const data = userVqSnap.data();
                     if (data.wonPrizes && data.wonPrizes.length > 0) {
-                        userWonPrizes = data.wonPrizes; // Lưu lại mảng gốc
-                        
-                        let listHtml = '';
-                        userWonPrizes.forEach((prize, idx) => {
-                            // Truyền id/value là chỉ mục (index) để lúc xóa cho chính xác
-                            listHtml += `
-                                <label class="voucher-item" id="v-item-${idx}">
-                                    <input type="checkbox" class="voucher-checkbox" value="${idx}" onchange="document.getElementById('v-item-${idx}').classList.toggle('selected', this.checked)">
-                                    <span><i class="fas fa-ticket-alt"></i> ${prize}</span>
-                                </label>
-                            `;
-                        });
-                        voucherList.innerHTML = listHtml;
-                        return; // Dừng tại đây nếu có quà
+                        userWonPrizes = data.wonPrizes;
+
+                        voucherList.innerHTML = userWonPrizes.map((prize, idx) => `
+                            <label class="voucher-item" id="v-item-${idx}">
+                                <input type="checkbox" class="voucher-checkbox" value="${idx}" onchange="window.onVoucherToggle(${idx}, this)">
+                                <span><i class="fas fa-ticket-alt"></i> ${prize}</span>
+                            </label>
+                        `).join('');
+                        return;
                     }
                 }
-                
-                // Nếu khách không có quà (hoặc chưa từng vào vòng quay)
+
                 voucherList.innerHTML = `
                     <div style="font-size:13px; color:#888; padding: 15px; text-align:center; background:#fff; border-radius:8px; border:1px dashed #ccc;">
                         Bạn chưa có phần quà nào.<br>
                         <a href="vong-quay.html" style="color:#d35400; font-weight:bold; text-decoration:none; display:inline-block; margin-top:5px;">Tham gia Vòng quay may mắn ngay!</a>
                     </div>
                 `;
-            } catch(e) {
+            } catch (e) {
                 console.log("Lỗi tải voucher:", e);
             }
         }
 
-        // HÀM RENDER GIỎ HÀNG TỪ LOCAL STORAGE
+        // Bắt sự kiện khi người dùng tick/bỏ tick Voucher
+        window.onVoucherToggle = function(idx, checkboxEl) {
+            const labelEl = document.getElementById(`v-item-${idx}`);
+            const warnEl = document.getElementById('voucher-warn-msg');
+            const statusMsg = document.getElementById('order-status');
+            warnEl.style.display = "none";
+            warnEl.innerText = "";
+            statusMsg.innerText = "";
+
+            const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+            const tamTinh = gioHang.reduce((sum, item) => sum + (item.gia * item.soLuong), 0);
+
+            if (checkboxEl.checked) {
+                if (tamTinh < 100000) {
+                    checkboxEl.checked = false;
+                    warnEl.style.display = "block";
+                    warnEl.innerText = "⚠️ Đơn hàng phải từ 100.000đ trở lên mới được áp dụng quà tặng!";
+                    return;
+                }
+
+                const checkedBoxes = Array.from(document.querySelectorAll('.voucher-checkbox:checked'));
+                const uniqueNames = new Set();
+                let isDuplicateName = false;
+                let discountVoucherCount = 0;
+
+                checkedBoxes.forEach(cb => {
+                    const rawName = userWonPrizes[parseInt(cb.value)] || "";
+                    const parsed = parseVoucherBenefit(rawName, tamTinh);
+                    const baseKey = parsed.cleanName.toLowerCase();
+
+                    if (uniqueNames.has(baseKey)) isDuplicateName = true;
+                    uniqueNames.add(baseKey);
+
+                    if (parsed.isDiscountVoucher) {
+                        discountVoucherCount++;
+                    }
+                });
+
+                // Quy tắc 1: Chỉ được dùng tối đa 1 Voucher liên quan tới giảm giá
+                if (discountVoucherCount > 1) {
+                    checkboxEl.checked = false;
+                    warnEl.style.display = "block";
+                    warnEl.innerText = "⚠️ Chỉ được áp dụng 1 Voucher giảm giá cho mỗi đơn hàng (ví dụ: không thể dùng chung giảm 50% và 20%)!";
+                    return;
+                }
+
+                // Quy tắc 2: Không dùng trùng 2 quà giống hệt nhau
+                if (isDuplicateName) {
+                    checkboxEl.checked = false;
+                    warnEl.style.display = "block";
+                    warnEl.innerText = "⚠️ Mỗi loại quà tặng cùng tên chỉ được dùng tối đa 1 cái cho mỗi đơn hàng!";
+                    return;
+                }
+            }
+
+            if (labelEl) labelEl.classList.toggle('selected', checkboxEl.checked);
+            calculateOrderSummary();
+        };
+
+        // Hàm hỗ trợ đọc chuỗi tiền tệ từ văn bản (VD: "100k" -> 100000, "50.000đ" -> 50000)
+        function extractMoneyFromText(text) {
+            if (!text) return 0;
+            const kMatch = text.toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*k\b/);
+            if (kMatch) {
+                return Math.round(parseFloat(kMatch[1].replace(',', '.')) * 1000);
+            }
+            const moneyMatch = text.match(/(\d{1,3}(?:[.,]\d{3})+)/);
+            if (moneyMatch) {
+                return parseInt(moneyMatch[1].replace(/[.,]/g, ''), 10) || 0;
+            }
+            const plainNumberMatch = text.match(/(\d{4,})/);
+            if (plainNumberMatch) {
+                return parseInt(plainNumberMatch[1], 10) || 0;
+            }
+            return 0;
+        }
+
+        // 2. HÀM BÓC TÁCH GIÁ TRỊ VOUCHER (CÓ MỨC GIẢM TỐI ĐA & QUÀ TẶNG PHE NGẪU NHIÊN 0Đ)
+        function parseVoucherBenefit(rawPrizeStr, tamTinh) {
+            const cleanName = (rawPrizeStr || "").replace(/\s\(\d{1,2}\/\d{1,2}\)$/, '').trim();
+            const lower = cleanName.toLowerCase();
+
+            // Kiểm tra Freeship
+            const isFreeship = lower.includes('freeship') || lower.includes('free ship') || lower.includes('miễn phí vận chuyển') || lower.includes('mien phi van chuyen');
+
+            // Kiểm tra quà tặng "Lẻ phe ngẫu nhiên" / "Full phe ngẫu nhiên"
+            let giftItemName = null;
+            if (lower.includes('full phe ngẫu nhiên') || lower.includes('full phe ngau nhien')) {
+                giftItemName = "Full phe ngẫu nhiên";
+            } else if (lower.includes('lẻ phe ngẫu nhiên') || lower.includes('le phe ngau nhien')) {
+                giftItemName = "Lẻ phe ngẫu nhiên";
+            }
+
+            // Tách phần mức giảm tối đa nếu có (VD: "... tối đa 100k" hoặc "... max 50.000đ")
+            let maxCap = Infinity;
+            let mainOfferText = cleanName;
+            const maxSplitMatch = cleanName.match(/(.*?)(?:tối đa|toi da|max)\s*(.+)/i);
+            if (maxSplitMatch) {
+                mainOfferText = maxSplitMatch[1].trim();
+                const parsedCap = extractMoneyFromText(maxSplitMatch[2]);
+                if (parsedCap > 0) maxCap = parsedCap;
+            }
+
+            // Kiểm tra giảm theo phần trăm (VD: "Giảm 50% tối đa 100k")
+            const percentMatch = mainOfferText.match(/(\d+)\s*%/);
+            if (percentMatch) {
+                const pct = parseInt(percentMatch[1], 10);
+                if (pct > 0 && pct <= 100) {
+                    const rawDiscount = Math.round((tamTinh * pct) / 100);
+                    const finalDiscount = Math.min(rawDiscount, maxCap);
+                    return {
+                        isFreeship,
+                        isDiscountVoucher: true,
+                        discount: finalDiscount,
+                        giftItemName,
+                        cleanName
+                    };
+                }
+            }
+
+            // Kiểm tra giảm theo số tiền cụ thể (VD: "Giảm 50.000đ", "Giảm 20k")
+            const flatDiscount = extractMoneyFromText(mainOfferText);
+            if (flatDiscount > 0) {
+                const finalDiscount = Math.min(flatDiscount, maxCap);
+                return {
+                    isFreeship,
+                    isDiscountVoucher: true,
+                    discount: finalDiscount,
+                    giftItemName,
+                    cleanName
+                };
+            }
+
+            // Các voucher không giảm tiền (Freeship hoặc Quà hiện vật)
+            return {
+                isFreeship,
+                isDiscountVoucher: false,
+                discount: 0,
+                giftItemName,
+                cleanName
+            };
+        }
+
+        function renderGiftCartItems(giftItems) {
+            const giftContainer = document.getElementById('gift-items-list');
+            if (!giftContainer) return;
+
+            if (!giftItems || giftItems.length === 0) {
+                giftContainer.innerHTML = "";
+                return;
+            }
+
+            giftContainer.innerHTML = giftItems.map(gift => `
+                <div class="gift-cart-item">
+                    <div class="gift-icon-box"><i class="fas fa-gift"></i></div>
+                    <div class="cart-item-info">
+                        <span class="gift-badge">Quà tặng từ Vòng Quay</span>
+                        <div class="cart-item-title">${gift.ten}</div>
+                        <div class="cart-item-variant">Loại: ${gift.loai} • SL: 1</div>
+                    </div>
+                    <div class="cart-item-price" style="color: #27ae60; font-size: 16px;">0đ</div>
+                </div>
+            `).join('');
+        }
+
+        function calculateOrderSummary() {
+            const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+            const subtotalEl = document.getElementById('subtotal-amount');
+            const shippingEl = document.getElementById('shipping-amount');
+            const discountRow = document.getElementById('discount-row');
+            const discountEl = document.getElementById('discount-amount');
+            const finalTotalEl = document.getElementById('final-total');
+
+            if (gioHang.length === 0) {
+                subtotalEl.innerText = "0đ";
+                shippingEl.innerText = "0đ";
+                discountRow.style.display = "none";
+                finalTotalEl.innerText = "0đ";
+                renderGiftCartItems([]);
+                return { tamTinh: 0, phiShip: 0, giamGia: 0, tongCong: 0, isFreeship: false, selectedVouchers: [], indicesToRemove: [], giftProducts: [] };
+            }
+
+            let tamTinh = 0;
+            let eligibleFreeshipSubtotal = 0;
+
+            gioHang.forEach(sp => {
+                const itemTotal = (sp.gia || 0) * (sp.soLuong || 1);
+                tamTinh += itemTotal;
+
+                const loaiLow = (sp.loai || "").toLowerCase();
+                if (!loaiLow.includes('real') && !loaiLow.includes('fake')) {
+                    eligibleFreeshipSubtotal += itemTotal;
+                }
+            });
+
+            let isFreeship = eligibleFreeshipSubtotal >= 1000000;
+            let giamGia = 0;
+            const selectedVouchers = [];
+            const indicesToRemove = [];
+            const giftProducts = [];
+
+            const checkedBoxes = document.querySelectorAll('.voucher-checkbox:checked');
+            if (tamTinh >= 100000) {
+                checkedBoxes.forEach(cb => {
+                    const idx = parseInt(cb.value);
+                    const rawPrize = userWonPrizes[idx];
+                    if (rawPrize) {
+                        indicesToRemove.push(idx);
+                        selectedVouchers.push(rawPrize);
+                        const benefit = parseVoucherBenefit(rawPrize, tamTinh);
+                        if (benefit.isFreeship) isFreeship = true;
+                        giamGia += benefit.discount;
+
+                        if (benefit.giftItemName) {
+                            giftProducts.push({
+                                ten: benefit.giftItemName,
+                                loai: "Quà tặng Voucher (0đ)",
+                                gia: 0,
+                                giaGocChu: "0đ",
+                                soLuong: 1,
+                                anh: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUasrlZDK2aoQln8Y41Occ8yWOU5hq39ciRQ&s"
+                            });
+                        }
+                    }
+                });
+            } else if (checkedBoxes.length > 0) {
+                checkedBoxes.forEach(cb => {
+                    cb.checked = false;
+                    const lbl = document.getElementById(`v-item-${cb.value}`);
+                    if (lbl) lbl.classList.remove('selected');
+                });
+            }
+
+            renderGiftCartItems(giftProducts);
+
+            const phiShip = isFreeship ? 0 : 30000;
+            if (giamGia > tamTinh) giamGia = tamTinh;
+            const tongCong = Math.max(0, tamTinh + phiShip - giamGia);
+
+            subtotalEl.innerText = tamTinh.toLocaleString('vi-VN') + "đ";
+            if (isFreeship) {
+                shippingEl.innerHTML = `<span class="freeship-badge">FREESHIP</span><del style="color:#aaa; font-size:12px;">30.000đ</del> <strong style="color:#27ae60;">0đ</strong>`;
+            } else {
+                shippingEl.innerHTML = `<strong>30.000đ</strong>`;
+            }
+
+            if (giamGia > 0) {
+                discountRow.style.display = "flex";
+                discountEl.innerText = `-${giamGia.toLocaleString('vi-VN')}đ`;
+            } else {
+                discountRow.style.display = "none";
+            }
+
+            finalTotalEl.innerText = tongCong.toLocaleString('vi-VN') + "đ";
+
+            return { tamTinh, phiShip, giamGia, tongCong, isFreeship, selectedVouchers, indicesToRemove, giftProducts };
+        }
+
+        function updateHeaderCartCount() {
+            const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+            const tongSoLuong = gioHang.reduce((total, item) => total + (item.soLuong || 0), 0);
+            const countElement = document.getElementById('cart-count');
+            if (countElement) countElement.innerText = tongSoLuong;
+        }
+
+        // 3. RENDER DANH SÁCH GIỎ HÀNG
         function renderCart() {
             const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
             const container = document.getElementById('cart-list');
-            
+            const submitBtn = document.getElementById('btn-submit-order');
+
             if (gioHang.length === 0) {
                 container.innerHTML = `
                     <div class="empty-cart">
@@ -320,28 +756,19 @@
                         <p>Giỏ hàng của bạn đang trống.</p>
                         <a href="san-pham.html" style="color: #4a6741; font-weight: bold; text-decoration:none;">Quay lại cửa hàng</a>
                     </div>`;
-                document.getElementById('final-total').innerText = "0đ";
-                document.getElementById('btn-submit-order').disabled = true;
-                document.getElementById('btn-submit-order').style.background = "#ccc";
+                submitBtn.disabled = true;
+                calculateOrderSummary();
                 return;
             }
 
-            document.getElementById('btn-submit-order').disabled = false;
-            document.getElementById('btn-submit-order').style.background = "#4a6741";
+            submitBtn.disabled = false;
 
             let htmlContent = "";
-            let tongTien = 0;
-
             gioHang.forEach((sp, index) => {
-                let giaHienThi = sp.giaGocChu || (sp.gia.toLocaleString('vi-VN') + "đ");
-                
-                let phanGiaHtml = giaHienThi;
-                if(sp.giaCuHienThi && sp.giaCuHienThi !== "") {
-                    phanGiaHtml = `<span style="text-decoration:line-through; color:#999; font-size:12px; margin-right:5px;">${sp.giaCuHienThi}</span> <span style="color:#e74c3c;">${giaHienThi}</span>`;
-                }
-
-                let thanhTien = sp.gia * sp.soLuong;
-                tongTien += thanhTien;
+                const giaHienThi = sp.giaGocChu || (sp.gia.toLocaleString('vi-VN') + "đ");
+                const phanGiaHtml = (sp.giaCuHienThi && sp.giaCuHienThi !== "")
+                    ? `<span style="text-decoration:line-through; color:#999; font-size:12px; margin-right:5px;">${sp.giaCuHienThi}</span> <span style="color:#e74c3c;">${giaHienThi}</span>`
+                    : giaHienThi;
 
                 htmlContent += `
                     <div class="cart-item">
@@ -364,32 +791,65 @@
             });
 
             container.innerHTML = htmlContent;
-            document.getElementById('final-total').innerText = tongTien.toLocaleString('vi-VN') + "đ";
+            calculateOrderSummary();
         }
 
         window.changeCartQty = function(index, amount) {
-            let gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+            const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
             gioHang[index].soLuong += amount;
             if (gioHang[index].soLuong <= 0) gioHang.splice(index, 1);
             localStorage.setItem('cart', JSON.stringify(gioHang));
             renderCart();
-            if(typeof updateCartCount === 'function') updateCartCount();
+            updateHeaderCartCount();
         };
 
         window.removeCartItem = function(index) {
-            let gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+            const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
             gioHang.splice(index, 1);
             localStorage.setItem('cart', JSON.stringify(gioHang));
             renderCart();
-            if(typeof updateCartCount === 'function') updateCartCount();
+            updateHeaderCartCount();
         };
+
+        // 4. HIỂN THỊ POPUP MÃ VIETQR ĐỘNG SAU KHI CHỐT ĐƠN
+        window.switchQrMode = function(mode) {
+            const isDeposit = mode === 'deposit';
+            document.getElementById('tab-qr-full').classList.toggle('active', !isDeposit);
+            document.getElementById('tab-qr-deposit').classList.toggle('active', isDeposit);
+
+            const amount = isDeposit ? Math.ceil(lastCreatedOrder.total / 2) : lastCreatedOrder.total;
+            const memo = isDeposit ? `Coc 50% don ${lastCreatedOrder.code}` : `Thanh toan don ${lastCreatedOrder.code}`;
+
+            document.getElementById('qr-amount-text').innerText = amount.toLocaleString('vi-VN') + "đ";
+            document.getElementById('qr-memo-text').innerText = memo;
+            document.getElementById('vietqr-img').src =
+                `https://img.vietqr.io/image/MB-0375772302-compact2.jpg?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=NGUYEN%20MANH%20CUONG`;
+        };
+
+        function showVietQrModal(orderCode, finalTotal) {
+            lastCreatedOrder = { code: orderCode, total: finalTotal };
+            document.getElementById('qr-order-id').innerText = `Mã đơn: #${orderCode}`;
+
+            const tabsContainer = document.getElementById('qr-mode-tabs');
+            if (finalTotal >= 1000000) {
+                tabsContainer.style.display = 'flex';
+                document.getElementById('lbl-full-amt').innerText = finalTotal.toLocaleString('vi-VN') + 'đ';
+                document.getElementById('lbl-deposit-amt').innerText = Math.ceil(finalTotal / 2).toLocaleString('vi-VN') + 'đ';
+            } else {
+                tabsContainer.style.display = 'none';
+            }
+
+            window.switchQrMode('full');
+            document.getElementById('qr-payment-modal').style.display = 'flex';
+        }
 
         document.addEventListener('DOMContentLoaded', renderCart);
 
+        // 5. XỬ LÝ CHỐT ĐƠN HÀNG
         document.getElementById('btn-submit-order').addEventListener('click', async () => {
             const btn = document.getElementById('btn-submit-order');
             const statusMsg = document.getElementById('order-status');
-            
+
             if (currentUserUid === "khach-vang-lai") {
                 statusMsg.style.color = "#ff4757";
                 statusMsg.innerText = "Bạn cần đăng nhập tài khoản để chốt đơn hàng!";
@@ -399,12 +859,11 @@
             }
 
             const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
-
             const ten = document.getElementById('order-name').value.trim();
             const sdt = document.getElementById('order-phone').value.trim();
             const diaChi = document.getElementById('order-address').value.trim();
             let ghiChu = document.getElementById('order-note').value.trim();
-            
+
             const ngonNguInput = document.getElementById('order-language').value.trim();
             const ngonNgu = ngonNguInput !== "" ? ngonNguInput : "Tiếng Việt";
 
@@ -415,57 +874,28 @@
             }
             if (gioHang.length === 0) return;
 
-            const tongTien = gioHang.reduce((total, item) => total + (item.gia * item.soLuong), 0);
+            const summary = calculateOrderSummary();
+            const { tamTinh, phiShip, giamGia, tongCong, selectedVouchers, indicesToRemove, giftProducts } = summary;
 
-            // KIỂM TRA CÁC VOUCHER ĐƯỢC CHỌN (HỖ TRỢ CHỌN NHIỀU)
-            const checkedBoxes = document.querySelectorAll('.voucher-checkbox:checked');
-            let selectedVoucherNames = [];
-            let indicesToRemove = [];
+            // Gộp sản phẩm khách mua + sản phẩm quà tặng từ Voucher (0đ) vào danh sách sản phẩm của đơn hàng
+            const danhSachSanPhamDayDu = [...gioHang, ...giftProducts];
 
-            // THÊM ĐIỀU KIỆN SỬ DỤNG VOUCHER
-            if (checkedBoxes.length > 0) {
-                if (tongTien < 100000) {
-                    statusMsg.style.color = "#ff4757";
-                    statusMsg.innerText = "Đơn hàng phải từ 100.000đ trở lên mới được áp dụng quà tặng!";
-                    return;
-                }
-
-                let uniqueVouchers = new Set();
-                let isDuplicate = false;
-                checkedBoxes.forEach(cb => {
-                    let fullVName = userWonPrizes[parseInt(cb.value)];
-                    // Tách lấy tên gốc, bỏ đi cái ngày tháng trong ngoặc đơn ở cuối (Ví dụ: Giảm 50k (14/8) -> Giảm 50k)
-                    let baseName = fullVName.replace(/\s\(\d{1,2}\/\d{1,2}\)$/, '').trim();
-                    
-                    if (uniqueVouchers.has(baseName)) isDuplicate = true;
-                    uniqueVouchers.add(baseName);
-                });
-
-                if (isDuplicate) {
-                    statusMsg.style.color = "#ff4757";
-                    statusMsg.innerText = "Mỗi loại quà tặng (cùng tên) chỉ được sử dụng tối đa 1 cái cho mỗi đơn hàng!";
-                    return;
-                }
+            const noteParts = [`Ngôn ngữ: ${ngonNgu}`];
+            if (selectedVouchers.length > 0) {
+                noteParts.push(`[DÙNG QUÀ: ${selectedVouchers.join(' + ')}${giamGia > 0 ? ` (-${giamGia.toLocaleString('vi-VN')}đ)` : ''}]`);
             }
+            noteParts.push(`[Ship: ${phiShip === 0 ? 'Freeship 0đ' : '30.000đ'}]`);
+            if (ghiChu) noteParts.push(ghiChu);
 
-            checkedBoxes.forEach(cb => {
-                let idx = parseInt(cb.value);
-                indicesToRemove.push(idx);
-                selectedVoucherNames.push(userWonPrizes[idx]);
-            });
+            const ghiChuMoi = noteParts.join(' | ');
 
-            // Nếu khách có tích chọn quà, gộp tất cả tên quà lại gắn vào Note
-            if (selectedVoucherNames.length > 0) {
-                ghiChu = `[DÙNG QUÀ: ${selectedVoucherNames.join(' + ')}] ` + ghiChu;
-            }
-
-            const ghiChuMoi = `Ngôn ngữ: ${ngonNgu} | ${ghiChu}`;
-
-            // Đóng gói dữ liệu đơn hàng
             const donHangMoi = {
                 khachHang: { ten, sdt, diaChi, ghiChu: ghiChuMoi },
-                sanPham: gioHang,
-                tongTien: tongTien,
+                sanPham: danhSachSanPhamDayDu,
+                tamTinh,
+                phiShip,
+                giamGiaVoucher: giamGia,
+                tongTien: tongCong,
                 trangThai: "Đang xem xét",
                 ngayDat: serverTimestamp(),
                 uidKhachHang: currentUserUid
@@ -475,60 +905,55 @@
             btn.disabled = true;
 
             try {
-                // 1. Lưu đơn hàng vào Firebase
                 const docRef = await addDoc(collection(db, "don-hang"), donHangMoi);
-                localStorage.removeItem('cart'); // Xóa giỏ hàng
+                const shortCode = docRef.id.substring(0, 6).toUpperCase();
+                localStorage.removeItem('cart');
+                updateHeaderCartCount();
 
-                // 2. XÓA VOUCHER NẾU CÓ DÙNG
+                // Xóa các voucher đã sử dụng khỏi tài khoản
                 if (indicesToRemove.length > 0) {
                     try {
-                        // Phải sort giảm dần để khi splice(index, 1) không bị nhảy mảng làm sai index các item sau
                         indicesToRemove.sort((a, b) => b - a);
-                        indicesToRemove.forEach(idx => {
-                            userWonPrizes.splice(idx, 1);
-                        });
-                        
-                        // Cập nhật lại kho đồ lên Firebase
+                        indicesToRemove.forEach(idx => userWonPrizes.splice(idx, 1));
                         await updateDoc(doc(db, "users-vong-quay", currentUserUid), {
                             wonPrizes: userWonPrizes
                         });
-                    } catch(e) { console.log("Lỗi xóa voucher:", e); }
+                    } catch (e) {
+                        console.log("Lỗi xóa voucher:", e);
+                    }
                 }
-                
-                // 3. CODE BÁO ĐƠN VỀ TELEGRAM
-                const TELEGRAM_BOT_TOKEN = "8789078737:AAHZOc0oaB2e14KJy6fXUnvpXySUyuKQ_F0"; 
-                const TELEGRAM_CHAT_ID = "8861648351"; 
 
-                const teleMsg = 
+                // Gửi thông báo đơn hàng mới về Telegram qua Google Apps Script Webhook (đã ẩn hoàn toàn Bot Token)
+                const TELEGRAM_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxm4VKuQNftyaf5bZRfUMrsbvUPFdWfMCYZKVkG85w5fdC7EtdxJXTQPvBbjPG5YXXqCw/exec";
+                const giftTeleLine = giftProducts.length > 0
+                    ? `\n🎁 Quà tặng kèm: ${giftProducts.map(g => `${g.ten} (0đ)`).join(', ')}`
+                    : "";
+                const teleMsg =
 `📦 CÓ ĐƠN ĐẶT HÀNG MỚI!
-Mã đơn: #${docRef.id.substring(0,6).toUpperCase()}
+Mã đơn: #${shortCode}
 -------------------------
 👤 Khách: ${ten}
 📞 SĐT: ${sdt}
 🏠 Địa chỉ: ${diaChi}
-📝 Ghi chú: ${ghiChuMoi}
+📝 Ghi chú: ${ghiChuMoi}${giftTeleLine}
 -------------------------
-💰 Tổng tiền: ${(tongTien || 0).toLocaleString('vi-VN')}đ`;
+💵 Tạm tính: ${tamTinh.toLocaleString('vi-VN')}đ
+🚚 Phí ship: ${phiShip.toLocaleString('vi-VN')}đ
+🏷️ Giảm giá: -${giamGia.toLocaleString('vi-VN')}đ
+💰 TỔNG THANH TOÁN: ${tongCong.toLocaleString('vi-VN')}đ`;
 
-                const teleUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-                
-                fetch(teleUrl, {
+                fetch(TELEGRAM_WEBHOOK_URL, {
                     method: "POST",
+                    mode: "no-cors",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ 
-                        chat_id: TELEGRAM_CHAT_ID, 
-                        text: teleMsg 
-                    })
-                }).catch(err => console.log("Lỗi gửi Tele:", err));
+                    body: JSON.stringify({ text: teleMsg })
+                }).catch(err => console.log("Lỗi gửi Webhook Tele:", err));
 
                 statusMsg.style.color = "#27ae60";
-                statusMsg.innerText = "Đặt hàng thành công! Mã đơn: " + docRef.id.substring(0,6).toUpperCase();
-                
-                setTimeout(() => {
-                    alert("Cảm ơn bạn đã đặt hàng. Đơn hàng đang chờ Admin duyệt!");
-                    window.location.href = "tai-khoan.html";
-                }, 1500);
+                statusMsg.innerText = "Đặt hàng thành công! Mã đơn: #" + shortCode;
 
+                renderCart();
+                showVietQrModal(shortCode, tongCong);
             } catch (error) {
                 console.error("Lỗi đặt hàng:", error);
                 statusMsg.style.color = "#ff4757";

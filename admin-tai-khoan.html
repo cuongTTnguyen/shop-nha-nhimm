@@ -4,62 +4,108 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý Tài Khoản - Admin Nhà Nhimm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { margin: 0; padding: 0; background-color: #f4f1ea; }
+        body { margin: 0; padding: 0; background-color: #f4f1ea; transition: background-color 0.3s, color 0.3s; }
         .admin-wrapper { display: flex; min-height: 100vh; }
-        .admin-main { flex: 1; margin-left: 250px; padding: 30px; }
-        
+        .admin-main { flex: 1; margin-left: 250px; padding: 25px; box-sizing: border-box; width: calc(100% - 250px); }
+
         .admin-header {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
-            background: #fff; padding: 15px 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;
+            margin-bottom: 20px; background: #fff; padding: 15px 25px; border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #e0d9c5;
         }
-        .admin-header h1 { margin: 0; font-size: 20px; color: #2c3e50; }
+        .admin-header h1 { margin: 0; font-size: 20px; color: #2c3e50; display: flex; align-items: center; gap: 10px; }
+        .header-right-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+
+        .btn-theme-toggle {
+            background: #fdfaf3; border: 1px solid #e0d9c5; color: #4a6741; padding: 8px 14px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px;
+            display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-theme-toggle:hover { background: #4a6741; color: #fff; }
 
         .toolbar {
-            background: #fff; padding: 15px 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            background: #fff; padding: 15px 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
             margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;
+            border: 1px solid #e0d9c5;
         }
-        .search-wrapper { position: relative; flex: 1; min-width: 250px; }
+        .search-wrapper { position: relative; flex: 1; min-width: 240px; }
         .search-wrapper i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; }
-        .search-wrapper input { width: 100%; padding: 10px 15px 10px 40px; border-radius: 8px; border: 1px solid #ddd; outline: none; box-sizing: border-box; font-family: inherit; }
-        
-        .btn-add-user { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .search-wrapper input { width: 100%; padding: 10px 15px 10px 40px; border-radius: 8px; border: 1px solid #ddd; outline: none; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+
+        .btn-add-user { background: #27ae60; color: white; border: none; padding: 11px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-size: 14px; }
         .btn-add-user:hover { background: #2ecc71; }
 
-        .data-table-container { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow-x: auto; }
-        .data-table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        .data-table-container { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow-x: auto; border: 1px solid #e0d9c5; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 750px; }
         .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: middle; }
         .data-table th { background: #fdfaf3; color: #4a6741; font-weight: bold; text-transform: uppercase; font-size: 13px; }
         .data-table tr:hover { background: #f9f9f9; }
-        
-        .role-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+
+        .role-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }
         .role-admin { background: #ffeaa7; color: #d35400; border: 1px solid #f1c40f; }
         .role-user { background: #e8f6f3; color: #2980b9; border: 1px solid #aed6f1; }
         .role-banned { background: #fadbd8; color: #c0392b; border: 1px solid #e74c3c; }
 
         .action-btns { display: flex; gap: 8px; }
-        .btn-edit { background: #f39c12; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.3s;}
+        .btn-edit { background: #f39c12; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.3s; }
         .btn-edit:hover { background: #e67e22; }
-        .btn-delete { background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.3s;}
+        .btn-delete { background: #e74c3c; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.3s; }
         .btn-delete:hover { background: #c0392b; }
 
-        /* MODAL */
-        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
-        .modal-content { background: #fff; padding: 30px; border-radius: 15px; width: 90%; max-width: 500px; position: relative; }
-        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #888; }
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; }
+        .modal-content { background: #fff; padding: 25px; border-radius: 15px; width: 100%; max-width: 500px; position: relative; box-sizing: border-box; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 26px; cursor: pointer; color: #888; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; font-size: 14px; }
-        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
-        
-        .btn-save { width: 100%; background: #4a6741; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 10px;}
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+
+        .btn-save { width: 100%; background: #4a6741; color: white; padding: 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
         .btn-save:hover { background: #2c3e50; }
 
-        @media (max-width: 768px) { 
-            .admin-main { margin-left: 60px; padding: 15px; } 
-            .toolbar { flex-direction: column; align-items: stretch; }
-            .btn-add-user { justify-content: center; }
+        /* --- CHẾ ĐỘ TỐI (DARK MODE) --- */
+        body.dark-theme { background-color: #121b16; color: #ecf0f1; }
+        body.dark-theme .admin-header,
+        body.dark-theme .toolbar,
+        body.dark-theme .data-table-container,
+        body.dark-theme .modal-content { background: #1a252f; border-color: #2c3e50; color: #ecf0f1; }
+        body.dark-theme .admin-header h1,
+        body.dark-theme .modal-content h2 { color: #f1c40f !important; border-color: #34495e !important; }
+        body.dark-theme .data-table th { background: #23313d; color: #f1c40f; border-color: #34495e; }
+        body.dark-theme .data-table td { border-color: #2c3e50; }
+        body.dark-theme .data-table tr:hover { background: #23313d; }
+        body.dark-theme .form-group label { color: #bdc3c7; }
+        body.dark-theme .search-wrapper input,
+        body.dark-theme .form-group input,
+        body.dark-theme .form-group select { background: #121b16; color: #ecf0f1; border-color: #34495e; }
+        body.dark-theme .btn-theme-toggle { background: #2c3e50; color: #f1c40f; border-color: #34495e; }
+
+        /* --- TỐI ƯU HÓA THAO TÁC TRÊN ĐIỆN THOẠI (MOBILE CARD VIEW) --- */
+        @media (max-width: 768px) {
+            .admin-main { margin-left: 0 !important; width: 100% !important; padding: 65px 12px 20px 12px; }
+            .admin-header { padding: 12px 15px; }
+            .admin-header h1 { font-size: 17px; }
+            .toolbar { flex-direction: column; align-items: stretch; padding: 12px; }
+            .search-wrapper { min-width: 100%; }
+            .btn-add-user { justify-content: center; padding: 12px; }
+
+            .data-table-container { background: transparent; border: none; box-shadow: none; overflow-x: visible; }
+            .data-table { min-width: 100%; display: block; }
+            .data-table thead { display: none; }
+            .data-table tbody { display: flex; flex-direction: column; gap: 15px; }
+            .data-table tbody tr {
+                display: block; background: #fff; border: 1px solid #e0d9c5;
+                border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            }
+            body.dark-theme .data-table tbody tr { background: #1a252f; border-color: #2c3e50; }
+            .data-table td { display: block; padding: 8px 0; border-bottom: 1px dashed #eee; }
+            body.dark-theme .data-table td { border-bottom-color: #2c3e50; }
+            .data-table td:last-child { border-bottom: none; padding-top: 12px; }
+            .action-btns { width: 100%; }
+            .action-btns button { flex: 1; padding: 11px; }
         }
     </style>
 </head>
@@ -70,7 +116,12 @@
         <main class="admin-main">
             <div class="admin-header">
                 <h1><i class="fas fa-users-cog"></i> Quản Lý Tài Khoản Hệ Thống</h1>
-                <div style="font-weight:bold; color:#666;">Tổng số: <span id="total-users">0</span> tài khoản</div>
+                <div class="header-right-actions">
+                    <div style="font-weight:bold; color:#888;">Tổng số: <span id="total-users">0</span> tài khoản</div>
+                    <button class="btn-theme-toggle" onclick="window.toggleAdminTheme()">
+                        <i class="fas fa-moon" id="admin-theme-icon"></i> <span id="admin-theme-text">Giao diện Tối</span>
+                    </button>
+                </div>
             </div>
 
             <div class="toolbar">
@@ -100,19 +151,18 @@
         </main>
     </div>
 
-    <!-- MODAL SỬA/THÊM USER -->
     <div id="user-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal" onclick="window.closeModal()">&times;</span>
             <h2 id="modal-title" style="color:#d35400; margin-top:0; border-bottom:2px solid #eee; padding-bottom:10px;"><i class="fas fa-user-edit"></i> THÔNG TIN TÀI KHOẢN</h2>
-            
+
             <p style="font-size:12px; color:#888; margin-bottom:15px; font-style:italic;">* Hồ sơ này quản lý thông tin hiển thị và phân quyền. Mật khẩu khách tự quản lý qua hệ thống bảo mật Firebase Auth.</p>
 
             <div class="form-group">
                 <label>Địa chỉ Email (Dùng để đăng nhập) *</label>
                 <input type="email" id="u-email" placeholder="ví dụ: khachhang@gmail.com">
             </div>
-            
+
             <div class="form-group">
                 <label>Họ và Tên</label>
                 <input type="text" id="u-name" placeholder="Tên khách hàng">
@@ -140,9 +190,9 @@
     <script src="admin-layout-helper.js"></script>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, addDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -153,19 +203,49 @@
             appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         window.allUsers = [];
         let currentEditId = null;
 
-        // BẢO MẬT: CHỈ CÓ TÀI KHOẢN GỐC MỚI ĐƯỢC VÀO TRANG NÀY
+        function initAdminUX() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            document.body.classList.toggle('dark-theme', isDark);
+            updateThemeBtnUI(isDark);
+
+            if (window.innerWidth <= 768) {
+                const sb = document.getElementById('admin-sidebar-panel');
+                const main = document.querySelector('.admin-main');
+                const showBtn = document.getElementById('btn-show-menu');
+                if (sb && !sb.classList.contains('is-hidden')) {
+                    sb.classList.add('is-hidden');
+                    if (main) main.classList.add('is-expanded');
+                    if (showBtn) showBtn.classList.add('is-visible');
+                }
+            }
+        }
+
+        function updateThemeBtnUI(isDark) {
+            const icon = document.getElementById('admin-theme-icon');
+            const text = document.getElementById('admin-theme-text');
+            if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            if (text) text.innerText = isDark ? 'Giao diện Sáng' : 'Giao diện Tối';
+        }
+
+        window.toggleAdminTheme = function() {
+            const isDark = document.body.classList.toggle('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeBtnUI(isDark);
+        };
+
+        initAdminUX();
+
         document.addEventListener('DOMContentLoaded', () => {
             onAuthStateChanged(auth, (user) => {
-                const container = document.getElementById('users-container');
-                // Tạm thời hardcode email của bạn là Super Admin để quản lý quyền
-                if (user && user.email === "cuong23022003@gmail.com") { 
+                if (user && user.email === "cuong23022003@gmail.com") {
+                    initAdminUX();
                     loadUsers();
                 } else {
                     document.body.innerHTML = `
@@ -183,27 +263,23 @@
         async function loadUsers() {
             const container = document.getElementById('users-container');
             try {
-                // Tải dữ liệu cơ bản, không ép Firebase phải sắp xếp để tránh lỗi Index
                 const querySnapshot = await getDocs(collection(db, "tai-khoan"));
-                
+
                 window.allUsers = [];
-                querySnapshot.forEach((doc) => {
-                    window.allUsers.push({ id: doc.id, ...doc.data() });
+                querySnapshot.forEach((docSnap) => {
+                    window.allUsers.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                // Tự động sắp xếp ngày mới nhất lên đầu bằng Javascript
                 window.allUsers.sort((a, b) => {
-                    let timeA = (a.ngayTao && a.ngayTao.toDate) ? a.ngayTao.toDate().getTime() : 0;
-                    let timeB = (b.ngayTao && b.ngayTao.toDate) ? b.ngayTao.toDate().getTime() : 0;
-                    return timeB - timeA; 
+                    const timeA = (a.ngayTao && a.ngayTao.toDate) ? a.ngayTao.toDate().getTime() : 0;
+                    const timeB = (b.ngayTao && b.ngayTao.toDate) ? b.ngayTao.toDate().getTime() : 0;
+                    return timeB - timeA;
                 });
 
                 document.getElementById('total-users').innerText = window.allUsers.length;
                 window.filterUsers();
-
             } catch (error) {
                 console.error("Lỗi chi tiết từ Firebase:", error);
-                // In thẳng lỗi ra màn hình để dễ bắt bệnh
                 container.innerHTML = `<tr><td colspan='5' style='color:red; text-align:center;'>
                     <strong>Không thể tải dữ liệu:</strong> ${error.message}
                     <br><span style='font-size:12px; color:#666;'>*Nếu báo lỗi "Missing or insufficient permissions", hãy vào Firebase -> Firestore -> Rules và chỉnh lại thành "allow read, write: if true;"</span>
@@ -230,25 +306,25 @@
             let html = "";
             list.forEach(u => {
                 let dateStr = "Chưa rõ";
-                if(u.ngayTao) {
+                if (u.ngayTao) {
                     const d = u.ngayTao.toDate ? u.ngayTao.toDate() : new Date(u.ngayTao);
-                    dateStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+                    dateStr = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
                 }
 
                 let roleClass = "role-user";
                 let roleText = "Khách hàng";
-                if(u.role === "admin") { roleClass = "role-admin"; roleText = "<i class='fas fa-crown'></i> Admin"; }
-                if(u.role === "banned") { roleClass = "role-banned"; roleText = "<i class='fas fa-ban'></i> Đã khóa"; }
+                if (u.role === "admin") { roleClass = "role-admin"; roleText = "<i class='fas fa-crown'></i> Admin"; }
+                if (u.role === "banned") { roleClass = "role-banned"; roleText = "<i class='fas fa-ban'></i> Đã khóa"; }
 
                 html += `
                     <tr id="row-${u.id}">
                         <td><strong>${u.email}</strong></td>
                         <td>
-                            <div style="font-weight:bold; color:#2c3e50;">${u.ten || 'Chưa cập nhật'}</div>
-                            <div style="font-size:12px; color:#666;"><i class="fas fa-phone"></i> ${u.sdt || 'Chưa cập nhật'}</div>
+                            <div style="font-weight:bold;">${u.ten || 'Chưa cập nhật'}</div>
+                            <div style="font-size:12px; color:#888;"><i class="fas fa-phone"></i> ${u.sdt || 'Chưa cập nhật'}</div>
                         </td>
                         <td><span class="role-badge ${roleClass}">${roleText}</span></td>
-                        <td style="color:#888; font-size:13px;">${dateStr}</td>
+                        <td style="color:#888; font-size:13px;">Ngày tạo: ${dateStr}</td>
                         <td>
                             <div class="action-btns">
                                 <button class="btn-edit" onclick="window.openModal('${u.id}')"><i class="fas fa-edit"></i> Sửa</button>
@@ -261,16 +337,15 @@
             container.innerHTML = html;
         }
 
-        // ====== THÊM / SỬA ======
         window.openModal = function(id = null) {
             currentEditId = id;
             document.getElementById('modal-status').innerText = "";
-            
-            if(id) {
+
+            if (id) {
                 const u = window.allUsers.find(x => x.id === id);
                 document.getElementById('modal-title').innerHTML = "<i class='fas fa-user-edit'></i> SỬA TÀI KHOẢN";
                 document.getElementById('u-email').value = u.email || '';
-                document.getElementById('u-email').disabled = true; // Không cho sửa email để tránh lệch Firebase Auth
+                document.getElementById('u-email').disabled = true;
                 document.getElementById('u-name').value = u.ten || '';
                 document.getElementById('u-phone').value = u.sdt || '';
                 document.getElementById('u-role').value = u.role || 'user';
@@ -282,7 +357,7 @@
                 document.getElementById('u-phone').value = '';
                 document.getElementById('u-role').value = 'user';
             }
-            
+
             document.getElementById('user-modal').style.display = 'flex';
         };
 
@@ -295,52 +370,63 @@
             const btn = document.getElementById('btn-save-user');
             const statusMsg = document.getElementById('modal-status');
 
-            if(!email) { statusMsg.style.color = "red"; statusMsg.innerText = "Email không được để trống!"; return; }
+            if (!email) {
+                statusMsg.style.color = "red";
+                statusMsg.innerText = "Email không được để trống!";
+                return;
+            }
 
             const data = {
-                email: email,
+                email,
                 ten: document.getElementById('u-name').value.trim(),
                 sdt: document.getElementById('u-phone').value.trim(),
                 role: document.getElementById('u-role').value
             };
 
-            btn.innerText = "ĐANG LƯU..."; btn.style.background = "#f39c12";
+            btn.innerText = "ĐANG LƯU...";
+            btn.style.background = "#f39c12";
 
             try {
-                if(currentEditId) {
+                if (currentEditId) {
                     await updateDoc(doc(db, "tai-khoan", currentEditId), data);
-                    statusMsg.style.color = "green"; statusMsg.innerText = "Đã cập nhật thành công!";
+                    statusMsg.style.color = "green";
+                    statusMsg.innerText = "Đã cập nhật thành công!";
                 } else {
                     data.ngayTao = serverTimestamp();
                     await addDoc(collection(db, "tai-khoan"), data);
-                    statusMsg.style.color = "green"; statusMsg.innerText = "Đã thêm hồ sơ mới!";
+                    statusMsg.style.color = "green";
+                    statusMsg.innerText = "Đã thêm hồ sơ mới!";
                 }
-                
+
                 setTimeout(() => {
                     window.closeModal();
-                    btn.innerText = "LƯU LẠI THÔNG TIN"; btn.style.background = "#4a6741";
+                    btn.innerText = "LƯU LẠI THÔNG TIN";
+                    btn.style.background = "#4a6741";
                     loadUsers();
                 }, 1000);
             } catch (error) {
                 console.error(error);
-                statusMsg.style.color = "red"; statusMsg.innerText = "Lỗi khi lưu!";
-                btn.innerText = "LƯU LẠI THÔNG TIN"; btn.style.background = "#4a6741";
+                statusMsg.style.color = "red";
+                statusMsg.innerText = "Lỗi khi lưu!";
+                btn.innerText = "LƯU LẠI THÔNG TIN";
+                btn.style.background = "#4a6741";
             }
         };
 
-        // ====== XÓA ======
         window.confirmDelete = async function(btn, id) {
-            if(!btn.dataset.confirmed) {
-                btn.dataset.confirmed = "true"; btn.innerText = "Chắc chưa?"; btn.style.background = "#d35400";
-                setTimeout(() => { 
-                    if(btn) { btn.removeAttribute("data-confirmed"); btn.innerHTML = `<i class="fas fa-trash"></i> Xóa`; btn.style.background = "#e74c3c"; }
+            if (!btn.dataset.confirmed) {
+                btn.dataset.confirmed = "true";
+                btn.innerText = "Chắc chưa?";
+                btn.style.background = "#d35400";
+                setTimeout(() => {
+                    if (btn) { btn.removeAttribute("data-confirmed"); btn.innerHTML = `<i class="fas fa-trash"></i> Xóa`; btn.style.background = "#e74c3c"; }
                 }, 3000);
             } else {
                 btn.innerText = "...";
                 try {
                     await deleteDoc(doc(db, "tai-khoan", id));
                     loadUsers();
-                } catch(e) {
+                } catch (e) {
                     alert("Lỗi xóa: " + e.message);
                 }
             }

@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SETUP ROOT - beta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --woodland-bg: #f3efe6;
+            --woodland-card: #fcfaf5;
+            --woodland-border: #dcd3c1;
+            --woodland-green: #4a6741;
+            --woodland-green-dark: #364d30;
+            --woodland-orange: #c85a17;
+            --woodland-text: #2c2620;
+            --woodland-muted: #6e6459;
+        }
+
+        body {
+            background-color: var(--woodland-bg);
+            background-image: radial-gradient(#dfd7c5 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+            color: var(--woodland-text);
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        .wood-card {
+            background-color: var(--woodland-card);
+            border: 1px solid var(--woodland-border);
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(44, 38, 32, 0.05);
+        }
+
+        .wood-subcard {
+            background-color: #f6f2e9;
+            border: 1px solid #e2dac9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #ebe5d8; }
+        ::-webkit-scrollbar-thumb { background: #b5a992; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8f826a; }
+
+        .pill-btn {
+            transition: all 0.18s ease;
+            border: 1px solid var(--woodland-border);
+            background: #ffffff;
+            color: var(--woodland-text);
+        }
+        .pill-btn:hover {
+            border-color: var(--woodland-green);
+        }
+        .pill-btn.active {
+            background: var(--woodland-green);
+            border-color: var(--woodland-green);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(74, 103, 65, 0.25);
+        }
+
+        .exp-chip {
+            transition: all 0.18s ease;
+            border: 1px solid #d8cfc0;
+            background: #ffffff;
+            color: #4a4238;
+            user-select: none;
+        }
+        .exp-chip:hover {
+            border-color: #9e917b;
+            background: #faf7f0;
+        }
+        .exp-chip.selected {
+            background: #edf3eb;
+            border-color: var(--woodland-green);
+            color: #263b20;
+            font-weight: 600;
+        }
+        .exp-chip.selected .check-dot {
+            background-color: var(--woodland-green);
+            border-color: var(--woodland-green);
+            color: white;
+        }
+
+        .ban-chip {
+            transition: all 0.15s ease;
+            border: 1px solid #d8cfc0;
+            background: #ffffff;
+            user-select: none;
+        }
+        .ban-chip.banned {
+            background: #fdf0ed;
+            border-color: #e07a68;
+            color: #b8321d;
+            text-decoration: line-through;
+            opacity: 0.85;
+        }
+
+        .tab-btn {
+            border-bottom: 3px solid transparent;
+            color: var(--woodland-muted);
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover {
+            color: var(--woodland-text);
+        }
+        .tab-btn.active {
+            border-bottom-color: var(--woodland-orange);
+            color: var(--woodland-orange);
+            font-weight: 700;
+            background-color: rgba(200, 90, 23, 0.04);
+        }
+
+        .militant-badge {
+            background-color: #fde8e4;
+            color: #b92b15;
+            border: 1px solid #f5b7ad;
+        }
+        .insurgent-badge {
+            background-color: #e8eef5;
+            color: #2c5282;
+            border: 1px solid #bee3f8;
+        }
+
+        @keyframes fadeScaleIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-animate {
+            animation: fadeScaleIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="w-full bg-[#fcfaf5]/95 backdrop-blur border-b border-[#dcd3c1] sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="w-9 h-9 rounded-lg bg-[#f3efe6] border border-[#dcd3c1] flex items-center justify-center text-[#4a6741] hover:bg-[#4a6741] hover:text-white transition" title="Về trang chủ">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-[#4a6741] text-[#f3efe6] flex items-center justify-center shadow-sm font-cinzel font-extrabold text-xl">
+                        R
+                    </div>
+                    <div>
+                        <h1 class="font-cinzel font-extrabold text-lg sm:text-xl tracking-wide text-[#2c2620] leading-tight">
+                            SETUP ROOT - beta
+                        </h1>
+                        <p class="text-[11px] text-[#6e6459] font-medium">Công cụ Setup ván đấu &amp; chia phe tự động</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="resetAllDefaults()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-[#dcd3c1] bg-white hover:bg-[#f3efe6] text-[#6e6459] transition flex items-center gap-1.5">
+                <i class="fas fa-rotate-left"></i>
+                <span class="hidden sm:inline">Đặt lại mặc định</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
+
+        <!-- Section 1: Players & Setup Type -->
+        <section class="wood-card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <h2 class="font-cinzel font-bold text-base sm:text-lg text-[#2c2620] flex items-center gap-2">
+                    <i class="fas fa-users text-[#4a6741]"></i>
+                    Số Người Chơi &amp; Kiểu Setup
+                </h2>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#edf3eb] border border-[#c3d6bd] text-xs font-bold text-[#364d30] w-fit">
+                    <i class="fas fa-compass"></i>
+                    Tầm ảnh hưởng khuyến nghị: <span id="suggested-reach-badge" class="text-[#c85a17] text-sm ml-0.5">21+</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#6e6459] mb-2">Số lượng người chơi</label>
+                    <div class="grid grid-cols-5 gap-2" id="player-count-group">
+                        <button type="button" onclick="setPlayerCount(2)" data-count="2" class="pill-btn py-2.5 rounded-xl text-sm font-semibold text-center">2 Người</button>
+                        <button type="button" onclick="setPlayerCount(3)" data-count="3" class="pill-btn py-2.5 rounded-xl text-sm font-semibold text-center">3 Người</button>
+                        <button type="button" onclick="setPlayerCount(4)" data-count="4" class="pill-btn active py-2.5 rounded-xl text-sm font-semibold text-center">4 Người</button>
+                        <button type="button" onclick="setPlayerCount(5)" data-count="5" class="pill-btn py-2.5 rounded-xl text-sm font-semibold text-center">5 Người</button>
+                        <button type="button" onclick="setPlayerCount(6)" data-count="6" class="pill-btn py-2.5 rounded-xl text-sm font-semibold text-center">6 Người</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#6e6459] mb-2">Chế độ Setup</label>
+                    <div class="grid grid-cols-2 gap-2" id="setup-type-group">
+                        <button type="button" onclick="setSetupType('standard')" data-type="standard" class="pill-btn active py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+                            <i class="fas fa-scroll"></i> Setup Tiêu chuẩn
+                        </button>
+                        <button type="button" onclick="setSetupType('adset')" data-type="adset" class="pill-btn py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+                            <i class="fas fa-layer-group"></i> Setup Nâng cao (AdSet)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Expansions & Packs with Custom Toggle -->
+        <section class="wood-card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="font-cinzel font-bold text-base sm:text-lg text-[#2c2620] flex items-center gap-2">
+                        <i class="fas fa-box-open text-[#c85a17]"></i>
+                        Bản Mở Rộng &amp; Chọn Lẻ Nội Dung
+                    </h2>
+                    <p class="text-xs text-[#6e6459] mt-0.5">Chọn nguyên Pack mở rộng hoặc bật chế độ "Chọn Lẻ" để chọn cụ thể từng phe, lính đánh thuê và landmark</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="toggleCustomMode()" id="custom-mode-toggle-btn" class="text-xs font-bold px-3.5 py-1.5 rounded-lg border border-[#c85a17] bg-[#fdf2ee] text-[#c85a17] hover:bg-[#fae4dc] transition flex items-center gap-1.5">
+                        <i class="fas fa-sliders"></i>
+                        <span id="custom-mode-btn-text">Bật Chế Độ Chọn Lẻ</span>
+                    </button>
+                    <button type="button" onclick="selectAllExpansions(true)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#4a6741] text-white hover:bg-[#364d30] transition">
+                        Chọn tất cả
+                    </button>
+                    <button type="button" onclick="selectAllExpansions(false)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-[#dcd3c1] text-[#6e6459] hover:bg-[#f3efe6] transition">
+                        Bỏ chọn tất cả
+                    </button>
+                </div>
+            </div>
+
+            <!-- Standard Pack Selection View -->
+            <div id="standard-exp-view" class="space-y-4">
+                <div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6e6459] mb-2">Bản Mở Rộng Chính (Bao gồm Schism Expansion)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2" id="exp-main-list"></div>
+                </div>
+
+                <div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6e6459] mb-2">Pack Lính Đánh Thuê (Hireling Packs)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" id="exp-hirelings-list"></div>
+                </div>
+
+                <div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6e6459] mb-2">Bộ Bài &amp; Pack Khác (Bao gồm Justices & Heresies)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" id="exp-other-list"></div>
+                </div>
+            </div>
+
+            <!-- Custom Detail Selection View (Chọn lẻ) -->
+            <div id="custom-detail-view" class="hidden space-y-5 pt-2 border-t border-[#dcd3c1]">
+                <div class="bg-[#fcf8f0] p-3.5 rounded-xl border border-[#e5dec9] text-xs text-[#6e6459] flex items-center gap-2">
+                    <i class="fas fa-info-circle text-[#c85a17] text-base shrink-0"></i>
+                    <span>Chế độ chọn lẻ đang bật: Bạn có thể toàn quyền tích chọn chính xác từng Phe phái, từng con Lính đánh thuê và từng Landmark muốn đưa vào ván chơi.</span>
+                </div>
+
+                <!-- Custom Factions Grid -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#4a6741]">Chọn Lẻ Phe Phái</div>
+                        <div class="space-x-2">
+                            <button type="button" onclick="selectCustomSubAll('factions', true)" class="text-[11px] font-bold text-[#4a6741] hover:underline">Chọn hết phe</button>
+                            <span class="text-[#dcd3c1]">|</span>
+                            <button type="button" onclick="selectCustomSubAll('factions', false)" class="text-[11px] font-bold text-[#6e6459] hover:underline">Bỏ hết phe</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="custom-factions-list"></div>
+                </div>
+
+                <!-- Custom Hirelings List (By Animal Species) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#c85a17]">Chọn Lẻ Lính Đánh Thuê</div>
+                        <div class="space-x-2">
+                            <button type="button" onclick="selectCustomSubAll('hirelings', true)" class="text-[11px] font-bold text-[#4a6741] hover:underline">Chọn hết lính</button>
+                            <span class="text-[#dcd3c1]">|</span>
+                            <button type="button" onclick="selectCustomSubAll('hirelings', false)" class="text-[11px] font-bold text-[#6e6459] hover:underline">Bỏ hết lính</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="custom-hirelings-list"></div>
+                </div>
+
+                <!-- Custom Landmarks -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#2c2620]">Chọn Lẻ Phong Cảnh (Landmarks)</div>
+                        <div class="space-x-2">
+                            <button type="button" onclick="selectCustomSubAll('landmarks', true)" class="text-[11px] font-bold text-[#4a6741] hover:underline">Chọn hết LM</button>
+                            <span class="text-[#dcd3c1]">|</span>
+                            <button type="button" onclick="selectCustomSubAll('landmarks', false)" class="text-[11px] font-bold text-[#6e6459] hover:underline">Bỏ hết LM</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="custom-landmarks-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Instant Setup Banner -->
+        <section class="wood-card p-5 bg-gradient-to-r from-[#fcfaf5] to-[#f4efe4] border-[#cbbd9f]">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="font-cinzel font-bold text-base sm:text-lg text-[#c85a17] flex items-center gap-2">
+                        <i class="fas fa-bolt"></i>
+                        Setup Nhanh Tức Thì
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[#4a4238]">
+                        Ngẫu nhiên hóa tất cả mọi thứ dựa trên các mục bạn đã chọn: phe phái, bản đồ, bộ bài, phong cảnh và lính đánh thuê.
+                    </p>
+                </div>
+                <button type="button" onclick="instantSetup()" class="shrink-0 px-5 py-3.5 rounded-xl bg-[#c85a17] hover:bg-[#a94910] text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fas fa-dice text-base"></i>
+                    <span>Thử Vận May Ngay</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 4: Tabs (Factions | Components | Hirelings) -->
+        <section class="wood-card overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-[#dcd3c1] bg-[#f7f3ea]">
+                <button type="button" onclick="switchTab('factions')" id="tab-btn-factions" class="tab-btn active flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fas fa-paw"></i>
+                    <span>Phe Phái</span>
+                </button>
+                <button type="button" onclick="switchTab('components')" id="tab-btn-components" class="tab-btn flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fas fa-map"></i>
+                    <span>Thành Phần Bàn Chơi</span>
+                </button>
+                <button type="button" onclick="switchTab('hirelings')" id="tab-btn-hirelings" class="tab-btn flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fas fa-helmet-safety"></i>
+                    <span>Lính Đánh Thuê</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: FACTIONS -->
+            <div id="tab-panel-factions" class="p-5 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-base text-[#2c2620]">Phân Bổ Phe Phái</h3>
+                        <p class="text-xs text-[#6e6459]">Chỉ định phe cụ thể cho từng người chơi hoặc để chế độ ngẫu nhiên.</p>
+                    </div>
+                    <div class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#f3efe6] border border-[#dcd3c1] text-[#2c2620]">
+                        Reach hiện tại: <span id="current-reach-val" class="text-[#4a6741] font-extrabold">0</span> / Mục tiêu: <span id="target-reach-val" class="text-[#c85a17]">21+</span>
+                    </div>
+                </div>
+
+                <!-- Ban Factions Box -->
+                <div class="wood-subcard p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                        <div class="text-xs font-bold text-[#2c2620] flex items-center gap-1.5">
+                            <i class="fas fa-ban text-[#b8321d]"></i>
+                            Cấm Phe Phái (Tùy chọn)
+                        </div>
+                        <span class="text-[11px] text-[#6e6459]">Cần giữ lại tối thiểu 5 phe và ít nhất 2 phe Thiện chiến (Militant)</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="ban-factions-container"></div>
+                    <div id="ban-warning" class="hidden mt-2 text-xs font-semibold text-[#b8321d]"></div>
+                </div>
+
+                <!-- Player Action Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="randomizeAllPlayers()" class="px-3.5 py-2 rounded-lg bg-[#4a6741] hover:bg-[#364d30] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fas fa-shuffle"></i> Ngẫu nhiên tất cả người chơi
+                        </button>
+                        <button type="button" onclick="clearAllPlayers()" class="px-3.5 py-2 rounded-lg bg-white border border-[#dcd3c1] hover:bg-[#f3efe6] text-[#6e6459] text-xs font-bold transition cursor-pointer">
+                            Đặt về "Chưa chọn phe"
+                        </button>
+                    </div>
+
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#2c2620] cursor-pointer bg-[#f6f2e9] px-3 py-2 rounded-lg border border-[#dcd3c1]">
+                        <input type="checkbox" id="use-adset-pool" onchange="toggleAdsetPool(this.checked)" class="accent-[#4a6741] w-4 h-4 rounded">
+                        <span>Dùng bể chọn phe AdSet (N+1 phe)</span>
+                    </label>
+                </div>
+
+                <!-- Player Slots List -->
+                <div class="space-y-2.5" id="player-slots-container"></div>
+            </div>
+
+            <!-- TAB 2: COMPONENTS -->
+            <div id="tab-panel-components" class="hidden p-5 space-y-5">
+                <div>
+                    <h3 class="font-bold text-base text-[#2c2620]">Bản Đồ, Bộ Bài &amp; Phong Cảnh</h3>
+                    <p class="text-xs text-[#6e6459]">Tùy chọn cố định hoặc để hệ thống chọn ngẫu nhiên theo các mục đã sở hữu / chọn lẻ.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="wood-subcard p-4 space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#6e6459]">
+                            <i class="fas fa-map-location-dot text-[#4a6741] mr-1"></i> Bản đồ 
+                        </label>
+                        <select id="select-map" onchange="state.selectedMap = this.value" class="w-full p-2.5 rounded-lg border border-[#dcd3c1] bg-white text-sm font-semibold text-[#2c2620] outline-none focus:border-[#4a6741]"></select>
+                    </div>
+
+                    <div class="wood-subcard p-4 space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#6e6459]">
+                            <i class="fas fa-clone text-[#c85a17] mr-1"></i> Bộ bài chung (Shared Deck)
+                        </label>
+                        <select id="select-deck" onchange="state.selectedDeck = this.value" class="w-full p-2.5 rounded-lg border border-[#dcd3c1] bg-white text-sm font-semibold text-[#2c2620] outline-none focus:border-[#4a6741]"></select>
+                    </div>
+                </div>
+
+                <div class="wood-subcard p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-[#6e6459]">
+                                <i class="fas fa-monument text-[#4a6741] mr-1"></i> Phong cảnh (Landmarks)
+                            </div>
+                            <p class="text-[11px] text-[#6e6459] mt-0.5">Chọn số lượng phong cảnh đưa vào bản đồ (tối đa 2)</p>
+                        </div>
+                        <div class="flex items-center gap-1.5" id="landmark-count-group">
+                            <button type="button" onclick="setLandmarkCount(0)" data-lm="0" class="pill-btn active px-3 py-1.5 rounded-lg text-xs font-bold">0</button>
+                            <button type="button" onclick="setLandmarkCount(1)" data-lm="1" class="pill-btn px-3 py-1.5 rounded-lg text-xs font-bold">1</button>
+                            <button type="button" onclick="setLandmarkCount(2)" data-lm="2" class="pill-btn px-3 py-1.5 rounded-lg text-xs font-bold">2</button>
+                        </div>
+                    </div>
+                    <div id="available-landmarks-list" class="flex flex-wrap gap-2 pt-1"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: HIRELINGS -->
+            <div id="tab-panel-hirelings" class="hidden p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-base text-[#2c2620]">Lính Đánh Thuê (Hirelings)</h3>
+                        <p class="text-xs text-[#6e6459]">Chuẩn luật dùng 3 Lính đánh thuê (tự động loại bỏ lính trùng với phe đang chơi).</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-[#2c2620] cursor-pointer bg-[#f6f2e9] px-3 py-2 rounded-lg border border-[#dcd3c1]">
+                        <input type="checkbox" id="enable-hirelings" onchange="toggleHirelings(this.checked)" class="accent-[#4a6741] w-4 h-4 rounded">
+                        <span>Sử dụng 3 Lính đánh thuê</span>
+                    </label>
+                </div>
+
+                <div id="hirelings-status-box" class="wood-subcard p-4 text-xs text-[#6e6459]"></div>
+            </div>
+        </section>
+
+        <!-- Validation Banner & Generate CTA -->
+        <div class="space-y-3 pt-1 pb-8">
+            <div id="validation-banner" class="p-3.5 rounded-xl bg-[#fff8eb] border border-[#f0d399] text-[#8a5a00] text-xs sm:text-sm font-medium flex items-center gap-2.5">
+                <i class="fas fa-circle-info text-[#d9822b] text-base"></i>
+                <span id="validation-text">Hãy chọn phe phái cho tất cả người chơi hoặc đặt thành "Ngẫu nhiên" để bắt đầu.</span>
+            </div>
+
+            <button type="button" onclick="generateSetup()" class="w-full py-4 rounded-2xl bg-[#4a6741] hover:bg-[#364d30] text-white font-cinzel font-extrabold text-base sm:text-lg tracking-wider shadow-lg hover:shadow-xl transition flex items-center justify-center gap-3 cursor-pointer">
+                <i class="fas fa-wand-magic-sparkles"></i>
+                <span>TẠO BÀN CHƠI NGAY</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#dcd3c1] bg-[#fcfaf5] py-4 px-4 text-center text-xs text-[#6e6459]">
+        Phát triển cho cộng đồng <strong class="text-[#4a6741]">ROOT Việt Nam</strong> · Công cụ chia phe &amp; Setup ván đấu chuẩn luật
+    </footer>
+
+    <!-- GENERATED SETUP RESULT MODAL -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+        <div class="wood-card modal-animate w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-2 border-[#4a6741]">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 bg-[#4a6741] text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fas fa-crown text-[#f3c65f] text-lg"></i>
+                    <div>
+                        <h3 class="font-cinzel font-bold text-base sm:text-lg leading-tight">KẾT QUẢ SETUP BÀN CHƠI</h3>
+                        <p id="result-subtitle" class="text-[11px] text-[#dce8d8]">4 Người chơi · Setup Tiêu chuẩn</p>
+                    </div>
+                </div>
+                <button onclick="closeResultModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition cursor-pointer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div id="result-body" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-[#f6f2e9] border-t border-[#dcd3c1] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="copySetupSummary(this)" class="px-4 py-2.5 rounded-xl bg-white border border-[#dcd3c1] hover:bg-[#f3efe6] text-[#2c2620] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="far fa-copy"></i> Sao chép kết quả
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="generateSetup()" class="px-4 py-2.5 rounded-xl bg-[#c85a17] hover:bg-[#a94910] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-rotate"></i> Tạo lại
+                    </button>
+                    <button type="button" onclick="closeResultModal()" class="px-4 py-2.5 rounded-xl bg-[#4a6741] hover:bg-[#364d30] text-white text-xs font-bold transition cursor-pointer">
+                        Hoàn tất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DỮ LIỆU CHUẨN ROOT ====================
+        const EXPANSIONS = [
+            { id: 'riverfolk', name: 'Bản Mở Rộng Riverfolk', group: 'main' },
+            { id: 'underworld', name: 'Bản Mở Rộng Underworld', group: 'main' },
+            { id: 'marauder', name: 'Bản Mở Rộng Marauder', group: 'main' },
+            { id: 'homeland', name: 'Bản Mở Rộng Homeland', group: 'main' },
+            { id: 'schism', name: 'Schism Expansion', group: 'main' },
+
+            { id: 'hirelings_riverfolk', name: 'Pack Lính Thuê Riverfolk', group: 'hirelings' },
+            { id: 'hirelings_underworld', name: 'Pack Lính Thuê Underworld', group: 'hirelings' },
+            { id: 'hirelings_marauder', name: 'Pack Lính Thuê Marauder', group: 'hirelings' },
+            { id: 'hirelings_homeland', name: 'Pack Lính Thuê Homeland', group: 'hirelings' },
+
+            { id: 'deck_ep', name: 'Bộ Bài Exiles & Partisans', group: 'other' },
+            { id: 'deck_sd', name: 'Bộ Bài Squires & Disciples', group: 'other' },
+            { id: 'deck_justices', name: 'Bộ Bài Justices & Heresies', group: 'other' },
+            { id: 'landmarks_pack', name: 'Pack Phong Cảnh', group: 'other' },
+            { id: 'vagabond_pack', name: 'Pack Vagabond', group: 'other' }
+        ];
+
+        const FACTIONS = [
+            { id: 'cats', name: 'Nữ Bá Tước Mèo', en: 'Marquise de Cat', reach: 10, militant: true, exp: 'base', color: '#e67e22' },
+            { id: 'eyrie', name: 'Vương Triều Tổ Chim', en: 'Eyrie Dynasties', reach: 7, militant: true, exp: 'base', color: '#2980b9' },
+            { id: 'woodland', name: 'Liên Minh Khu Rừng', en: 'Woodland Alliance', reach: 3, militant: false, exp: 'base', color: '#27ae60' },
+            { id: 'vagabond1', name: 'Vagabond', en: 'Vagabond', reach: 5, militant: false, exp: 'base', color: '#7f8c8d' },
+
+            { id: 'cult', name: 'Giáo Phái Thằn Lằn', en: 'Lizard Cult', reach: 2, militant: false, exp: 'riverfolk', color: '#8bc34a' },
+            { id: 'riverfolk', name: 'Thương Hội Hải Ly', en: 'Riverfolk Company', reach: 5, militant: false, exp: 'riverfolk', color: '#00acc1' },
+            { id: 'vagabond2', name: 'Vagabond 2', en: 'Second Vagabond', reach: 2, militant: false, exp: 'riverfolk', color: '#607d8b' },
+
+            { id: 'duchy', name: 'Công Quốc Chuột Chũi', en: 'Underground Duchy', reach: 8, militant: true, exp: 'underworld', color: '#d4a373' },
+            { id: 'corvid', name: 'Âm Mưu Bầy Quạ', en: 'Corvid Conspiracy', reach: 3, militant: false, exp: 'underworld', color: '#6c5ce7' },
+
+            { id: 'hundreds', name: 'Chúa Tể Tộc Chuột', en: 'Lord of the Hundreds', reach: 9, militant: true, exp: 'marauder', color: '#c0392b' },
+            { id: 'keepers', name: 'Binh Đoàn Lửng Sắt', en: 'Keepers in Iron', reach: 8, militant: true, exp: 'marauder', color: '#546e7a' },
+
+            { id: 'diaspora', name: 'Ếch Bèo Hải Ngoại', en: 'Lilypad Diaspora', reach: 4, militant: false, exp: 'homeland', color: '#2e7d32' },
+            { id: 'twilight', name: 'Hội Dơi Chạng Vạng', en: 'Twilight Council', reach: 4, militant: false, exp: 'homeland', color: '#5e35b1' },
+            { id: 'knaves', name: 'Chồn Sọc Bất Lương', en: 'Knaves of the Deepwood', reach: 7, militant: true, exp: 'homeland', color: '#8d6e63' },
+
+            // Schism Expansion
+            { id: 'tft', name: 'Đấu Trường Chân Lý (TFT)', en: 'Auto Chess FanFaction', reach: 8, militant: false, exp: 'schism', color: '#d5bdaf' },
+            { id: 'nhim', name: 'Đảng Phái Nhím Bờm', en: 'Spike Quill Faction', reach: 8, militant: true, exp: 'schism', color: '#4a4e69' },
+            { id: 'tien_tri', name: 'Tiên Tri Gật Gù', en: 'Nodding Prophet', reach: 5, militant: false, exp: 'schism', color: '#b5838d' },
+            { id: 'ca_sau', name: 'Nam Tước Cá Sấu', en: 'Crocodile Baron', reach: 3, militant: true, exp: 'schism', color: '#1b4332' }
+        ];
+
+        const VAGABOND_CHARS = [
+            { name: 'Thief (Kẻ Trộm)', exp: 'base' },
+            { name: 'Tinker (Thợ Chế)', exp: 'base' },
+            { name: 'Ranger (Trinh Sát)', exp: 'base' },
+            { name: 'Vagrant (Vô Danh)', exp: 'riverfolk' },
+            { name: 'Arbiter (Phán Xử)', exp: 'riverfolk' },
+            { name: 'Scoundrel (Gian Manh)', exp: 'riverfolk' },
+            { name: 'Adventurer (Lữ Hành)', exp: 'vagabond_pack' },
+            { name: 'Ronin (Kiếm Khách)', exp: 'vagabond_pack' },
+            { name: 'Harrier (Xung Kích)', exp: 'vagabond_pack' },
+            { name: 'Gladiator (Đấu Sĩ)', exp: 'vagabond_pack' },
+            { name: 'Jailor (Lính Giam)', exp: 'vagabond_pack' },
+            { name: 'Cheat (Lừa đảo)', exp: 'vagabond_pack' }
+        ];
+
+        const MAPS = [
+            { id: 'autumn', name: 'Bản Đồ Mùa Thu (Autumn)', exp: 'base' },
+            { id: 'winter', name: 'Bản Đồ Mùa Đông (Winter)', exp: 'base' },
+            { id: 'lake', name: 'Bản Đồ Hồ (Lake)', exp: 'underworld' },
+            { id: 'mountain', name: 'Bản Đồ Núi Đá (Mountain)', exp: 'underworld' },
+            { id: 'marsh', name: 'Bản Đồ Đầm Lầy (Marsh)', exp: 'homeland' },
+            { id: 'gorge', name: 'Bản Đồ Hẻm Núi (Gorge)', exp: 'homeland' }
+        ];
+
+        const DECKS = [
+            { id: 'standard_deck', name: 'Bộ Bài Tiêu Chuẩn', exp: 'base' },
+            { id: 'ep_deck', name: 'Bộ Bài Exiles & Partisans', exp: 'deck_ep' },
+            { id: 'sd_deck', name: 'Bộ Bài Squires & Disciples', exp: 'deck_sd' },
+            { id: 'justices_deck', name: 'Bộ Bài Justices & Heresies', exp: 'deck_justices' }
+        ];
+
+        const LANDMARKS = [
+            { id: 'ferry', name: 'Phà (The Ferry)', exp: 'underworld', mapOnly: 'lake' },
+            { id: 'tower', name: 'Tòa Tháp (The Tower)', exp: 'underworld', mapOnly: 'mountain' },
+            { id: 'black_market', name: 'Chợ Đen (Black Market)', exp: 'landmarks_pack' },
+            { id: 'lost_city', name: 'Thành Phố Thất Lạc (Lost City)', exp: 'landmarks_pack' },
+            { id: 'elder_treetop', name: 'Ngọn Cây Cổ Thụ (Elder Treetop)', exp: 'landmarks_pack' },
+            { id: 'legendary_forge', name: 'Lò Rèn Huyền Thoại (Legendary Forge)', exp: 'landmarks_pack' }
+        ];
+
+        // Liệt kê Lính đánh thuê theo loài con vật
+        const HIRELINGS = [
+            { id: 'h_patrol', name: 'Đội Tuần Tra Rừng (Forest Patrol)', animal: 'Mèo', exp: 'hirelings_marauder', linkedFaction: 'cats' },
+            { id: 'h_dynasty', name: 'Vương Triều Cuối Cùng (Last Dynasty)', animal: 'Chim', exp: 'hirelings_marauder', linkedFaction: 'eyrie' },
+            { id: 'h_uprising', name: 'Đội Quân Nổi Dậy (Spring Uprising)', animal: 'Liên Minh', exp: 'hirelings_marauder', linkedFaction: 'woodland' },
+            { id: 'h_exile', name: 'Kẻ Lưu Đày (The Exile)', animal: 'Gấu', exp: 'hirelings_marauder', linkedFaction: 'vagabond1' },
+            { id: 'h_flotilla', name: 'Hạm Đội Trôi Sông (Riverfolk Flotilla)', animal: 'Hải Ly', exp: 'hirelings_riverfolk', linkedFaction: 'riverfolk' },
+            { id: 'h_prophets', name: 'Tiên Tri Phơi Nắng (Warm Sun Prophets)', animal: 'Thằn Lằn', exp: 'hirelings_riverfolk', linkedFaction: 'cult' },
+            { id: 'h_band', name: 'Băng Đảng Chấn Lột (Highway Bandits)', animal: 'Nhím', exp: 'hirelings_riverfolk', linkedFaction: null },
+            { id: 'h_expedition', name: 'Đội Viễn Chinh Ánh Sáng (Sunward Expedition)', animal: 'Chuột Chũi', exp: 'hirelings_underworld', linkedFaction: 'duchy' },
+            { id: 'h_spies', name: 'Đặc Vụ Quạ Đen (Corvid Spies)', animal: 'Quạ', exp: 'hirelings_underworld', linkedFaction: 'corvid' },
+            { id: 'h_protector', name: 'Bảo Vệ Khắc Kỷ (Furious Protector)', animal: 'Hươu', exp: 'hirelings_underworld', linkedFaction: null },
+            { id: 'h_flame', name: 'Kẻ Giữ Ngọn Lửa (Flame Bearers)', animal: 'Tộc Chuột', exp: 'hirelings_marauder', linkedFaction: 'hundreds' },
+            { id: 'h_vault', name: 'Quản Lý Két Sắt (Vault Keepers)', animal: 'Lửng Sắt', exp: 'hirelings_marauder', linkedFaction: 'keepers' },
+            { id: 'h_pond', name: 'Lữ Khách Ven Sông (Pond Guardians)', animal: 'Ếch Bèo', exp: 'hirelings_homeland', linkedFaction: 'diaspora' },
+            { id: 'h_dusk', name: 'Sứ Giả Mặt TRời (Dusk Envoys)', animal: 'Dơi', exp: 'hirelings_homeland', linkedFaction: 'twilight' },
+            { id: 'h_bao', name: 'Nghệ Sĩ Nhân Dân (Popular Band)', animal: 'Báo', exp: 'hirelings_marauder', linkedFaction: 'marauder' },
+            { id: 'h_duck', name: 'Nông Dân Cơ Hàn (Prosperous Farmers)', animal: 'Vịt', exp: 'hirelings_homeland', linkedFaction: 'homeland' }
+        ];
+
+        const REACH_RECOMMENDED = { 2: 17, 3: 18, 4: 21, 5: 25, 6: 28 };
+
+        // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+        let state = {
+            playerCount: 4,
+            setupType: 'standard',
+            customMode: false,
+            ownedExpansions: new Set(),
+            customSelectedFactions: new Set(),
+            customSelectedHirelings: new Set(),
+            customSelectedLandmarks: new Set(),
+            bannedFactions: new Set(),
+            useAdsetPool: false,
+            selectedMap: 'random',
+            selectedDeck: 'random',
+            landmarkCount: 0,
+            enableHirelings: false,
+            players: [
+                { name: '', faction: 'none' },
+                { name: '', faction: 'none' },
+                { name: '', faction: 'none' },
+                { name: '', faction: 'none' },
+                { name: '', faction: 'none' },
+                { name: '', faction: 'none' }
+            ]
+        };
+
+        let lastGeneratedSummary = '';
+
+        // ==================== KHỞI TẠO & RENDER GIAO DIỆN ====================
+        function init() {
+            renderExpansions();
+            renderCustomDetails();
+            syncAllUI();
+        }
+
+        function toggleCustomMode() {
+            state.customMode = !state.customMode;
+            const btnText = document.getElementById('custom-mode-btn-text');
+            const btnEl = document.getElementById('custom-mode-toggle-btn');
+            const stdView = document.getElementById('standard-exp-view');
+            const cusView = document.getElementById('custom-detail-view');
+
+            if (state.customMode) {
+                btnText.innerText = 'Tắt Chế Độ Chọn Lẻ (Pack)';
+                btnEl.className = 'text-xs font-bold px-3.5 py-1.5 rounded-lg border border-[#4a6741] bg-[#edf3eb] text-[#4a6741] hover:bg-[#d8e8d4] transition flex items-center gap-1.5';
+                stdView.classList.add('hidden');
+                cusView.classList.remove('hidden');
+                syncCustomSelectionsFromExpansions();
+            } else {
+                btnText.innerText = 'Bật Chế Độ Chọn Lẻ';
+                btnEl.className = 'text-xs font-bold px-3.5 py-1.5 rounded-lg border border-[#c85a17] bg-[#fdf2ee] text-[#c85a17] hover:bg-[#fae4dc] transition flex items-center gap-1.5';
+                stdView.classList.remove('hidden');
+                cusView.classList.add('hidden');
+            }
+            syncAllUI();
+        }
+
+        function syncCustomSelectionsFromExpansions() {
+            FACTIONS.forEach(f => {
+                if (f.exp === 'base' || state.ownedExpansions.has(f.exp)) {
+                    state.customSelectedFactions.add(f.id);
+                }
+            });
+            HIRELINGS.forEach(h => {
+                if (state.ownedExpansions.has(h.exp)) {
+                    state.customSelectedHirelings.add(h.id);
+                }
+            });
+            LANDMARKS.forEach(l => {
+                if (state.ownedExpansions.has(l.exp)) {
+                    state.customSelectedLandmarks.add(l.id);
+                }
+            });
+            renderCustomDetails();
+        }
+
+        function isItemAvailable(expId) {
+            if (expId === 'base') return true;
+            if (expId.startsWith('deck_') || expId === 'vagabond_pack' || expId === 'landmarks_pack') {
+                return state.ownedExpansions.has(expId);
+            }
+            return state.ownedExpansions.has(expId);
+        }
+
+        function getAvailableFactions() {
+            if (state.customMode) {
+                return FACTIONS.filter(f => state.customSelectedFactions.has(f.id));
+            }
+            return FACTIONS.filter(f => isItemAvailable(f.exp));
+        }
+
+        function getUnbannedFactions() {
+            return getAvailableFactions().filter(f => !state.bannedFactions.has(f.id));
+        }
+
+        function renderExpansions() {
+            const groups = {
+                main: document.getElementById('exp-main-list'),
+                hirelings: document.getElementById('exp-hirelings-list'),
+                other: document.getElementById('exp-other-list')
+            };
+
+            Object.values(groups).forEach(el => { el.innerHTML = ''; });
+
+            EXPANSIONS.forEach(exp => {
+                const isSelected = state.ownedExpansions.has(exp.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `exp-chip ${isSelected ? 'selected' : ''} px-3 py-2.5 rounded-xl text-left text-xs flex items-center gap-2.5 cursor-pointer`;
+                btn.onclick = () => toggleExpansion(exp.id);
+                btn.innerHTML = `
+                    <span class="check-dot w-4 h-4 rounded border border-[#b8ad99] flex items-center justify-center text-[10px] shrink-0">
+                        ${isSelected ? '<i class="fas fa-check"></i>' : ''}
+                    </span>
+                    <span class="leading-snug">${exp.name}</span>
+                `;
+                groups[exp.group].appendChild(btn);
+            });
+        }
+
+        function renderCustomDetails() {
+            const facContainer = document.getElementById('custom-factions-list');
+            facContainer.innerHTML = FACTIONS.map(f => {
+                const checked = state.customSelectedFactions.has(f.id);
+                return `
+                    <button type="button" onclick="toggleCustomItem('faction', '${f.id}')" class="exp-chip ${checked ? 'selected' : ''} px-3 py-2 rounded-xl text-left text-xs flex items-center gap-2.5 cursor-pointer">
+                        <span class="check-dot w-4 h-4 rounded border border-[#b8ad99] flex items-center justify-center text-[10px] shrink-0">
+                            ${checked ? '<i class="fas fa-check"></i>' : ''}
+                        </span>
+                        <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${f.color}"></span>
+                        <span class="truncate leading-snug">${f.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const hirContainer = document.getElementById('custom-hirelings-list');
+            hirContainer.innerHTML = HIRELINGS.map(h => {
+                const checked = state.customSelectedHirelings.has(h.id);
+                return `
+                    <button type="button" onclick="toggleCustomItem('hireling', '${h.id}')" class="exp-chip ${checked ? 'selected' : ''} px-3 py-2 rounded-xl text-left text-xs flex items-center gap-2.5 cursor-pointer">
+                        <span class="check-dot w-4 h-4 rounded border border-[#b8ad99] flex items-center justify-center text-[10px] shrink-0">
+                            ${checked ? '<i class="fas fa-check"></i>' : ''}
+                        </span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#f3efe6] text-[#c85a17] shrink-0">${h.animal}</span>
+                        <span class="truncate leading-snug">${h.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const lmContainer = document.getElementById('custom-landmarks-list');
+            lmContainer.innerHTML = LANDMARKS.map(l => {
+                const checked = state.customSelectedLandmarks.has(l.id);
+                return `
+                    <button type="button" onclick="toggleCustomItem('landmark', '${l.id}')" class="exp-chip ${checked ? 'selected' : ''} px-3 py-2 rounded-xl text-left text-xs flex items-center gap-2.5 cursor-pointer">
+                        <span class="check-dot w-4 h-4 rounded border border-[#b8ad99] flex items-center justify-center text-[10px] shrink-0">
+                            ${checked ? '<i class="fas fa-check"></i>' : ''}
+                        </span>
+                        <span class="truncate leading-snug">${l.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleCustomItem(type, id) {
+            if (type === 'faction') {
+                if (state.customSelectedFactions.has(id)) state.customSelectedFactions.delete(id);
+                else state.customSelectedFactions.add(id);
+            } else if (type === 'hireling') {
+                if (state.customSelectedHirelings.has(id)) state.customSelectedHirelings.delete(id);
+                else state.customSelectedHirelings.add(id);
+            } else if (type === 'landmark') {
+                if (state.customSelectedLandmarks.has(id)) state.customSelectedLandmarks.delete(id);
+                else state.customSelectedLandmarks.add(id);
+            }
+            renderCustomDetails();
+            syncAllUI();
+        }
+
+        function selectCustomSubAll(category, selectAll) {
+            if (category === 'factions') {
+                if (selectAll) FACTIONS.forEach(f => state.customSelectedFactions.add(f.id));
+                else state.customSelectedFactions.clear();
+            } else if (category === 'hirelings') {
+                if (selectAll) HIRELINGS.forEach(h => state.customSelectedHirelings.add(h.id));
+                else state.customSelectedHirelings.clear();
+            } else if (category === 'landmarks') {
+                if (selectAll) LANDMARKS.forEach(l => state.customSelectedLandmarks.add(l.id));
+                else state.customSelectedLandmarks.clear();
+            }
+            renderCustomDetails();
+            syncAllUI();
+        }
+
+        function toggleExpansion(expId) {
+            if (state.ownedExpansions.has(expId)) {
+                state.ownedExpansions.delete(expId);
+            } else {
+                state.ownedExpansions.add(expId);
+            }
+
+            const validIds = new Set(getAvailableFactions().map(f => f.id));
+            state.bannedFactions.forEach(id => {
+                if (!validIds.has(id)) state.bannedFactions.delete(id);
+            });
+            state.players.forEach(p => {
+                if (p.faction !== 'none' && p.faction !== 'random' && !validIds.has(p.faction)) {
+                    p.faction = 'none';
+                }
+            });
+
+            renderExpansions();
+            syncAllUI();
+        }
+
+        function selectAllExpansions(selectAll) {
+            if (selectAll) {
+                EXPANSIONS.forEach(e => state.ownedExpansions.add(e.id));
+            } else {
+                state.ownedExpansions.clear();
+                state.bannedFactions.clear();
+                const baseIds = new Set(getAvailableFactions().map(f => f.id));
+                state.players.forEach(p => {
+                    if (p.faction !== 'none' && p.faction !== 'random' && !baseIds.has(p.faction)) {
+                        p.faction = 'none';
+                    }
+                });
+            }
+            renderExpansions();
+            if (state.customMode) syncCustomSelectionsFromExpansions();
+            syncAllUI();
+        }
+
+        function setPlayerCount(count) {
+            state.playerCount = count;
+            document.querySelectorAll('#player-count-group .pill-btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.count) === count);
+            });
+            syncAllUI();
+        }
+
+        function setSetupType(type) {
+            state.setupType = type;
+            document.querySelectorAll('#setup-type-group .pill-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === type);
+            });
+            if (type === 'adset') {
+                state.useAdsetPool = true;
+                document.getElementById('use-adset-pool').checked = true;
+            }
+            syncAllUI();
+        }
+
+        function toggleAdsetPool(checked) {
+            state.useAdsetPool = checked;
+            if (checked) {
+                for (let i = 0; i < state.playerCount; i++) {
+                    state.players[i].faction = 'random';
+                }
+            }
+            syncAllUI();
+        }
+
+        function renderBanFactions() {
+            const container = document.getElementById('ban-factions-container');
+            const available = getAvailableFactions();
+            container.innerHTML = available.map(f => {
+                const isBanned = state.bannedFactions.has(f.id);
+                return `
+                    <button type="button" onclick="toggleBanFaction('${f.id}')" class="ban-chip ${isBanned ? 'banned' : ''} px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${f.color}"></span>
+                        <span>${f.name}</span>
+                        <span class="text-[10px] opacity-70">(${f.reach})</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleBanFaction(factionId) {
+            const warningEl = document.getElementById('ban-warning');
+            warningEl.classList.add('hidden');
+
+            if (state.bannedFactions.has(factionId)) {
+                state.bannedFactions.delete(factionId);
+            } else {
+                const available = getAvailableFactions();
+                const nextUnbanned = available.filter(f => f.id !== factionId && !state.bannedFactions.has(f.id));
+                const militantCount = nextUnbanned.filter(f => f.militant).length;
+
+                if (nextUnbanned.length < 5 || militantCount < 2) {
+                    warningEl.innerText = '⚠️ Không thể cấm thêm! Cần giữ lại tối thiểu 5 phe và ít nhất 2 phe Thiện chiến (Militant).';
+                    warningEl.classList.remove('hidden');
+                    return;
+                }
+
+                state.bannedFactions.add(factionId);
+                state.players.forEach(p => {
+                    if (p.faction === factionId) p.faction = 'none';
+                });
+            }
+            syncAllUI();
+        }
+
+        function renderPlayerSlots() {
+            const container = document.getElementById('player-slots-container');
+            const unbanned = getUnbannedFactions();
+            const chosenFixed = new Set();
+            for (let i = 0; i < state.playerCount; i++) {
+                const f = state.players[i].faction;
+                if (f !== 'none' && f !== 'random') chosenFixed.add(f);
+            }
+
+            let html = '';
+            for (let i = 0; i < state.playerCount; i++) {
+                const p = state.players[i];
+                const fObj = unbanned.find(x => x.id === p.faction);
+
+                let optionsHtml = `
+                    <option value="none" ${p.faction === 'none' ? 'selected' : ''}>Chưa chọn phe</option>
+                    <option value="random" ${p.faction === 'random' ? 'selected' : ''}>🎲 Ngẫu nhiên (Random)</option>
+                `;
+                unbanned.forEach(f => {
+                    const disabled = chosenFixed.has(f.id) && p.faction !== f.id ? 'disabled' : '';
+                    const tag = f.militant ? '⚔️ Thiện chiến' : '🌿 Nổi dậy';
+                    optionsHtml += `<option value="${f.id}" ${p.faction === f.id ? 'selected' : ''} ${disabled}>${f.name} (Reach: ${f.reach} · ${tag})</option>`;
+                });
+
+                const badgeHtml = fObj
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${fObj.militant ? 'militant-badge' : 'insurgent-badge'}">Reach ${fObj.reach}</span>`
+                    : (p.faction === 'random'
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#edf3eb] text-[#4a6741] border border-[#c3d6bd]">Ngẫu nhiên</span>`
+                        : '');
+
+                html += `
+                    <div class="wood-subcard p-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                        <div class="flex items-center gap-2.5 flex-1">
+                            <span class="w-7 h-7 rounded-lg bg-[#4a6741] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                ${i + 1}
+                            </span>
+                            <input type="text"
+                                   value="${p.name}"
+                                   oninput="state.players[${i}].name = this.value"
+                                   placeholder="Người chơi ${i + 1} (Chưa đặt tên)"
+                                   class="w-full px-3 py-2 rounded-lg border border-[#dcd3c1] bg-white text-sm font-medium text-[#2c2620] outline-none focus:border-[#4a6741]">
+                        </div>
+                        <div class="flex items-center gap-2 sm:w-80">
+                            ${badgeHtml}
+                            <select onchange="setPlayerFaction(${i}, this.value)"
+                                    ${state.useAdsetPool ? 'disabled' : ''}
+                                    class="flex-1 px-3 py-2 rounded-lg border border-[#dcd3c1] bg-white text-xs sm:text-sm font-semibold text-[#2c2620] outline-none focus:border-[#4a6741] disabled:opacity-60">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function setPlayerFaction(index, val) {
+            state.players[index].faction = val;
+            syncAllUI();
+        }
+
+        function randomizeAllPlayers() {
+            for (let i = 0; i < state.playerCount; i++) {
+                state.players[i].faction = 'random';
+            }
+            syncAllUI();
+        }
+
+        function clearAllPlayers() {
+            state.useAdsetPool = false;
+            document.getElementById('use-adset-pool').checked = false;
+            for (let i = 0; i < state.playerCount; i++) {
+                state.players[i].faction = 'none';
+            }
+            syncAllUI();
+        }
+
+        function renderComponentsTab() {
+            const mapSelect = document.getElementById('select-map');
+            const availMaps = MAPS.filter(m => m.exp === 'base' || isItemAvailable(m.exp));
+            if (state.selectedMap !== 'random' && !availMaps.some(m => m.id === state.selectedMap)) {
+                state.selectedMap = 'random';
+            }
+            mapSelect.innerHTML = `<option value="random" ${state.selectedMap === 'random' ? 'selected' : ''}>🎲 Ngẫu nhiên (${availMaps.length} bản đồ khả dụng)</option>` +
+                availMaps.map(m => `<option value="${m.id}" ${state.selectedMap === m.id ? 'selected' : ''}>${m.name}</option>`).join('');
+
+            const deckSelect = document.getElementById('select-deck');
+            const availDecks = DECKS.filter(d => d.exp === 'base' || isItemAvailable(d.exp));
+            if (state.selectedDeck !== 'random' && !availDecks.some(d => d.id === state.selectedDeck)) {
+                state.selectedDeck = 'random';
+            }
+            deckSelect.innerHTML = `<option value="random" ${state.selectedDeck === 'random' ? 'selected' : ''}>🎲 Ngẫu nhiên (${availDecks.length} bộ bài khả dụng)</option>` +
+                availDecks.map(d => `<option value="${d.id}" ${state.selectedDeck === d.id ? 'selected' : ''}>${d.name}</option>`).join('');
+
+            const availLandmarks = state.customMode
+                ? LANDMARKS.filter(l => state.customSelectedLandmarks.has(l.id))
+                : LANDMARKS.filter(l => isItemAvailable(l.exp));
+
+            const lmList = document.getElementById('available-landmarks-list');
+            if (availLandmarks.length === 0) {
+                state.landmarkCount = 0;
+                lmList.innerHTML = `<span class="text-xs italic text-[#8f826a]">Chưa bật Pack Phong Cảnh hoặc mở rộng Underworld.</span>`;
+            } else {
+                lmList.innerHTML = availLandmarks.map(l => `
+                    <span class="px-2.5 py-1 rounded-md bg-white border border-[#dcd3c1] text-xs font-medium text-[#4a4238]">
+                        <i class="fas fa-landmark text-[#4a6741] mr-1"></i>${l.name}
+                    </span>
+                `).join('');
+            }
+            document.querySelectorAll('#landmark-count-group .pill-btn').forEach(btn => {
+                const val = parseInt(btn.dataset.lm);
+                btn.classList.toggle('active', val === state.landmarkCount);
+                btn.disabled = availLandmarks.length === 0 && val > 0;
+                btn.classList.toggle('opacity-40', availLandmarks.length === 0 && val > 0);
+            });
+        }
+
+        function setLandmarkCount(count) {
+            const availLandmarks = state.customMode
+                ? LANDMARKS.filter(l => state.customSelectedLandmarks.has(l.id))
+                : LANDMARKS.filter(l => isItemAvailable(l.exp));
+            if (availLandmarks.length === 0 && count > 0) return;
+            state.landmarkCount = count;
+            renderComponentsTab();
+        }
+
+        function renderHirelingsTab() {
+            const availHirelings = state.customMode
+                ? HIRELINGS.filter(h => state.customSelectedHirelings.has(h.id))
+                : HIRELINGS.filter(h => isItemAvailable(h.exp));
+
+            const checkbox = document.getElementById('enable-hirelings');
+            const box = document.getElementById('hirelings-status-box');
+
+            if (availHirelings.length < 3) {
+                state.enableHirelings = false;
+                checkbox.checked = false;
+                checkbox.disabled = true;
+                box.innerHTML = `<i class="fas fa-circle-exclamation text-[#c85a17] mr-1"></i> Bạn cần chọn ít nhất 3 Lính Đánh Thuê khả dụng để kích hoạt tính năng này.`;
+            } else {
+                checkbox.disabled = false;
+                checkbox.checked = state.enableHirelings;
+                box.innerHTML = state.enableHirelings
+                    ? `<strong class="text-[#4a6741]">Đã bật:</strong> Hệ thống sẽ rút ngẫu nhiên 3 Lính đánh thuê từ <strong>${availHirelings.length}</strong> lính khả dụng và tự động loại trừ lính trùng với phe người chơi đã chọn.`
+                    : `Hiện đang tắt. Tích vào ô <strong>"Sử dụng 3 Lính đánh thuê"</strong> phía trên nếu muốn đưa Lính đánh thuê vào ván đấu.`;
+            }
+        }
+
+        function toggleHirelings(checked) {
+            state.enableHirelings = checked;
+            renderHirelingsTab();
+        }
+
+        function syncAllUI() {
+            const targetReach = REACH_RECOMMENDED[state.playerCount] || 21;
+            document.getElementById('suggested-reach-badge').innerText = `${targetReach}+`;
+            document.getElementById('target-reach-val').innerText = `${targetReach}+`;
+
+            renderBanFactions();
+            renderPlayerSlots();
+            renderComponentsTab();
+            renderHirelingsTab();
+
+            const unbanned = getUnbannedFactions();
+            let fixedReach = 0;
+            let hasUnassigned = false;
+            let hasRandom = false;
+
+            for (let i = 0; i < state.playerCount; i++) {
+                const fId = state.players[i].faction;
+                if (fId === 'none') hasUnassigned = true;
+                else if (fId === 'random') hasRandom = true;
+                else {
+                    const fObj = unbanned.find(x => x.id === fId);
+                    if (fObj) fixedReach += fObj.reach;
+                }
+            }
+
+            document.getElementById('current-reach-val').innerText = hasRandom ? `${fixedReach}+` : `${fixedReach}`;
+
+            const banner = document.getElementById('validation-banner');
+            const vText = document.getElementById('validation-text');
+
+            if (state.useAdsetPool) {
+                banner.className = 'p-3.5 rounded-xl bg-[#edf3eb] border border-[#c3d6bd] text-[#263b20] text-xs sm:text-sm font-medium flex items-center gap-2.5';
+                vText.innerText = `Chế độ AdSet Draft Pool đang bật: Hệ thống sẽ rút ${state.playerCount + 1} phe cân bằng để mọi người thay phiên chọn.`;
+            } else if (hasUnassigned) {
+                banner.className = 'p-3.5 rounded-xl bg-[#fff8eb] border border-[#f0d399] text-[#8a5a00] text-xs sm:text-sm font-medium flex items-center gap-2.5';
+                vText.innerText = 'Hãy chỉ định phe cho tất cả người chơi hoặc đặt thành "Ngẫu nhiên (Random)" trước khi tạo bàn chơi.';
+            } else if (!hasRandom && fixedReach < targetReach) {
+                banner.className = 'p-3.5 rounded-xl bg-[#fdf0ed] border border-[#f5b7ad] text-[#9b2210] text-xs sm:text-sm font-medium flex items-center gap-2.5';
+                vText.innerText = `Cảnh báo: Tổng Reach hiện tại (${fixedReach}) thấp hơn mức khuyến nghị (${targetReach}+) cho ${state.playerCount} người chơi.`;
+            } else {
+                banner.className = 'p-3.5 rounded-xl bg-[#edf3eb] border border-[#c3d6bd] text-[#263b20] text-xs sm:text-sm font-medium flex items-center gap-2.5';
+                vText.innerText = 'Sẵn sàng! Bấm "Tạo Bàn Chơi Ngay" để xem kết quả Setup chi tiết.';
+            }
+        }
+
+        function switchTab(tabName) {
+            ['factions', 'components', 'hirelings'].forEach(t => {
+                document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tabName);
+                document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== tabName);
+            });
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function instantSetup() {
+            for (let i = 0; i < state.playerCount; i++) {
+                state.players[i].faction = 'random';
+            }
+            state.selectedMap = 'random';
+            state.selectedDeck = 'random';
+
+            const availLandmarks = state.customMode
+                ? LANDMARKS.filter(l => state.customSelectedLandmarks.has(l.id))
+                : LANDMARKS.filter(l => isItemAvailable(l.exp));
+            state.landmarkCount = availLandmarks.length > 0 ? Math.min(2, Math.floor(Math.random() * 2) + 1) : 0;
+
+            const availHirelings = state.customMode
+                ? HIRELINGS.filter(h => state.customSelectedHirelings.has(h.id))
+                : HIRELINGS.filter(h => isItemAvailable(h.exp));
+            state.enableHirelings = availHirelings.length >= 3;
+
+            syncAllUI();
+            generateSetup();
+        }
+
+        function generateSetup() {
+            const unbanned = getUnbannedFactions();
+            const targetReach = REACH_RECOMMENDED[state.playerCount] || 21;
+
+            const effectiveSlots = [];
+            for (let i = 0; i < state.playerCount; i++) {
+                const f = state.players[i].faction === 'none' ? 'random' : state.players[i].faction;
+                effectiveSlots.push({
+                    index: i + 1,
+                    name: state.players[i].name.trim() || `Người chơi ${i + 1}`,
+                    faction: f
+                });
+            }
+
+            const availMaps = MAPS.filter(m => m.exp === 'base' || isItemAvailable(m.exp));
+            const chosenMap = state.selectedMap === 'random'
+                ? availMaps[Math.floor(Math.random() * availMaps.length)]
+                : availMaps.find(m => m.id === state.selectedMap) || availMaps[0];
+
+            const availDecks = DECKS.filter(d => d.exp === 'base' || isItemAvailable(d.exp));
+            const chosenDeck = state.selectedDeck === 'random'
+                ? availDecks[Math.floor(Math.random() * availDecks.length)]
+                : availDecks.find(d => d.id === state.selectedDeck) || availDecks[0];
+
+            const availLandmarks = state.customMode
+                ? LANDMARKS.filter(l => state.customSelectedLandmarks.has(l.id) && (!l.mapOnly || l.mapOnly === chosenMap.id))
+                : LANDMARKS.filter(l => isItemAvailable(l.exp) && (!l.mapOnly || l.mapOnly === chosenMap.id));
+            const chosenLandmarks = shuffle(availLandmarks).slice(0, state.landmarkCount);
+
+            let assignedPlayers = [];
+            let adsetPool = [];
+            let totalReach = 0;
+
+            if (state.useAdsetPool || state.setupType === 'adset') {
+                const poolSize = Math.min(unbanned.length, state.playerCount + 1);
+                let bestPool = [];
+                for (let attempt = 0; attempt < 80; attempt++) {
+                    const candidate = shuffle(unbanned).slice(0, poolSize);
+                    const hasMilitant = candidate.some(f => f.militant);
+                    const sumR = candidate.reduce((s, f) => s + f.reach, 0);
+                    bestPool = candidate;
+                    if (hasMilitant && sumR >= targetReach) break;
+                }
+                adsetPool = bestPool;
+                assignedPlayers = shuffle(effectiveSlots);
+            } else {
+                const fixedIds = new Set(effectiveSlots.filter(s => s.faction !== 'random').map(s => s.faction));
+                const remainingPool = unbanned.filter(f => !fixedIds.has(f.id));
+                const randomCount = effectiveSlots.filter(s => s.faction === 'random').length;
+
+                let bestRandomPick = shuffle(remainingPool).slice(0, randomCount);
+                for (let attempt = 0; attempt < 100; attempt++) {
+                    const pick = shuffle(remainingPool).slice(0, randomCount);
+                    let sumR = 0;
+                    let rIdx = 0;
+                    effectiveSlots.forEach(s => {
+                        const fObj = s.faction === 'random' ? pick[rIdx++] : unbanned.find(x => x.id === s.faction);
+                        if (fObj) sumR += fObj.reach;
+                    });
+                    bestRandomPick = pick;
+                    if (sumR >= targetReach) break;
+                }
+
+                let rCursor = 0;
+                const turnOrder = shuffle(effectiveSlots);
+                assignedPlayers = turnOrder.map((slot, idx) => {
+                    const fObj = slot.faction === 'random'
+                        ? bestRandomPick[rCursor++]
+                        : unbanned.find(x => x.id === slot.faction);
+                    if (fObj) totalReach += fObj.reach;
+                    return {
+                        turn: idx + 1,
+                        name: slot.name,
+                        faction: fObj
+                    };
+                });
+            }
+
+            const availVagabonds = shuffle(VAGABOND_CHARS.filter(v => v.exp === 'base' || isItemAvailable(v.exp)));
+            let vbCursor = 0;
+            const assignVbChar = (fObj) => {
+                if (!fObj) return null;
+                if (fObj.id === 'vagabond1' || fObj.id === 'vagabond2') {
+                    return availVagabonds[vbCursor++]?.name || 'Thief';
+                }
+                return null;
+            };
+
+            let chosenHirelings = [];
+            if (state.enableHirelings) {
+                const activeFactionIds = new Set(
+                    adsetPool.length > 0
+                        ? adsetPool.map(f => f.id)
+                        : assignedPlayers.map(p => p.faction?.id).filter(Boolean)
+                );
+                const validHirelings = state.customMode
+                    ? HIRELINGS.filter(h => state.customSelectedHirelings.has(h.id) && (!h.linkedFaction || !activeFactionIds.has(h.linkedFaction)))
+                    : HIRELINGS.filter(h => isItemAvailable(h.exp) && (!h.linkedFaction || !activeFactionIds.has(h.linkedFaction)));
+
+                chosenHirelings = shuffle(validHirelings).slice(0, 3).map((h, i) => ({
+                    ...h,
+                    promoted: i === 0
+                }));
+            }
+
+            const isAdsetResult = adsetPool.length > 0;
+            document.getElementById('result-subtitle').innerText =
+                `${state.playerCount} Người chơi · ${state.setupType === 'adset' ? 'Setup Nâng cao (AdSet)' : 'Setup Tiêu chuẩn'}`;
+
+            let summaryLines = [
+                `🌲 Setup BÀN CHƠI ROOT (${state.playerCount} NGƯỜI)`,
+                `🗺️ Bản đồ: ${chosenMap?.name || 'Mặc định'}`,
+                `🃏 Bộ bài: ${chosenDeck?.name || 'Tiêu chuẩn'}`
+            ];
+
+            if (chosenLandmarks.length > 0) {
+                summaryLines.push(`🏛️ Phong cảnh: ${chosenLandmarks.map(l => l.name).join(', ')}`);
+            }
+            if (chosenHirelings.length > 0) {
+                summaryLines.push(`⚔️ Lính đánh thuê: ${chosenHirelings.map(h => `${h.name} (${h.promoted ? 'Thăng cấp' : 'Giáng cấp'})`).join(', ')}`);
+            }
+
+            let playersSectionHtml = '';
+            if (isAdsetResult) {
+                summaryLines.push(`\n📋 Bể chọn phe AdSet (${adsetPool.length} phe):`);
+                const poolCards = adsetPool.map(f => {
+                    const vb = assignVbChar(f);
+                    summaryLines.push(`- ${f.name}${vb ? ` [${vb}]` : ''} (Reach: ${f.reach})`);
+                    return `
+                        <div class="p-3 rounded-xl bg-white border border-[#dcd3c1] flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${f.color}"></span>
+                                <div>
+                                    <div class="font-bold text-sm text-[#2c2620]">${f.name} ${vb ? `<span class="text-xs text-[#4a6741]">(${vb})</span>` : ''}</div>
+                                    <div class="text-[11px] text-[#6e6459]">${f.en}</div>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${f.militant ? 'militant-badge' : 'insurgent-badge'}">
+                                Reach ${f.reach}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                summaryLines.push(`\n🎲 Thứ tự chọn phe:`);
+                assignedPlayers.forEach((p, i) => {
+                    summaryLines.push(`${i + 1}. ${p.name}`);
+                });
+
+                playersSectionHtml = `
+                    <div class="space-y-3">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#4a6741]">
+                            1. Bể Phe Phái AdSet (${adsetPool.length} Phe)
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${poolCards}</div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#c85a17]">
+                            2. Thứ Tự Chỗ Ngồi &amp; Chọn Phe
+                        </div>
+                        <div class="wood-subcard p-3 space-y-1.5 text-xs">
+                            ${assignedPlayers.map((p, i) => `
+                                <div class="flex items-center justify-between py-1 border-b border-[#e5dec9] last:border-none">
+                                    <span><strong class="text-[#4a6741]">Vị trí ${i + 1}:</strong> ${p.name}</span>
+                                    <span class="text-[#6e6459]">${i === assignedPlayers.length - 1 ? 'Chọn phe đầu tiên' : (i === 0 ? 'Đi lượt đầu tiên' : '')}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                summaryLines.push(`\n⚔️ Phân chia phe phái (Tổng Reach: ${totalReach} / ${targetReach}+):`);
+                playersSectionHtml = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#4a6741]">Thứ Tự Lượt Đi &amp; Phe Phái</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#edf3eb] text-[#364d30] border border-[#c3d6bd]">
+                                Tổng Reach: ${totalReach} (Mục tiêu ${targetReach}+)
+                            </span>
+                        </div>
+                        <div class="space-y-2">
+                            ${assignedPlayers.map(p => {
+                                const f = p.faction;
+                                const vb = assignVbChar(f);
+                                summaryLines.push(`Lượt ${p.turn} - ${p.name}: ${f ? f.name : 'Chưa có'}${vb ? ` [${vb}]` : ''} (Reach: ${f ? f.reach : 0})`);
+                                return `
+                                    <div class="p-3 rounded-xl bg-white border border-[#dcd3c1] flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <span class="w-7 h-7 rounded-full bg-[#2c2620] text-[#f3c65f] font-bold text-xs flex items-center justify-center shrink-0">
+                                                #${p.turn}
+                                            </span>
+                                            <div class="min-w-0">
+                                                <div class="text-xs font-semibold text-[#6e6459] truncate">${p.name}</div>
+                                                <div class="font-bold text-sm sm:text-base text-[#2c2620] flex items-center gap-2 flex-wrap">
+                                                    <span class="w-3 h-3 rounded-full inline-block shrink-0" style="background:${f?.color || '#999'}"></span>
+                                                    <span>${f?.name || 'Chưa chọn'}</span>
+                                                    ${vb ? `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-[#f3efe6] text-[#4a6741]">${vb}</span>` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${f?.militant ? 'militant-badge' : 'insurgent-badge'}">
+                                            Reach ${f?.reach || 0}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            lastGeneratedSummary = summaryLines.join('\n');
+
+            document.getElementById('result-body').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="wood-subcard p-3.5">
+                        <div class="text-[11px] font-bold uppercase text-[#6e6459] mb-1"><i class="fas fa-map text-[#4a6741] mr-1"></i> Bản đồ</div>
+                        <div class="font-bold text-sm text-[#2c2620]">${chosenMap?.name || 'Mặc định'}</div>
+                    </div>
+                    <div class="wood-subcard p-3.5">
+                        <div class="text-[11px] font-bold uppercase text-[#6e6459] mb-1"><i class="fas fa-clone text-[#c85a17] mr-1"></i> Bộ bài chung</div>
+                        <div class="font-bold text-sm text-[#2c2620]">${chosenDeck?.name || 'Tiêu chuẩn'}</div>
+                    </div>
+                </div>
+
+                ${chosenLandmarks.length > 0 ? `
+                    <div class="wood-subcard p-3.5">
+                        <div class="text-[11px] font-bold uppercase text-[#6e6459] mb-2"><i class="fas fa-monument text-[#4a6741] mr-1"></i> Phong cảnh (Landmarks)</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${chosenLandmarks.map(l => `<span class="px-3 py-1 rounded-lg bg-white border border-[#dcd3c1] text-xs font-bold text-[#2c2620]">${l.name}</span>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${chosenHirelings.length > 0 ? `
+                    <div class="wood-subcard p-3.5">
+                        <div class="text-[11px] font-bold uppercase text-[#6e6459] mb-2"><i class="fas fa-helmet-safety text-[#c85a17] mr-1"></i> 3 Lính đánh thuê</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            ${chosenHirelings.map(h => `
+                                <div class="p-2.5 rounded-lg bg-white border border-[#dcd3c1] text-xs">
+                                    <div class="font-bold text-[#2c2620]">${h.name}</div>
+                                    <div class="mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded ${h.promoted ? 'bg-[#edf3eb] text-[#364d30]' : 'bg-[#fdf0ed] text-[#b8321d]'}">
+                                        ${h.promoted ? 'Mặt Thăng Cấp (Promoted)' : 'Mặt Giáng Cấp (Demoted)'}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${playersSectionHtml}
+            `;
+
+            const modal = document.getElementById('result-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResultModal() {
+            const modal = document.getElementById('result-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copySetupSummary(btn) {
+            const el = document.createElement('textarea');
+            el.value = lastGeneratedSummary;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check text-[#4a6741]"></i> Đã sao chép!';
+            setTimeout(() => { btn.innerHTML = orig; }, 2000);
+        }
+
+        function resetAllDefaults() {
+            state = {
+                playerCount: 4,
+                setupType: 'standard',
+                customMode: false,
+                ownedExpansions: new Set(),
+                customSelectedFactions: new Set(),
+                customSelectedHirelings: new Set(),
+                customSelectedLandmarks: new Set(),
+                bannedFactions: new Set(),
+                useAdsetPool: false,
+                selectedMap: 'random',
+                selectedDeck: 'random',
+                landmarkCount: 0,
+                enableHirelings: false,
+                players: [
+                    { name: '', faction: 'none' },
+                    { name: '', faction: 'none' },
+                    { name: '', faction: 'none' },
+                    { name: '', faction: 'none' },
+                    { name: '', faction: 'none' },
+                    { name: '', faction: 'none' }
+                ]
+            };
+            document.getElementById('use-adset-pool').checked = false;
+            document.getElementById('enable-hirelings').checked = false;
+            const cusView = document.getElementById('custom-detail-view');
+            const stdView = document.getElementById('standard-exp-view');
+            if (cusView && stdView) {
+                cusView.classList.add('hidden');
+                stdView.classList.remove('hidden');
+                document.getElementById('custom-mode-btn-text').innerText = 'Bật Chế Độ Chọn Lẻ';
+                document.getElementById('custom-mode-toggle-btn').className = 'text-xs font-bold px-3.5 py-1.5 rounded-lg border border-[#c85a17] bg-[#fdf2ee] text-[#c85a17] hover:bg-[#fae4dc] transition flex items-center gap-1.5';
+            }
+            setPlayerCount(4);
+            setSetupType('standard');
+            renderExpansions();
+            syncAllUI();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

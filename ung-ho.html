@@ -13,7 +13,7 @@
             font-family: 'Be+Vietnam+Pro', sans-serif;
             margin: 0;
             padding: 0;
-            overflow: hidden; 
+            overflow: hidden;
             background: linear-gradient(135deg, #f4f1ea 0%, #e0d9c5 100%);
             height: 100vh;
             display: flex;
@@ -23,10 +23,7 @@
 
         #floating-container {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             pointer-events: none;
             z-index: 1;
         }
@@ -61,9 +58,7 @@
             transition: transform 0.3s ease;
         }
 
-        .qr-image:hover {
-            transform: scale(1.05);
-        }
+        .qr-image:hover { transform: scale(1.05); }
 
         .title-text {
             font-family: 'Montserrat', sans-serif;
@@ -104,8 +99,7 @@
 
         @keyframes float {
             0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.6; }
-            90% { opacity: 0.6; }
+            10%, 90% { opacity: 0.6; }
             100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
         }
 
@@ -135,10 +129,8 @@
         <h1 class="title-text">Ủng hộ lúa để mình phát triển ;3</h1>
         <p class="text-gray-600 text-sm italic">Sự đóng góp của bạn giúp khu rừng Woodland Việt Nam ngày càng lớn mạnh!</p>
 
-        <!-- QR CODE: Bạn hãy thay link QR của bạn vào đây -->
-        <!-- Ví dụ link VietQR: https://img.vietqr.io/image/<BANK_ID>-<ACCOUNT_NO>-compact.jpg -->
-        <img src="https://img.vietqr.io/image/MB-0375772302-compact.jpg?addInfo=Ung%20ho%20RootVN&accountName=NGUYEN%20CUONG" 
-             alt="Mã QR Ngân hàng" 
+        <img src="https://img.vietqr.io/image/MB-0375772302-compact.jpg?addInfo=Ung%20ho%20RootVN&accountName=NGUYEN%20CUONG"
+             alt="Mã QR Ngân hàng"
              class="qr-image">
 
         <div class="bank-info">
@@ -146,8 +138,8 @@
             <p class="font-bold text-lg text-gray-800">MB Bank</p>
             <p class="text-gray-700 my-1">STK: <span id="stk-value">0375772302</span></p>
             <p class="font-semibold text-gray-800">NGUYEN MANH CUONG</p>
-            
-            <button class="copy-btn" onclick="copySTK()">
+
+            <button class="copy-btn" onclick="copySTK(this)">
                 <i class="far fa-copy"></i> Sao chép STK
             </button>
         </div>
@@ -156,25 +148,29 @@
     </div>
 
     <script>
-        // Hàm sao chép số tài khoản
-        function copySTK() {
+        function copySTK(btn) {
             const stk = document.getElementById('stk-value').innerText;
-            const el = document.createElement('textarea');
-            el.value = stk;
-            document.body.appendChild(el);
-            el.select();
-            document.execCommand('copy');
-            document.body.removeChild(el);
-            
-            const btn = event.currentTarget;
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-check"></i> Đã chép!';
-            setTimeout(() => {
-                btn.innerHTML = originalText;
-            }, 2000);
+
+            const showCopiedFeedback = () => {
+                if (!btn) return;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Đã chép!';
+                setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(stk).then(showCopiedFeedback);
+            } else {
+                const el = document.createElement('textarea');
+                el.value = stk;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+                showCopiedFeedback();
+            }
         }
 
-        // Tạo hiệu ứng bay bay
         function createFloatingItems() {
             const container = document.getElementById('floating-container');
             const items = ['🍃', '🍂', '🌰', '💰', '✨', '🍀'];
@@ -184,25 +180,15 @@
                 const item = document.createElement('div');
                 item.className = 'floating-item';
                 item.innerText = items[Math.floor(Math.random() * items.length)];
-                
-                // Vị trí ngẫu nhiên
-                item.style.left = Math.random() * 100 + 'vw';
-                
-                // Thời gian bay và delay ngẫu nhiên
-                const duration = 5 + Math.random() * 10;
-                const delay = Math.random() * 10;
-                
-                item.style.animationDuration = duration + 's';
-                item.style.animationDelay = '-' + delay + 's';
-                
-                // Kích thước ngẫu nhiên
+                item.style.left = (Math.random() * 100) + 'vw';
+                item.style.animationDuration = (5 + Math.random() * 10) + 's';
+                item.style.animationDelay = '-' + (Math.random() * 10) + 's';
                 item.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
-                
                 container.appendChild(item);
             }
         }
 
-        window.onload = createFloatingItems;
+        window.addEventListener('load', createFloatingItems);
     </script>
 </body>
 </html>

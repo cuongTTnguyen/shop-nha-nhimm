@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý Đơn Hàng - Admin Nhà Nhimm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         body { margin: 0; padding: 0; background-color: #f4f1ea; }
         .admin-wrapper { display: flex; min-height: 100vh; }
@@ -17,19 +17,19 @@
         }
         .admin-header h1 { margin: 0; font-size: 20px; color: #333; }
 
-        /* TOOLBAR BỘ LỌC */
+        /* Toolbar bộ lọc */
         .toolbar {
             background: #fff; padding: 15px 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
             margin-bottom: 20px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap;
         }
-        .search-wrapper { position: relative; flex: 1; min-width: 250px; }
+        .search-wrapper { position: relative; flex: 1; min-width: 220px; }
         .search-wrapper i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; }
         .search-wrapper input { width: 100%; padding: 10px 15px 10px 40px; border-radius: 8px; border: 1px solid #ddd; outline: none; box-sizing: border-box; font-family: inherit; }
         .filter-select { padding: 10px 15px; border-radius: 8px; border: 1px solid #ddd; outline: none; font-weight: bold; color: #4a6741; cursor: pointer; }
 
-        /* BẢNG ĐƠN HÀNG (EXCEL-LIKE) */
+        /* Bảng đơn hàng */
         .data-table-container { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow-x: auto; }
-        .data-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 980px; }
         .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: top; font-size: 14px; }
         .data-table th { background: #fdfaf3; color: #4a6741; font-weight: bold; text-transform: uppercase; font-size: 13px; white-space: nowrap; }
         .data-table tr:hover { background: #fdfdfd; }
@@ -43,30 +43,30 @@
 
         .cus-name { font-weight: bold; color: #d35400; font-size: 15px; margin-bottom: 5px; }
         .cus-info { font-size: 13px; color: #555; margin-bottom: 3px; line-height: 1.4; }
-        
+
         .sp-line { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px dashed #eee; padding-bottom: 5px; margin-bottom: 5px; }
         .sp-line:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .total-price { font-weight: bold; color: #ff4757; text-align: right; margin-top: 8px; font-size: 15px;}
+        .total-price { font-weight: bold; color: #ff4757; text-align: right; margin-top: 8px; font-size: 15px; }
 
-        /* ĐIỀU KHIỂN TRẠNG THÁI */
+        /* Điều khiển trạng thái */
         .status-select { width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; font-weight: bold; outline: none; cursor: pointer; margin-bottom: 5px; }
         .tracking-box, .delivery-box { background: #f4f9fc; padding: 8px; border-radius: 5px; border: 1px dashed #3498db; margin-bottom: 5px; box-sizing: border-box; }
         .delivery-box { border-color: #9b59b6; background: #faf4fc; }
         .tracking-input, .delivery-input { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; box-sizing: border-box; margin-bottom: 5px; }
-        
-        .btn-update { background: #4a6741; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; font-size: 13px;}
+
+        .btn-update { background: #4a6741; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; font-size: 13px; }
         .btn-update:hover { background: #2c3e50; }
 
-        /* THAO TÁC */
-        .action-btns { display: flex; flex-direction: column; gap: 5px; }
-        .btn-copy { background: #3498db; color: white; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s;}
+        /* Thao tác */
+        .action-btns { display: flex; flex-direction: column; gap: 6px; }
+        .btn-copy { background: #3498db; color: white; border: none; padding: 7px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s; }
         .btn-copy:hover { background: #2980b9; }
-        .btn-edit { background: #f39c12; color: white; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s;}
+        .btn-edit { background: #f39c12; color: white; border: none; padding: 7px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s; }
         .btn-edit:hover { background: #e67e22; }
-        .btn-delete { background: #e74c3c; color: white; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s;}
+        .btn-delete { background: #e74c3c; color: white; border: none; padding: 7px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s; }
         .btn-delete:hover { background: #c0392b; }
 
-        /* MODAL SỬA ĐƠN */
+        /* Modal sửa đơn */
         .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
         .modal-content { background: #fff; padding: 30px; border-radius: 15px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; position: relative; }
         .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #888; }
@@ -75,17 +75,17 @@
         .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
         .form-group textarea { height: 60px; resize: vertical; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        
+
         .edit-product-list { margin-bottom: 15px; border: 1px solid #eee; padding: 15px; border-radius: 8px; background: #fdfaf3; }
         .edit-product-item { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
         .edit-product-item input { padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
         .btn-remove-sp { background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; }
         .btn-add-sp { background: #27ae60; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 15px; }
-        .btn-save-modal { background: #4a6741; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; font-size: 16px; margin-top: 10px;}
+        .btn-save-modal { background: #4a6741; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; font-size: 16px; margin-top: 10px; }
 
         @media (max-width: 768px) {
-            .admin-main { margin-left: 60px; padding: 15px; }
             .toolbar { flex-direction: column; align-items: stretch; }
+            .form-row { grid-template-columns: 1fr; }
             .edit-product-item { flex-direction: column; align-items: stretch; }
             .edit-product-item input, .btn-remove-sp { width: 100% !important; margin-bottom: 5px; }
         }
@@ -135,12 +135,12 @@
         </main>
     </div>
 
-    <!-- MODAL SỬA ĐƠN HÀNG -->
+    <!-- Modal sửa đơn hàng -->
     <div id="edit-order-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal" onclick="window.closeEditModal()">&times;</span>
             <h2 style="color:#d35400; margin-top:0; border-bottom:2px solid #eee; padding-bottom:10px;"><i class="fas fa-edit"></i> SỬA THÔNG TIN ĐƠN HÀNG</h2>
-            
+
             <div class="form-row">
                 <div class="form-group">
                     <label>Tên Khách Hàng</label>
@@ -176,10 +176,9 @@
     <script src="admin-layout-helper.js"></script>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        // Bổ sung getDoc và setDoc để nạp điểm cho khách
-        import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, query, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, query, where, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -190,7 +189,7 @@
             appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
@@ -198,11 +197,22 @@
         let currentEditId = null;
         let currentEditProducts = [];
 
-        // KIỂM TRA ĐĂNG NHẬP
+        async function verifyAdmin(user) {
+            if (!user) return false;
+            if (user.email === "cuong23022003@gmail.com") return true;
+            try {
+                const q = query(collection(db, "tai-khoan"), where("email", "==", user.email));
+                const snap = await getDocs(q);
+                let isAdmin = false;
+                snap.forEach(d => { if (d.data().role === "admin") isAdmin = true; });
+                return isAdmin;
+            } catch (e) { return false; }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            onAuthStateChanged(auth, (user) => {
+            onAuthStateChanged(auth, async (user) => {
                 const container = document.getElementById('orders-container');
-                if (user && user.email === "cuong23022003@gmail.com") { 
+                if (await verifyAdmin(user)) {
                     loadOrders();
                 } else {
                     container.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 50px; color: #e74c3c; font-weight: bold;"><i class="fas fa-lock" style="font-size: 40px; margin-bottom: 15px; display:block;"></i>Truy cập bị từ chối! Bạn không phải Admin.</td></tr>`;
@@ -213,29 +223,23 @@
         async function loadOrders() {
             const container = document.getElementById('orders-container');
             try {
-                const q = query(collection(db, "don-hang")); 
-                const querySnapshot = await getDocs(q);
-                
-                window.allOrders = [];
-                querySnapshot.forEach((doc) => { window.allOrders.push({ id: doc.id, ...doc.data() }); });
+                const querySnapshot = await getDocs(query(collection(db, "don-hang")));
 
-                // Sắp xếp ngày mới nhất lên đầu
-                window.allOrders.sort((a, b) => {
-                    let timeA = a.ngayDat ? a.ngayDat.toMillis() : 0;
-                    let timeB = b.ngayDat ? b.ngayDat.toMillis() : 0;
-                    return timeB - timeA; 
+                window.allOrders = [];
+                querySnapshot.forEach((docSnap) => {
+                    window.allOrders.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                document.getElementById('total-orders-count').innerText = window.allOrders.length;
-                window.applyFilters(); // Dùng hàm render thông qua bộ lọc
+                window.allOrders.sort((a, b) => (b.ngayDat?.toMillis() || 0) - (a.ngayDat?.toMillis() || 0));
 
+                document.getElementById('total-orders-count').innerText = window.allOrders.length;
+                window.applyFilters();
             } catch (error) {
                 console.error("Lỗi:", error);
                 container.innerHTML = "<tr><td colspan='5' style='color:red; text-align:center;'>Lỗi tải dữ liệu!</td></tr>";
             }
         }
 
-        // BỘ LỌC TÌM KIẾM
         window.applyFilters = function() {
             const statusFilter = document.getElementById('filter-status').value;
             const searchStr = document.getElementById('filter-search').value.toLowerCase().trim();
@@ -243,16 +247,23 @@
             const filteredOrders = window.allOrders.filter(o => {
                 const kh = o.khachHang || {};
                 const currentStatus = (o.trangThai === "Chờ xác nhận" ? "Đang xem xét" : o.trangThai) || "Đang xem xét";
-                
                 const matchStatus = (statusFilter === "all") || (currentStatus === statusFilter);
-                
-                const combinedText = `${o.id} ${kh.ten||''} ${kh.sdt||''} ${kh.diaChi||''}`.toLowerCase();
+                const combinedText = `${o.id} ${kh.ten || ''} ${kh.sdt || ''} ${kh.diaChi || ''}`.toLowerCase();
                 const matchSearch = searchStr === "" || combinedText.includes(searchStr);
-
                 return matchStatus && matchSearch;
             });
 
             renderTable(filteredOrders);
+        };
+
+        function getStatusColor(status) {
+            const map = {
+                "Đang chuẩn bị": "#8e44ad",
+                "Đang giao": "#3498db",
+                "Hoàn thành": "#27ae60",
+                "Đã hủy": "#c0392b"
+            };
+            return map[status] || "#e67e22";
         }
 
         function renderTable(ordersList) {
@@ -266,15 +277,15 @@
             ordersList.forEach(order => {
                 const kh = order.khachHang || {};
                 let dateStr = "Chưa rõ";
-                if(order.ngayDat) {
+                if (order.ngayDat) {
                     const d = order.ngayDat.toDate();
-                    dateStr = `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')} - ${d.getHours()}:${d.getMinutes().toString().padStart(2, '0')}`;
+                    dateStr = `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')} - ${d.getHours()}:${d.getMinutes().toString().padStart(2, '0')}`;
                 }
 
                 let productsHTML = "";
-                if(order.sanPham && order.sanPham.length > 0) {
+                if (order.sanPham && order.sanPham.length > 0) {
                     order.sanPham.forEach(sp => {
-                        let timeHtml = sp.thoiGianGiaoDuKien ? `<br><span style="font-size:11px; color:#d35400;"><i class="fas fa-truck"></i> Giao: ${sp.thoiGianGiaoDuKien}</span>` : '';
+                        const timeHtml = sp.thoiGianGiaoDuKien ? `<br><span style="font-size:11px; color:#d35400;"><i class="fas fa-truck"></i> Giao: ${sp.thoiGianGiaoDuKien}</span>` : '';
                         productsHTML += `
                             <div class="sp-line">
                                 <div><strong>${sp.soLuong}x</strong> ${sp.ten} (${sp.loai})${timeHtml}</div>
@@ -284,23 +295,18 @@
                     });
                 }
 
-                let currentStatus = order.trangThai === "Chờ xác nhận" ? "Đang xem xét" : (order.trangThai || "Đang xem xét");
-                let selectColor = "#e67e22";
-                if(currentStatus === "Đang chuẩn bị") selectColor = "#8e44ad";
-                if(currentStatus === "Đang giao") selectColor = "#3498db";
-                if(currentStatus === "Hoàn thành") selectColor = "#27ae60";
-                if(currentStatus === "Đã hủy") selectColor = "#c0392b";
-
-                let trackingDisplay = currentStatus === "Đang giao" ? "block" : "none";
-                let deliveryDisplay = currentStatus === "Đang chuẩn bị" ? "block" : "none";
-
-                // Hiển thị badge nếu khách đã được cộng điểm
-                let bonusBadge = order.diemVongQuayDaCong ? `<br><span style="background:#f1c40f; color:#d35400; font-size:11px; padding:2px 6px; border-radius:10px; font-weight:bold;"><i class="fas fa-gift"></i> Đã tặng Lượt/Điểm</span>` : '';
+                const currentStatus = order.trangThai === "Chờ xác nhận" ? "Đang xem xét" : (order.trangThai || "Đang xem xét");
+                const selectColor = getStatusColor(currentStatus);
+                const trackingDisplay = currentStatus === "Đang giao" ? "block" : "none";
+                const deliveryDisplay = currentStatus === "Đang chuẩn bị" ? "block" : "none";
+                const bonusBadge = order.diemVongQuayDaCong
+                    ? `<br><span style="background:#f1c40f; color:#d35400; font-size:11px; padding:2px 6px; border-radius:10px; font-weight:bold;"><i class="fas fa-gift"></i> Đã tặng Lượt/Điểm</span>`
+                    : '';
 
                 htmlContent += `
                     <tr id="row-${order.id}">
                         <td>
-                            <strong style="color:#333;">#${order.id.substring(0,8).toUpperCase()}</strong><br>
+                            <strong>#${order.id.substring(0, 8).toUpperCase()}</strong><br>
                             <span style="font-size:12px; color:#888;">${dateStr}</span>
                             ${bonusBadge}
                         </td>
@@ -322,7 +328,7 @@
                                 <option value="Hoàn thành" ${currentStatus === "Hoàn thành" ? "selected" : ""}>Hoàn thành</option>
                                 <option value="Đã hủy" ${currentStatus === "Đã hủy" ? "selected" : ""}>Đã hủy</option>
                             </select>
-                            
+
                             <div id="delivery-box-${order.id}" class="delivery-box" style="display: ${deliveryDisplay};">
                                 <input type="text" id="delivery-time-${order.id}" class="delivery-input" placeholder="T.Gian giao (VD: 2-3 ngày...)" value="${order.thoiGianGiao || ''}" style="margin-bottom:0;">
                             </div>
@@ -351,11 +357,10 @@
 
         window.copyOrder = function(id) {
             const order = window.allOrders.find(o => o.id === id);
-            if(!order) return;
+            if (!order) return;
             const kh = order.khachHang || {};
-            
             const textToCopy = `${kh.ten || ''} - ${kh.sdt || ''} - ${kh.diaChi || ''}`;
-            
+
             const el = document.createElement('textarea');
             el.value = textToCopy;
             document.body.appendChild(el);
@@ -370,19 +375,15 @@
                 btn.innerHTML = `<i class="fas fa-copy"></i> Copy Tạo Đơn`;
                 btn.style.background = "#3498db";
             }, 2000);
-        }
+        };
 
         window.toggleDynamicInputs = function(id) {
-            const status = document.getElementById(`status-${id}`).value;
+            const selectEl = document.getElementById(`status-${id}`);
+            const status = selectEl.value;
             document.getElementById(`tracking-box-${id}`).style.display = (status === "Đang giao") ? "block" : "none";
             document.getElementById(`delivery-box-${id}`).style.display = (status === "Đang chuẩn bị") ? "block" : "none";
 
-            const selectEl = document.getElementById(`status-${id}`);
-            let selectColor = "#e67e22";
-            if(status === "Đang chuẩn bị") selectColor = "#8e44ad";
-            if(status === "Đang giao") selectColor = "#3498db";
-            if(status === "Hoàn thành") selectColor = "#27ae60";
-            if(status === "Đã hủy") selectColor = "#c0392b";
+            const selectColor = getStatusColor(status);
             selectEl.style.color = selectColor;
             selectEl.style.borderColor = selectColor;
         };
@@ -390,13 +391,13 @@
         window.updateStatus = async function(id) {
             const status = document.getElementById(`status-${id}`).value;
             const btn = document.getElementById(`btn-upd-${id}`);
-            
+
             btn.innerText = "Đang lưu...";
             btn.style.background = "#f39c12";
 
             try {
-                let updateData = { trangThai: status };
-                
+                const updateData = { trangThai: status };
+
                 if (status === "Đang giao") {
                     updateData.donViGiao = document.getElementById(`delivery-company-${id}`).value.trim();
                     updateData.maVanDon = document.getElementById(`tracking-code-${id}`).value.trim();
@@ -406,24 +407,19 @@
                     updateData.thoiGianGiao = document.getElementById(`delivery-time-${id}`).value.trim();
                 }
 
-                // =========================================================
-                // THUẬT TOÁN: CỘNG LƯỢT VÀ ĐIỂM MAY MẮN KHI ĐƠN ĐƯỢC DUYỆT HOÀN THÀNH
-                // =========================================================
                 if (status === "Hoàn thành") {
                     const order = window.allOrders.find(o => o.id === id);
-                    // Kiểm tra xem đơn này đã cộng điểm chưa, tránh cộng 2 lần nếu admin đổi nhầm trạng thái
                     if (order && !order.diemVongQuayDaCong && order.uidKhachHang && order.uidKhachHang !== "khach-vang-lai") {
-                        // Tính điểm: Lấy tổng tiền / 100k
-                        let diemCongThem = Math.floor((order.tongTien || 0) / 100000);
-                        let luotCongThem = 1; // Tặng 1 lượt quay cho mỗi đơn hàng
+                        const diemCongThem = Math.floor((order.tongTien || 0) / 100000);
+                        const luotCongThem = 1;
 
                         try {
                             const userVqRef = doc(db, "users-vong-quay", order.uidKhachHang);
                             const userVqSnap = await getDoc(userVqRef);
-                            
+
                             if (userVqSnap.exists()) {
-                                let curPts = userVqSnap.data().luckyPoints || 0;
-                                let curSpins = userVqSnap.data().spins || 0;
+                                const curPts = userVqSnap.data().luckyPoints || 0;
+                                const curSpins = userVqSnap.data().spins || 0;
                                 await updateDoc(userVqRef, {
                                     luckyPoints: curPts + diemCongThem,
                                     spins: curSpins + luotCongThem
@@ -437,25 +433,20 @@
                                     completedTasks: []
                                 });
                             }
-                            // Đánh dấu đơn này đã cộng điểm để không cộng lại
-                            updateData.diemVongQuayDaCong = true; 
-                        } catch(e) { console.log("Lỗi cộng điểm Vòng Quay:", e); }
+                            updateData.diemVongQuayDaCong = true;
+                        } catch (e) {
+                            console.log("Lỗi cộng điểm Vòng Quay:", e);
+                        }
                     }
                 }
 
                 await updateDoc(doc(db, "don-hang", id), updateData);
-                
+
                 const orderIndex = window.allOrders.findIndex(o => o.id === id);
-                if(orderIndex > -1) {
-                    window.allOrders[orderIndex].trangThai = status;
-                    if(status === "Đang giao") {
-                        window.allOrders[orderIndex].donViGiao = updateData.donViGiao;
-                        window.allOrders[orderIndex].maVanDon = updateData.maVanDon;
-                        window.allOrders[orderIndex].linkTraCuu = updateData.linkTraCuu;
-                    }
-                    if(updateData.diemVongQuayDaCong) {
-                        window.allOrders[orderIndex].diemVongQuayDaCong = true;
-                        window.applyFilters(); // Render lại bảng để hiện nhãn "Đã tặng điểm"
+                if (orderIndex > -1) {
+                    Object.assign(window.allOrders[orderIndex], updateData);
+                    if (updateData.diemVongQuayDaCong) {
+                        window.applyFilters();
                     }
                 }
 
@@ -465,7 +456,6 @@
                     btn.innerText = "Lưu Trạng Thái";
                     btn.style.background = "#4a6741";
                 }, 2000);
-
             } catch (error) {
                 console.error("Lỗi:", error);
                 btn.innerText = "Lỗi!";
@@ -475,12 +465,16 @@
         };
 
         window.confirmDeleteOrder = async function(btn, orderId) {
-            if(!btn.dataset.confirmed) {
+            if (!btn.dataset.confirmed) {
                 btn.dataset.confirmed = "true";
                 btn.innerText = "Chắc chưa?";
                 btn.style.background = "#d35400";
                 setTimeout(() => {
-                    if(btn) { btn.removeAttribute("data-confirmed"); btn.innerHTML = `<i class="fas fa-trash"></i> Xóa`; btn.style.background = "#e74c3c"; }
+                    if (btn) {
+                        btn.removeAttribute("data-confirmed");
+                        btn.innerHTML = `<i class="fas fa-trash"></i> Xóa`;
+                        btn.style.background = "#e74c3c";
+                    }
                 }, 3000);
             } else {
                 btn.innerText = "...";
@@ -489,21 +483,21 @@
                     document.getElementById(`row-${orderId}`).remove();
                     window.allOrders = window.allOrders.filter(o => o.id !== orderId);
                     document.getElementById('total-orders-count').innerText = window.allOrders.length;
-                } catch(e) {
+                } catch (e) {
                     btn.innerText = "Lỗi!";
                     setTimeout(() => { btn.innerHTML = `<i class="fas fa-trash"></i> Xóa`; btn.removeAttribute("data-confirmed"); }, 2000);
                 }
             }
         };
 
-        // ================= XỬ LÝ SỬA ĐƠN HÀNG =================
+        // Xử lý sửa đơn hàng
         window.openEditModal = function(orderId) {
             const order = window.allOrders.find(o => o.id === orderId);
-            if(!order) return;
-            
+            if (!order) return;
+
             currentEditId = orderId;
             const kh = order.khachHang || {};
-            
+
             document.getElementById('edit-cus-name').value = kh.ten || '';
             document.getElementById('edit-cus-phone').value = kh.sdt || '';
             document.getElementById('edit-cus-address').value = kh.diaChi || '';
@@ -523,28 +517,24 @@
 
         window.renderEditProducts = function() {
             const container = document.getElementById('edit-products-container');
-            if(currentEditProducts.length === 0) {
+            if (currentEditProducts.length === 0) {
                 container.innerHTML = "<div style='color:#888; text-align:center;'>Đơn hàng hiện không có sản phẩm nào.</div>";
                 return;
             }
 
-            let html = "";
-            currentEditProducts.forEach((sp, idx) => {
-                html += `
-                    <div class="edit-product-item">
-                        <input type="text" style="flex:2;" placeholder="Tên SP" value="${sp.ten || ''}" onchange="window.updateEditProduct(${idx}, 'ten', this.value)">
-                        <input type="text" style="flex:1;" placeholder="Loại/Biến thể" value="${sp.loai || ''}" onchange="window.updateEditProduct(${idx}, 'loai', this.value)">
-                        <input type="number" style="width:70px;" placeholder="SL" value="${sp.soLuong || 1}" min="1" onchange="window.updateEditProduct(${idx}, 'soLuong', this.value)">
-                        <input type="number" style="flex:1;" placeholder="Giá 1 SP" value="${sp.gia || 0}" onchange="window.updateEditProduct(${idx}, 'gia', this.value)">
-                        <button class="btn-remove-sp" onclick="window.removeEditProduct(${idx})"><i class="fas fa-trash"></i></button>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
+            container.innerHTML = currentEditProducts.map((sp, idx) => `
+                <div class="edit-product-item">
+                    <input type="text" style="flex:2;" placeholder="Tên SP" value="${sp.ten || ''}" onchange="window.updateEditProduct(${idx}, 'ten', this.value)">
+                    <input type="text" style="flex:1;" placeholder="Loại/Biến thể" value="${sp.loai || ''}" onchange="window.updateEditProduct(${idx}, 'loai', this.value)">
+                    <input type="number" style="width:70px;" placeholder="SL" value="${sp.soLuong || 1}" min="1" onchange="window.updateEditProduct(${idx}, 'soLuong', this.value)">
+                    <input type="number" style="flex:1;" placeholder="Giá 1 SP" value="${sp.gia || 0}" onchange="window.updateEditProduct(${idx}, 'gia', this.value)">
+                    <button class="btn-remove-sp" onclick="window.removeEditProduct(${idx})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
         };
 
         window.updateEditProduct = function(idx, field, value) {
-            if(field === 'soLuong' || field === 'gia') {
+            if (field === 'soLuong' || field === 'gia') {
                 currentEditProducts[idx][field] = parseInt(value) || 0;
                 window.recalcTotal();
             } else {
@@ -564,15 +554,14 @@
         };
 
         window.recalcTotal = function() {
-            let total = 0;
-            currentEditProducts.forEach(sp => { total += (sp.gia * sp.soLuong); });
+            const total = currentEditProducts.reduce((sum, sp) => sum + (sp.gia * sp.soLuong), 0);
             document.getElementById('edit-total-price').value = total;
         };
 
         window.saveOrderEdit = async function() {
-            if(!currentEditId) return;
+            if (!currentEditId) return;
             const btn = document.getElementById('btn-save-edit');
-            
+
             const updatedKhachHang = {
                 ten: document.getElementById('edit-cus-name').value.trim(),
                 sdt: document.getElementById('edit-cus-phone').value.trim(),
@@ -596,14 +585,13 @@
 
                 btn.innerText = "ĐÃ LƯU THÀNH CÔNG ✓";
                 btn.style.background = "#27ae60";
-                
+
                 setTimeout(() => {
                     window.closeEditModal();
                     btn.innerText = "LƯU LẠI THAY ĐỔI";
                     btn.style.background = "#4a6741";
-                    loadOrders(); // Tải lại danh sách mới
+                    loadOrders();
                 }, 1000);
-
             } catch (error) {
                 console.error("Lỗi:", error);
                 btn.innerText = "LỖI LƯU!";

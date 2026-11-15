@@ -1,4 +1,4 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
 const firebaseConfig = {
@@ -10,29 +10,22 @@ const firebaseConfig = {
     appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// Chạy tự động kiểm tra đăng nhập trên mọi trang có nhúng file này
 document.addEventListener('DOMContentLoaded', () => {
     onAuthStateChanged(auth, (user) => {
-        // Nút ở trên Header ngang
         const authBtn = document.getElementById('nav-auth-btn');
-        // Nút ở trong Menu dọc (Sidebar)
         const sidebarAuthBtn = document.getElementById('sidebar-auth-btn');
 
         if (user) {
-            // Đã đăng nhập: Hiện "Tài khoản của tôi" và dẫn link về trang cá nhân
-            if (authBtn) {
-                authBtn.innerHTML = '<i class="fas fa-user-circle"></i> Tài khoản của tôi';
-                authBtn.href = "tai-khoan.html";
-            }
-            if (sidebarAuthBtn) {
-                sidebarAuthBtn.innerHTML = '<i class="fas fa-user-circle"></i> Tài khoản của tôi';
-                sidebarAuthBtn.href = "tai-khoan.html";
-            }
+            [authBtn, sidebarAuthBtn].forEach(btn => {
+                if (btn) {
+                    btn.innerHTML = '<i class="fas fa-user-circle"></i> Tài khoản của tôi';
+                    btn.href = "tai-khoan.html";
+                }
+            });
         } else {
-            // Chưa đăng nhập: Hiện "Đăng nhập" và dẫn link về trang đăng nhập
             if (authBtn) {
                 authBtn.innerHTML = '<i class="fas fa-user-circle"></i> Đăng nhập';
                 authBtn.href = "dang-nhap.html";

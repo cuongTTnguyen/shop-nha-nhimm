@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập / Đăng ký - ROOT Việt Nam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         .auth-container {
             max-width: 400px;
@@ -43,8 +43,7 @@
         .input-group input:focus {
             border-color: #4a6741;
         }
-        
-        /* CSS cho nút Quên mật khẩu */
+
         .forgot-pw {
             text-align: right;
             font-size: 13px;
@@ -97,7 +96,6 @@
 </head>
 <body class="index-page">
 
-    <!-- Thanh header rút gọn -->
     <header class="index-header">
         <div class="header-center" style="justify-content: center; width: 100%;">
             <a href="index.html" class="logo-link">
@@ -108,18 +106,17 @@
 
     <div class="auth-container">
         <h2 id="auth-title">ĐĂNG NHẬP</h2>
-        
+
         <div class="input-group">
             <label>Email của bạn</label>
             <input type="email" id="email" placeholder="ví dụ: meomun@gmail.com">
         </div>
-        
+
         <div class="input-group">
             <label>Mật khẩu</label>
             <input type="password" id="password" placeholder="Từ 6 ký tự trở lên">
         </div>
 
-        <!-- Vùng hiển thị nút Quên mật khẩu -->
         <div class="forgot-pw" id="forgot-pw-container">
             <span id="btn-forgot-pw">Quên mật khẩu?</span>
         </div>
@@ -134,17 +131,16 @@
         </p>
     </div>
 
-    <!-- Script kết nối Firebase để Xử lý Đăng Nhập/Đăng Ký/Quên Mật Khẩu -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { 
-            getAuth, 
-            signInWithEmailAndPassword, 
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
             sendPasswordResetEmail
         } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-        // Khởi tạo Firebase trực tiếp
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
             authDomain: "rootvn-3eeca.firebaseapp.com",
@@ -155,16 +151,35 @@
             measurementId: "G-5P1GKG6TTT"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
         let isLoginMode = true;
         const errorDiv = document.getElementById('error-message');
 
-        // Hàm hỗ trợ hiển thị lỗi/thông báo
         function showMessage(msg, isSuccess = false) {
             errorDiv.innerText = msg;
-            errorDiv.style.color = isSuccess ? "#27ae60" : "#ff4757"; // Xanh lá nếu thành công, đỏ nếu lỗi
+            errorDiv.style.color = isSuccess ? "#27ae60" : "#ff4757";
+        }
+
+        async function syncUserProfile(user, defaultName, onlyIfMissing = false) {
+            try {
+                const userRef = doc(db, "tai-khoan", user.uid);
+                if (onlyIfMissing) {
+                    const userSnap = await getDoc(userRef);
+                    if (userSnap.exists()) return;
+                }
+                await setDoc(userRef, {
+                    email: user.email,
+                    ten: defaultName,
+                    sdt: "",
+                    role: "user",
+                    ngayTao: serverTimestamp()
+                });
+            } catch (err) {
+                console.error("Lỗi đồng bộ hồ sơ tài khoản:", err);
+            }
         }
 
         // 1. Chuyển đổi giao diện Đăng nhập / Đăng ký
@@ -172,34 +187,29 @@
             isLoginMode = !isLoginMode;
             document.getElementById('auth-title').innerText = isLoginMode ? "ĐĂNG NHẬP" : "ĐĂNG KÝ TÀI KHOẢN MỚI";
             document.getElementById('btn-submit').innerText = isLoginMode ? "Đăng nhập ngay" : "Tạo tài khoản";
-            
-            // Ẩn nút Quên mật khẩu khi ở chế độ Đăng ký
             document.getElementById('forgot-pw-container').style.display = isLoginMode ? "block" : "none";
-            
             document.getElementById('toggle-prompt').innerText = isLoginMode ? "Chưa có tài khoản? " : "Đã có tài khoản? ";
             document.getElementById('toggle-action').innerText = isLoginMode ? "Đăng ký ngay" : "Đăng nhập";
-            
-            showMessage(""); // Xóa dòng thông báo cũ
+            showMessage("");
         });
 
-        // 2. Xử lý Quên mật khẩu (Reset Password)
+        // 2. Xử lý Quên mật khẩu
         document.getElementById('btn-forgot-pw').addEventListener('click', () => {
             const email = document.getElementById('email').value.trim();
-            
-            if(!email) {
+
+            if (!email) {
                 showMessage("Vui lòng nhập Email của bạn vào ô trên để đặt lại mật khẩu!");
                 return;
             }
 
-            showMessage("Đang gửi email đặt lại mật khẩu...", true); // Hiện chữ xanh tạm thời
+            showMessage("Đang gửi email đặt lại mật khẩu...", true);
 
-            // Gọi hàm Firebase để gửi email
             sendPasswordResetEmail(auth, email)
                 .then(() => {
                     showMessage("Đã gửi link đặt lại mật khẩu! Vui lòng kiểm tra email của bạn (kể cả mục Thư rác).", true);
                 })
                 .catch((error) => {
-                    if(error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+                    if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
                         showMessage("Không tìm thấy tài khoản nào được đăng ký với email này!");
                     } else {
                         showMessage("Lỗi: " + error.message);
@@ -212,7 +222,7 @@
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
 
-            if(!email || !password) {
+            if (!email || !password) {
                 showMessage("Vui lòng nhập đủ Email và Mật khẩu!");
                 return;
             }
@@ -220,60 +230,26 @@
             showMessage("Đang xử lý...", true);
 
             if (isLoginMode) {
-                // ĐĂNG NHẬP
                 signInWithEmailAndPassword(auth, email, password)
                     .then(async (userCredential) => {
-                        // --- ĐOẠN CODE MỚI: TỰ ĐỘNG ĐỒNG BỘ TÀI KHOẢN CŨ VÀO BẢNG ADMIN ---
-                        try {
-                            const { getFirestore, doc, getDoc, setDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js");
-                            const db = getFirestore(app);
-                            const userRef = doc(db, "tai-khoan", userCredential.user.uid);
-                            const userSnap = await getDoc(userRef);
-                            
-                            // Nếu đăng nhập thành công mà chưa có hồ sơ trong bảng 'tai-khoan', thì tạo luôn
-                            if (!userSnap.exists()) {
-                                await setDoc(userRef, {
-                                    email: userCredential.user.email,
-                                    ten: "Khách hàng cũ (Tự đồng bộ)",
-                                    sdt: "",
-                                    role: "user",
-                                    ngayTao: serverTimestamp()
-                                });
-                            }
-                        } catch (err) { console.error("Lỗi đồng bộ tài khoản cũ:", err); }
-                        // -------------------------------------------------------------------
-
+                        await syncUserProfile(userCredential.user, "Khách hàng cũ (Tự đồng bộ)", true);
                         alert("Đăng nhập thành công! Chào mừng trở lại Woodland.");
-                        window.location.href = "index.html"; 
+                        window.location.href = "index.html";
                     })
                     .catch(() => {
                         showMessage("Lỗi: Sai email hoặc mật khẩu!");
                     });
             } else {
-                // ĐĂNG KÝ
                 createUserWithEmailAndPassword(auth, email, password)
                     .then(async (userCredential) => {
-                        // KHI ĐĂNG KÝ THÀNH CÔNG -> LƯU HỒ SƠ VÀO BẢNG 'tai-khoan'
-                        try {
-                            const { getFirestore, collection, doc, setDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js");
-                            const db = getFirestore(app);
-                            // Dùng uid của Firebase Auth làm ID của document để đồng bộ
-                            await setDoc(doc(db, "tai-khoan", userCredential.user.uid), {
-                                email: email,
-                                ten: "Khách hàng mới",
-                                sdt: "",
-                                role: "user",
-                                ngayTao: serverTimestamp()
-                            });
-                        } catch (err) { console.error("Lỗi tạo hồ sơ:", err); }
-
+                        await syncUserProfile(userCredential.user, "Khách hàng mới", false);
                         alert("Đăng ký thành công! Bạn có thể bắt đầu mua sắm.");
                         window.location.href = "index.html";
                     })
                     .catch((error) => {
-                        if(error.code === 'auth/email-already-in-use') {
+                        if (error.code === 'auth/email-already-in-use') {
                             showMessage("Email này đã được sử dụng!");
-                        } else if(error.code === 'auth/weak-password') {
+                        } else if (error.code === 'auth/weak-password') {
                             showMessage("Mật khẩu quá yếu, ít nhất phải 6 ký tự!");
                         } else {
                             showMessage("Lỗi đăng ký: " + error.message);

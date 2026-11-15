@@ -4,44 +4,67 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý Thành Phần Game - Admin Nhà Nhimm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { margin: 0; padding: 0; background-color: #f4f1ea; }
+        body { margin: 0; padding: 0; background-color: #f4f1ea; transition: background-color 0.3s, color 0.3s; }
         .admin-wrapper { display: flex; min-height: 100vh; }
-        .admin-main { flex: 1; margin-left: 250px; padding: 30px; }
-        
+        .admin-main { flex: 1; margin-left: 250px; padding: 25px; box-sizing: border-box; width: calc(100% - 250px); }
+
         .admin-container {
-            background: #fff; padding: 30px; border-radius: 15px; 
+            background: #fff; padding: 25px; border-radius: 15px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e0d9c5;
         }
         .admin-header {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
-            background: #fff; padding: 15px 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;
+            margin-bottom: 25px; background: #fff; padding: 15px 25px; border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #e0d9c5;
         }
-        .admin-header h1 { margin: 0; font-size: 20px; color: #333; }
+        .admin-header h1 { margin: 0; font-size: 20px; color: #333; display: flex; align-items: center; gap: 10px; }
+
+        .btn-theme-toggle {
+            background: #fdfaf3; border: 1px solid #e0d9c5; color: #4a6741; padding: 8px 14px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px;
+            display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-theme-toggle:hover { background: #4a6741; color: #fff; }
 
         .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-weight: bold; color: #4a6741; margin-bottom: 8px; font-size: 15px;}
+        .form-group label { display: block; font-weight: bold; color: #4a6741; margin-bottom: 8px; font-size: 15px; }
         .form-group select, .form-group textarea {
-            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; box-sizing: border-box;
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; box-sizing: border-box; font-size: 14px;
         }
-        .form-group textarea { resize: vertical; height: 80px; }
-        
+        .form-group textarea { resize: vertical; height: 90px; }
+
         .components-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
             background: #fdfaf3; padding: 20px; border-radius: 10px; border: 1px dashed #4a6741;
         }
 
         .btn-submit {
-            width: 100%; padding: 15px; background: #4a6741; color: white; border: none; 
+            width: 100%; padding: 15px; background: #4a6741; color: white; border: none;
             border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 20px;
         }
         .btn-submit:hover { background: #ff4757; }
 
-        @media (max-width: 768px) { 
-            .admin-main { margin-left: 60px; padding: 15px; } 
-            .components-grid { grid-template-columns: 1fr; }
+        /* --- CHẾ ĐỘ TỐI (DARK MODE) --- */
+        body.dark-theme { background-color: #121b16; color: #ecf0f1; }
+        body.dark-theme .admin-header,
+        body.dark-theme .admin-container { background: #1a252f; border-color: #2c3e50; color: #ecf0f1; }
+        body.dark-theme .admin-header h1,
+        body.dark-theme .form-group label { color: #f1c40f; }
+        body.dark-theme .components-grid { background: #23313d; border-color: #34495e; }
+        body.dark-theme .form-group select,
+        body.dark-theme .form-group textarea { background: #121b16; color: #ecf0f1; border-color: #34495e; }
+        body.dark-theme .btn-theme-toggle { background: #2c3e50; color: #f1c40f; border-color: #34495e; }
+
+        /* --- TỐI ƯU HÓA THAO TÁC TRÊN ĐIỆN THOẠI --- */
+        @media (max-width: 768px) {
+            .admin-main { margin-left: 0 !important; width: 100% !important; padding: 65px 12px 20px 12px; }
+            .admin-header { padding: 12px 15px; }
+            .admin-header h1 { font-size: 16px; }
+            .admin-container { padding: 15px; }
+            .components-grid { grid-template-columns: 1fr; padding: 15px; gap: 15px; }
         }
     </style>
 </head>
@@ -53,6 +76,9 @@
         <main class="admin-main" id="admin-main-content" style="display:none;">
             <div class="admin-header">
                 <h1><i class="fas fa-puzzle-piece"></i> Khai báo Thành phần chi tiết Game</h1>
+                <button class="btn-theme-toggle" onclick="window.toggleAdminTheme()">
+                    <i class="fas fa-moon" id="admin-theme-icon"></i> <span id="admin-theme-text">Giao diện Tối</span>
+                </button>
             </div>
 
             <div class="admin-container">
@@ -64,7 +90,7 @@
                 </div>
 
                 <div id="components-section" style="display: none;">
-                    <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                    <div style="margin-bottom: 15px; color: #888; font-size: 14px; line-height: 1.5;">
                         <i>* Ghi chú: Nhập số lượng và tên thành phần. Mỗi thành phần xuống dòng. Nếu không có thì để trống.</i><br>
                         <i>Ví dụ: "1x Bảng người chơi", "54x Lá bài hành động"</i>
                     </div>
@@ -106,9 +132,9 @@
     <script src="admin-layout-helper.js"></script>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, collection, getDocs, doc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, updateDoc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -119,38 +145,77 @@
             appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         let allProducts = [];
 
-        // Kiểm tra quyền Admin
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.email === "cuong23022003@gmail.com") {
-                document.getElementById('admin-main-content').style.display = 'block';
-                loadProductsList();
-            } else {
-                document.body.innerHTML = `<div style="text-align:center; padding:100px;"><i class="fas fa-lock" style="font-size:50px; color:#e74c3c;"></i><h2>Truy cập bị từ chối!</h2></div>`;
+        function initAdminUX() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            document.body.classList.toggle('dark-theme', isDark);
+            updateThemeBtnUI(isDark);
+
+            if (window.innerWidth <= 768) {
+                const sb = document.getElementById('admin-sidebar-panel');
+                const main = document.querySelector('.admin-main');
+                const showBtn = document.getElementById('btn-show-menu');
+                if (sb && !sb.classList.contains('is-hidden')) {
+                    sb.classList.add('is-hidden');
+                    if (main) main.classList.add('is-expanded');
+                    if (showBtn) showBtn.classList.add('is-visible');
+                }
             }
+        }
+
+        function updateThemeBtnUI(isDark) {
+            const icon = document.getElementById('admin-theme-icon');
+            const text = document.getElementById('admin-theme-text');
+            if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            if (text) text.innerText = isDark ? 'Giao diện Sáng' : 'Giao diện Tối';
+        }
+
+        window.toggleAdminTheme = function() {
+            const isDark = document.body.classList.toggle('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeBtnUI(isDark);
+        };
+
+        initAdminUX();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                let isAdmin = user.email === "cuong23022003@gmail.com";
+                if (!isAdmin) {
+                    try {
+                        const q = query(collection(db, "tai-khoan"), where("email", "==", user.email));
+                        const snap = await getDocs(q);
+                        snap.forEach(d => { if (d.data().role === "admin") isAdmin = true; });
+                    } catch (e) {}
+                }
+
+                if (isAdmin) {
+                    document.getElementById('admin-main-content').style.display = 'block';
+                    initAdminUX();
+                    loadProductsList();
+                    return;
+                }
+            }
+            document.body.innerHTML = `<div style="text-align:center; padding:100px;"><i class="fas fa-lock" style="font-size:50px; color:#e74c3c;"></i><h2>Truy cập bị từ chối!</h2></div>`;
         });
 
-        // 1. Tải danh sách sản phẩm vào Dropdown
         async function loadProductsList() {
             const selectEl = document.getElementById('select-product');
             try {
                 const querySnapshot = await getDocs(collection(db, "san-pham"));
                 allProducts = [];
                 let optionsHTML = '<option value="">-- Vui lòng chọn một Sản phẩm --</option>';
-                
-                querySnapshot.forEach((doc) => {
-                    const data = doc.data();
-                    allProducts.push({ id: doc.id, ...data });
+
+                querySnapshot.forEach((docSnap) => {
+                    allProducts.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
-                // Sắp xếp theo tên A-Z
                 allProducts.sort((a, b) => (a.ten || '').localeCompare(b.ten || ''));
-
                 allProducts.forEach(sp => {
                     optionsHTML += `<option value="${sp.id}">${sp.ten}</option>`;
                 });
@@ -162,7 +227,6 @@
             }
         }
 
-        // 2. Khi chọn sản phẩm -> Nạp dữ liệu thành phần (nếu đã từng lưu) vào form
         window.loadComponentData = async function() {
             const productId = document.getElementById('select-product').value;
             const section = document.getElementById('components-section');
@@ -175,24 +239,21 @@
             }
 
             section.style.display = "block";
-            
-            // Xóa form tạm thời
-            const fields = ['bang', 'bai', 'token', 'adset', 'warrior', 'minibox'];
-            fields.forEach(f => document.getElementById(`comp-${f}`).value = '');
+            ['bang', 'bai', 'token', 'adset', 'warrior', 'minibox'].forEach(f => {
+                document.getElementById(`comp-${f}`).value = '';
+            });
 
-            // Lấy dữ liệu chi tiết của sản phẩm đó từ Firebase
             try {
                 const docSnap = await getDoc(doc(db, "san-pham", productId));
                 if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    if (data.thanhPhanChiTiet) {
-                        const tp = data.thanhPhanChiTiet;
-                        if(tp.bangChoi) document.getElementById('comp-bang').value = tp.bangChoi;
-                        if(tp.laBai) document.getElementById('comp-bai').value = tp.laBai;
-                        if(tp.tokenBuilding) document.getElementById('comp-token').value = tp.tokenBuilding;
-                        if(tp.adset) document.getElementById('comp-adset').value = tp.adset;
-                        if(tp.warrior) document.getElementById('comp-warrior').value = tp.warrior;
-                        if(tp.minibox) document.getElementById('comp-minibox').value = tp.minibox;
+                    const tp = docSnap.data().thanhPhanChiTiet;
+                    if (tp) {
+                        if (tp.bangChoi) document.getElementById('comp-bang').value = tp.bangChoi;
+                        if (tp.laBai) document.getElementById('comp-bai').value = tp.laBai;
+                        if (tp.tokenBuilding) document.getElementById('comp-token').value = tp.tokenBuilding;
+                        if (tp.adset) document.getElementById('comp-adset').value = tp.adset;
+                        if (tp.warrior) document.getElementById('comp-warrior').value = tp.warrior;
+                        if (tp.minibox) document.getElementById('comp-minibox').value = tp.minibox;
                     }
                 }
             } catch (error) {
@@ -200,7 +261,6 @@
             }
         };
 
-        // 3. Lưu Thành Phần Chi Tiết vào thẳng Document của Sản phẩm
         window.saveComponents = async function() {
             const productId = document.getElementById('select-product').value;
             if (!productId) return;
@@ -221,11 +281,7 @@
             btn.disabled = true;
 
             try {
-                // Cập nhật trường thanhPhanChiTiet vào sản phẩm tương ứng
-                await updateDoc(doc(db, "san-pham", productId), {
-                    thanhPhanChiTiet: thanhPhanChiTiet
-                });
-
+                await updateDoc(doc(db, "san-pham", productId), { thanhPhanChiTiet });
                 statusMsg.style.color = "#27ae60";
                 statusMsg.innerText = "Đã lưu thành phần thành công!";
             } catch (error) {
