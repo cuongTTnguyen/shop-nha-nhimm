@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cài Đặt Chung - ROOT Việt Nam</title>
+    <script src="theme-init.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .settings-container {
+            max-width: 780px;
+            margin: 30px auto 60px auto;
+            padding: 0 16px;
+        }
+        .settings-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .settings-header h1 {
+            color: #4a6741;
+            font-size: 28px;
+            margin: 0 0 8px 0;
+        }
+        .settings-header p {
+            color: #666;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .settings-card {
+            background: #fff;
+            border: 1px solid #e0d9c5;
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+        .settings-card h2 {
+            margin: 0 0 18px 0;
+            font-size: 16px;
+            color: #d35400;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px dashed #e0d9c5;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0ece1;
+        }
+        .setting-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .setting-info {
+            flex: 1;
+        }
+        .setting-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .setting-desc {
+            font-size: 13px;
+            color: #7f8c8d;
+            line-height: 1.4;
+        }
+
+        /* Công tắc gạt hiện đại (Toggle Switch) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 30px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input:checked + .slider {
+            background-color: #4a6741;
+        }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Nhóm nút chọn Cỡ chữ */
+        .segmented-group {
+            display: inline-flex;
+            background: #f4f1ea;
+            border: 1px solid #e0d9c5;
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+        .seg-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #555;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .seg-btn.active {
+            background: #4a6741;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(74, 103, 65, 0.3);
+        }
+
+        /* Điều khiển âm thanh */
+        .audio-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+            padding: 14px;
+            background: #fdfaf3;
+            border: 1px dashed #dcd3c1;
+            border-radius: 10px;
+        }
+        .audio-sub-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .audio-sub-row select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 210px;
+        }
+        .volume-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 180px;
+        }
+        .volume-wrap input[type="range"] {
+            flex: 1;
+            accent-color: #4a6741;
+            cursor: pointer;
+        }
+
+        /* Nút thao tác hệ thống */
+        .btn-action-setting {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid #dcd3c1;
+            background: #fdfaf3;
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-action-setting:hover {
+            background: #4a6741;
+            color: #fff;
+            border-color: #4a6741;
+        }
+        .btn-danger-outline {
+            color: #c0392b;
+            border-color: #e6b0aa;
+            background: #fdf2f2;
+        }
+        .btn-danger-outline:hover {
+            background: #e74c3c;
+            color: #fff;
+            border-color: #e74c3c;
+        }
+
+        #settings-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #2c3e50;
+            color: #f1c40f;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            z-index: 10001;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        #settings-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Dark Mode riêng cho trang cài đặt */
+        body.dark-theme .settings-card {
+            background: #1a252f !important;
+            border-color: #2c3e50 !important;
+        }
+        body.dark-theme .setting-row {
+            border-bottom-color: #2c3e50 !important;
+        }
+        body.dark-theme .setting-title {
+            color: #ecf0f1 !important;
+        }
+        body.dark-theme .setting-desc {
+            color: #95a5a6 !important;
+        }
+        body.dark-theme .segmented-group,
+        body.dark-theme .audio-controls {
+            background: #121b16 !important;
+            border-color: #34495e !important;
+        }
+        body.dark-theme .seg-btn {
+            color: #bdc3c7;
+        }
+        body.dark-theme .seg-btn.active {
+            background: #4a6741;
+            color: #fff;
+        }
+        body.dark-theme .btn-action-setting {
+            background: #23313d;
+            color: #ecf0f1;
+            border-color: #34495e;
+        }
+        body.dark-theme .btn-danger-outline {
+            color: #ff6b6b;
+            border-color: #6b2b2b;
+            background: #2a1818;
+        }
+
+        @media (max-width: 600px) {
+            .setting-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .setting-control-right {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header id="global-header" class="index-header"></header>
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
+    <div id="left-sidebar" class="left-sidebar"></div>
+
+    <main class="settings-container">
+        <div class="settings-header">
+            <h1><i class="fas fa-sliders-h"></i> CÀI ĐẶT CHUNG</h1>
+            <p>Tùy chỉnh giao diện, hiệu ứng và âm thanh cho trải nghiệm Woodland của riêng bạn. Mọi thay đổi được lưu tự động.</p>
+        </div>
+
+        <!-- 1. GIAO DIỆN & HIỂN THỊ -->
+        <section class="settings-card">
+            <h2><i class="fas fa-palette"></i> Giao diện &amp; Hiển thị</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-moon" style="color:#f39c12;"></i> Chế độ Rừng Đêm (Dark Mode)</div>
+                    <div class="setting-desc">Chuyển nền sang tông tối dịu mắt, tự động ghi nhớ và không bị chớp trắng khi chuyển trang.</div>
+                </div>
+                <label class="switch setting-control-right">
+                    <input type="checkbox" id="opt-dark-mode">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-text-height" style="color:#4a6741;"></i> Cỡ chữ đọc nội dung</div>
+                    <div class="setting-desc">Hữu ích khi đọc Luật chơi ROOT hoặc FAQ trên màn hình điện thoại.</div>
+                </div>
+                <div class="segmented-group setting-control-right" id="opt-font-size">
+                    <button type="button" class="seg-btn" data-size="small">Nhỏ</button>
+                    <button type="button" class="seg-btn active" data-size="normal">Chuẩn</button>
+                    <button type="button" class="seg-btn" data-size="large">Lớn</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HIỆU ỨNG MÔI TRƯỜNG & PHÍM BẤM -->
+        <section class="settings-card">
+            <h2><i class="fas fa-sparkles"></i> Hiệu ứng &amp; Tương tác</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-leaf" style="color:#27ae60;"></i> Hiệu ứng lá rơi Woodland</div>
+                    <div class="setting-desc">Hiển thị những chiếc lá mùa thu rơi nhẹ và né chuột trên màn hình. Tắt để tiết kiệm pin trên điện thoại.</div>
+                </div>
+                <label class="switch setting-control-right">
+                    <input type="checkbox" id="opt-leaves" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-hand-pointer" style="color:#3498db;"></i> Hiệu ứng phím bấm (Gợn sóng &amp; Nảy nhẹ)</div>
+                    <div class="setting-desc">Tạo hiệu ứng phản hồi mượt mà mỗi khi chạm vào nút bấm hoặc thẻ chức năng.</div>
+                </div>
+                <label class="switch setting-control-right">
+                    <input type="checkbox" id="opt-btn-fx" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 3. ÂM THANH & NHẠC NỀN -->
+        <section class="settings-card">
+            <h2><i class="fas fa-music"></i> Âm thanh &amp; Nhạc nền</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-volume-up" style="color:#9b59b6;"></i> Nhạc nền thư giãn</div>
+                    <div class="setting-desc">Phát nhạc nền nhẹ nhàng khi lướt web (đọc file trong thư mục <code>audio/</code> của bạn).</div>
+                </div>
+                <label class="switch setting-control-right">
+                    <input type="checkbox" id="opt-bgm">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="audio-controls" id="bgm-extra-box">
+                <div class="audio-sub-row">
+                    <label for="opt-bgm-track" style="font-weight:700; font-size:13px;">Bản nhạc (thư mục <code>audio/</code>):</label>
+                    <select id="opt-bgm-track">
+                        <option value="audio/Autumn.mp3">Mùa Thu</option>
+                        <option value="audio/DancingKnights.mp3">audio/Cao trào</option>
+                        <option value="audio/TheGreenBarons.mp3">audio/Chiến thôi</option>
+                    </select>
+                </div>
+                <div class="audio-sub-row">
+                    <label for="opt-bgm-vol" style="font-weight:700; font-size:13px;">Âm lượng (<span id="vol-label">40%</span>):</label>
+                    <div class="volume-wrap">
+                        <i class="fas fa-volume-down" style="color:#888;"></i>
+                        <input type="range" id="opt-bgm-vol" min="0" max="100" value="40">
+                        <i class="fas fa-volume-up" style="color:#4a6741;"></i>
+                    </div>
+                </div>
+                <div style="font-size:11px; color:#888; font-style:italic;">
+                    * Lưu ý: Hãy chép file nhạc <code>.mp3</code> tương ứng vào thư mục <code>audio/</code> trong mã nguồn để nhạc tự động phát.
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-drum" style="color:#e67e22;"></i> Âm thanh bấm phím nhẹ</div>
+                    <div class="setting-desc">Phát tiếng gõ gỗ Woodland rất nhẹ khi nhấn nút (không cần tải thêm file âm thanh).</div>
+                </div>
+                <label class="switch setting-control-right">
+                    <input type="checkbox" id="opt-sfx">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 4. HỆ THỐNG & BỘ NHỚ ĐỆM -->
+        <section class="settings-card">
+            <h2><i class="fas fa-database"></i> Hệ thống &amp; Dữ liệu tạm</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-broom" style="color:#16a085;"></i> Làm mới bộ nhớ đệm (Xóa Cache)</div>
+                    <div class="setting-desc">Tải lại ngay danh sách Sản phẩm, Phe phái và Mã quà tặng mới nhất từ máy chủ.</div>
+                </div>
+                <button type="button" class="btn-action-setting setting-control-right" onclick="clearSiteCache()">
+                    <i class="fas fa-sync-alt"></i> Xóa Cache ngay
+                </button>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-title"><i class="fas fa-undo" style="color:#c0392b;"></i> Khôi phục cài đặt mặc định</div>
+                    <div class="setting-desc">Đưa toàn bộ tùy chọn giao diện và âm thanh về trạng thái ban đầu (không mất giỏ hàng).</div>
+                </div>
+                <button type="button" class="btn-action-setting btn-danger-outline setting-control-right" onclick="resetSettings()">
+                    <i class="fas fa-rotate-left"></i> Đặt lại mặc định
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <div id="settings-toast">Đã lưu cài đặt!</div>
+
+    <footer id="global-footer" class="main-footer"></footer>
+
+    <script src="script.js"></script>
+    <script src="layout-helper.js"></script>
+    <script type="module" src="auth-helper.js"></script>
+
+    <script>
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('settings-toast');
+            if (!toast) return;
+            toast.innerText = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        function loadCurrentSettings() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            const fontSize = localStorage.getItem('rootvn_font_size') || 'normal';
+            const leavesOn = localStorage.getItem('rootvn_leaves') !== 'off';
+            const btnFxOn = localStorage.getItem('rootvn_btn_fx') !== 'off';
+            const bgmOn = localStorage.getItem('rootvn_bgm') === 'on';
+            const bgmTrack = localStorage.getItem('rootvn_bgm_track') || 'audio/woodland.mp3';
+            const bgmVol = parseInt(localStorage.getItem('rootvn_bgm_vol') || '40', 10);
+            const sfxOn = localStorage.getItem('rootvn_sfx') === 'on';
+
+            document.getElementById('opt-dark-mode').checked = isDark;
+            document.getElementById('opt-leaves').checked = leavesOn;
+            document.getElementById('opt-btn-fx').checked = btnFxOn;
+            document.getElementById('opt-bgm').checked = bgmOn;
+            document.getElementById('opt-bgm-track').value = bgmTrack;
+            document.getElementById('opt-bgm-vol').value = bgmVol;
+            document.getElementById('vol-label').innerText = bgmVol + '%';
+            document.getElementById('opt-sfx').checked = sfxOn;
+
+            document.querySelectorAll('#opt-font-size .seg-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.size === fontSize);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCurrentSettings();
+
+            // 1. Dark Mode
+            document.getElementById('opt-dark-mode').addEventListener('change', (e) => {
+                const isDark = e.target.checked;
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                document.documentElement.classList.toggle('dark-theme', isDark);
+                document.body.classList.toggle('dark-theme', isDark);
+                const antiFlash = document.getElementById('theme-anti-flash');
+                if (!isDark && antiFlash) antiFlash.remove();
+                showToast(isDark ? '🌙 Đã bật Chế độ Rừng Đêm' : '☀️ Đã chuyển sang Giao diện Sáng');
+            });
+
+            // 2. Cỡ chữ
+            document.querySelectorAll('#opt-font-size .seg-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const size = btn.dataset.size;
+                    localStorage.setItem('rootvn_font_size', size);
+                    document.documentElement.classList.remove('fs-small', 'fs-large');
+                    if (size === 'small') document.documentElement.classList.add('fs-small');
+                    if (size === 'large') document.documentElement.classList.add('fs-large');
+                    document.querySelectorAll('#opt-font-size .seg-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    showToast('Đã cập nhật cỡ chữ hiển thị');
+                });
+            });
+
+            // 3. Lá rơi
+            document.getElementById('opt-leaves').addEventListener('change', (e) => {
+                const isOn = e.target.checked;
+                localStorage.setItem('rootvn_leaves', isOn ? 'on' : 'off');
+                if (typeof window.applyWoodlandLeaves === 'function') {
+                    window.applyWoodlandLeaves(isOn);
+                }
+                showToast(isOn ? '🍂 Đã bật hiệu ứng lá rơi' : 'Đã tắt hiệu ứng lá rơi');
+            });
+
+            // 4. Hiệu ứng phím bấm
+            document.getElementById('opt-btn-fx').addEventListener('change', (e) => {
+                const isOn = e.target.checked;
+                localStorage.setItem('rootvn_btn_fx', isOn ? 'on' : 'off');
+                document.body.classList.toggle('btn-fx-enabled', isOn);
+                showToast(isOn ? '✨ Đã bật hiệu ứng phím bấm' : 'Đã tắt hiệu ứng phím bấm');
+            });
+
+            // 5. Nhạc nền
+            document.getElementById('opt-bgm').addEventListener('change', (e) => {
+                const isOn = e.target.checked;
+                localStorage.setItem('rootvn_bgm', isOn ? 'on' : 'off');
+                if (typeof window.syncWoodlandBgm === 'function') window.syncWoodlandBgm(true);
+                showToast(isOn ? '🎵 Đã bật nhạc nền' : '🔇 Đã tắt nhạc nền');
+            });
+
+            document.getElementById('opt-bgm-track').addEventListener('change', (e) => {
+                localStorage.setItem('rootvn_bgm_track', e.target.value);
+                if (typeof window.syncWoodlandBgm === 'function') window.syncWoodlandBgm(true);
+                showToast('Đã đổi bản nhạc nền');
+            });
+
+            document.getElementById('opt-bgm-vol').addEventListener('input', (e) => {
+                const vol = e.target.value;
+                document.getElementById('vol-label').innerText = vol + '%';
+                localStorage.setItem('rootvn_bgm_vol', vol);
+                if (typeof window.syncWoodlandBgm === 'function') window.syncWoodlandBgm(false);
+            });
+
+            // 6. Âm thanh click
+            document.getElementById('opt-sfx').addEventListener('change', (e) => {
+                const isOn = e.target.checked;
+                localStorage.setItem('rootvn_sfx', isOn ? 'on' : 'off');
+                if (isOn && typeof window.playWoodClickSfx === 'function') window.playWoodClickSfx();
+                showToast(isOn ? '🪵 Đã bật âm thanh bấm phím' : 'Đã tắt âm thanh bấm phím');
+            });
+        });
+
+        window.clearSiteCache = function () {
+            sessionStorage.removeItem('rootvn_cache_factions');
+            sessionStorage.removeItem('rootvn_cache_products');
+            sessionStorage.removeItem('rootvn_cache_giftcodes');
+            showToast('✅ Đã làm mới bộ nhớ đệm thành công!');
+        };
+
+        window.resetSettings = function () {
+            localStorage.setItem('theme', 'light');
+            localStorage.setItem('rootvn_font_size', 'normal');
+            localStorage.setItem('rootvn_leaves', 'on');
+            localStorage.setItem('rootvn_btn_fx', 'on');
+            localStorage.setItem('rootvn_bgm', 'off');
+            localStorage.setItem('rootvn_bgm_track', 'audio/woodland.mp3');
+            localStorage.setItem('rootvn_bgm_vol', '40');
+            localStorage.setItem('rootvn_sfx', 'off');
+
+            document.documentElement.classList.remove('dark-theme', 'fs-small', 'fs-large');
+            document.body.classList.remove('dark-theme');
+            document.body.classList.add('btn-fx-enabled');
+            const antiFlash = document.getElementById('theme-anti-flash');
+            if (antiFlash) antiFlash.remove();
+
+            if (typeof window.applyWoodlandLeaves === 'function') window.applyWoodlandLeaves(true);
+            if (typeof window.syncWoodlandBgm === 'function') window.syncWoodlandBgm(false);
+
+            loadCurrentSettings();
+            showToast('🔄 Đã khôi phục toàn bộ cài đặt mặc định!');
+        };
+    </script>
+</body>
+</html>

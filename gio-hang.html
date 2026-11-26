@@ -255,12 +255,42 @@
 
         body.dark-theme .breakdown-row { color: #bdc3c7; }
         body.dark-theme .gift-cart-item { background: #23313d; border-color: #f39c12; }
+        body.dark-theme .checkout-section,
+        body.dark-theme .cart-section { background: #1a252f !important; color: #ecf0f1; border-color: #34495e; }
+        body.dark-theme .checkout-section h3,
+        body.dark-theme .checkout-section label { color: #f1c40f !important; }
+        body.dark-theme .shipping-note-box { background: #23313d !important; border-color: #596b7a; }
+        body.dark-theme .note-item,
+        body.dark-theme .note-item strong,
+        body.dark-theme .note-item li { color: #dce4ec !important; }
+        body.dark-theme .voucher-box { background: #27313a !important; border-color: #a66b18; }
+        body.dark-theme .voucher-box > label { color: #f1c40f; }
+        body.dark-theme .voucher-item { background: #23313d; border-color: #596b7a; color: #f1c40f; }
+        body.dark-theme .voucher-item.selected { background: #d35400 !important; color: #fff !important; }
+        body.dark-theme .total-price { color: #ff7b86; }
         body.dark-theme .qr-modal-box { background: #1a252f; border-color: #f1c40f; color: #ecf0f1; }
+        body.dark-theme .qr-modal-box p { color: #dce4ec !important; }
         body.dark-theme .qr-bank-details, body.dark-theme .qr-img-wrapper { background: #23313d; border-color: #34495e; color: #ecf0f1; }
+        .cart-item { transition: opacity .22s ease, transform .22s ease, max-height .22s ease; }
+        .cart-item.is-removing { opacity: 0; transform: translateX(24px); max-height: 0; overflow: hidden; padding-top: 0; padding-bottom: 0; border: 0; }
+        .qty-controls button:disabled { opacity: .45; cursor: wait; }
 
         @media (max-width: 768px) {
-            .checkout-container { grid-template-columns: 1fr; }
+            .checkout-container { grid-template-columns: 1fr; margin: 82px auto 30px; gap: 18px; padding: 0 14px; }
+            .cart-section, .checkout-section { padding: 16px; }
             .qr-actions { flex-direction: column; }
+        }
+        @media (max-width: 520px) {
+            .cart-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+            .cart-item img { width: 64px; height: 64px; grid-row: 1 / span 2; }
+            .cart-item-info { min-width: 0; }
+            .cart-item-title { font-size: 14px; overflow-wrap: anywhere; }
+            .cart-item-variant { font-size: 12px; }
+            .qty-controls { grid-column: 2; justify-self: start; gap: 8px; }
+            .btn-remove { grid-column: 3; grid-row: 1 / span 2; }
+            .total-row { font-size: 16px; gap: 10px; }
+            .total-price { font-size: 20px; text-align: right; }
+            .qr-modal-box { padding: 18px 14px; }
         }
     </style>
 </head>
@@ -771,7 +801,7 @@
                     : giaHienThi;
 
                 htmlContent += `
-                    <div class="cart-item">
+                    <div class="cart-item" data-cart-index="${index}">
                         <img src="${sp.anh || 'https://placehold.co/80x80?text=IMG'}" alt="${sp.ten}">
                         <div class="cart-item-info">
                             <div class="cart-item-title">${sp.ten}</div>
@@ -796,8 +826,23 @@
 
         window.changeCartQty = function(index, amount) {
             const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
-            gioHang[index].soLuong += amount;
-            if (gioHang[index].soLuong <= 0) gioHang.splice(index, 1);
+            if (!gioHang[index]) return;
+
+            const nextQty = (Number(gioHang[index].soLuong) || 0) + amount;
+            if (nextQty <= 0) {
+                const itemElement = document.querySelector(`[data-cart-index="${index}"]`);
+                if (itemElement) {
+                    itemElement.classList.add('is-removing');
+                    itemElement.querySelectorAll('button').forEach(button => button.disabled = true);
+                }
+                gioHang.splice(index, 1);
+                localStorage.setItem('cart', JSON.stringify(gioHang));
+                updateHeaderCartCount();
+                window.setTimeout(renderCart, 230);
+                return;
+            }
+
+            gioHang[index].soLuong = nextQty;
             localStorage.setItem('cart', JSON.stringify(gioHang));
             renderCart();
             updateHeaderCartCount();

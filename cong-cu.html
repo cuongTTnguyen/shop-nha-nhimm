@@ -17,6 +17,8 @@
 
         .tools-container {
             height: calc(100vh - 70px);
+            height: calc(100dvh - 70px);
+            min-height: 360px;
             display: flex;
             flex-direction: column;
             box-sizing: border-box;
@@ -51,6 +53,19 @@
             background: #fff9e6;
             border-radius: 10px 10px 0 0;
         }
+        .setup-link {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 18px; margin: 0 12px 8px; border-radius: 10px;
+            background: #4a6741; color: #fff; text-decoration: none;
+            font-weight: 800; white-space: nowrap; transition: .2s;
+        }
+        .setup-link:hover { background: #365132; transform: translateY(-1px); }
+        body.dark-theme .tabs-header { background: #1a252f; }
+        body.dark-theme .tab-btn { color: #bdc3c7; }
+        body.dark-theme .tab-btn.active { background: #23313d; color: #f1c40f; border-bottom-color: #f1c40f; }
+        body.dark-theme .tab-content { background: radial-gradient(circle, #263746 0%, #121b16 100%); }
+        body.dark-theme .custom-alert-box { background: #1a252f; color: #ecf0f1; }
+        body.dark-theme .alert-title { color: #f1c40f; }
 
         /* Khu vực hiển thị Canvas */
         .tab-content {
@@ -115,6 +130,14 @@
             animation: popAlert 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
         @keyframes popAlert { to { transform: scale(1); } }
+        @media (max-width: 600px) {
+            .tabs-header { align-items: stretch; }
+            .tab-btn { padding: 12px 6px; font-size: 12px; }
+            .setup-link { padding: 10px 9px; margin: 0 6px 8px; font-size: 11px; gap: 5px; }
+            .btn-roll { bottom: 8%; padding: 14px 24px; font-size: 15px; max-width: calc(100% - 24px); }
+            .alert-msg { font-size: 36px; }
+            .custom-alert-box { padding: 28px 18px; }
+        }
         .alert-icon { font-size: 70px; margin-bottom: 20px; color: #f1c40f; text-shadow: 0 4px 10px rgba(241, 196, 15, 0.4); }
         .alert-title { font-size: 22px; font-weight: 900; font-family: 'Montserrat', sans-serif; color: #4a6741; margin-bottom: 15px; }
         .alert-msg { font-size: 45px; font-family: 'Montserrat', sans-serif; font-weight: 900; color: #e74c3c; margin-bottom: 30px; letter-spacing: 2px; }
@@ -131,6 +154,7 @@
         <div class="tabs-header">
             <button class="tab-btn active" onclick="switchTab('dice')"><i class="fas fa-dice-d20"></i> Đổ Xúc Xắc</button>
             <button class="tab-btn" onclick="switchTab('touch')"><i class="fas fa-hand-pointer"></i> Chọn Người Chơi</button>
+            <a class="setup-link" href="setup.html"><i class="fas fa-chess-board"></i> Setup bàn chơi</a>
         </div>
 
         <div class="tab-content">
@@ -663,6 +687,10 @@
         initD12Geometry();
         dice1 = createDice(-100, -100, 0, '#fff'); dice1.stopped = true;
         dice2 = createDice(-100, -100, 0, '#fff'); dice2.stopped = true;
+
+        const requestedTab = new URLSearchParams(window.location.search).get('tab');
+        if (requestedTab === 'first' || requestedTab === 'touch') switchTab('touch');
+
         requestAnimationFrame(gameLoop);
     </script>
 </body>

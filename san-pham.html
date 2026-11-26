@@ -60,6 +60,29 @@
                 max-height: 95vh !important;
             }
         }
+        .variant-btn { background: #fff; color: #333; transition: background .2s, color .2s, border-color .2s; }
+        .qty-step-btn { border: 1px solid #ccc; border-radius: 6px; background: #f7f7f7; color: #333; font-weight: bold; }
+        .variant-btn.active { background: #4a6741 !important; color: #fff !important; border-color: #4a6741 !important; }
+        .product-modal-panel { color: #333; }
+        body.dark-theme .product-modal-panel { background: #1a252f !important; color: #ecf0f1 !important; }
+        body.dark-theme .product-modal-panel p,
+        body.dark-theme .product-modal-panel strong,
+        body.dark-theme .product-modal-panel h2,
+        body.dark-theme .product-modal-panel h3,
+        body.dark-theme .product-modal-panel h4,
+        body.dark-theme .product-modal-panel li { color: #ecf0f1 !important; }
+        body.dark-theme .product-modal-panel hr { border-top-color: #34495e !important; }
+        body.dark-theme .close-btn { background: #23313d; color: #f1c40f; }
+        body.dark-theme .qty-step-btn { background: #23313d !important; border-color: #596b7a; color: #f1c40f !important; }
+        body.dark-theme #config-qty { background: #23313d; color: #fff; }
+        @media (max-width: 600px) {
+            .product-modal-panel { padding: 14px !important; }
+            .product-modal-panel > div:first-child { gap: 16px !important; }
+            .product-modal-panel .popup-image-container,
+            .product-modal-panel > div:first-child > div { min-width: 0 !important; width: 100%; }
+            .product-modal-panel .main-image-box img { max-width: 100%; height: auto; }
+            .product-modal-panel .variant-btn { max-width: 100%; white-space: normal; }
+        }
     </style>
 </head>
 <body class="index-page">
@@ -86,11 +109,11 @@
         </div>
 
         <div class="filter-container">
-            <button class="filter-btn active" onclick="window.locSanPham('tat-ca')">Tất cả</button>
-            <button class="filter-btn" onclick="window.locSanPham('Board Game')">Board Game</button>
-            <button class="filter-btn" onclick="window.locSanPham('Mở rộng')">Mở rộng</button>
-            <button class="filter-btn" onclick="window.locSanPham('Pack lẻ')">Pack lẻ</button>
-            <button class="filter-btn" onclick="window.locSanPham('Fanmade')">Fanmade</button>
+            <button class="filter-btn active" data-filter="tat-ca" onclick="window.locSanPham('tat-ca')">Tất cả</button>
+            <button class="filter-btn" data-filter="Board Game" onclick="window.locSanPham('Board Game')">Board Game</button>
+            <button class="filter-btn" data-filter="Mở rộng" onclick="window.locSanPham('Mở rộng')">Mở rộng</button>
+            <button class="filter-btn" data-filter="Pack lẻ" onclick="window.locSanPham('Pack lẻ')">Pack lẻ</button>
+            <button class="filter-btn" data-filter="Fanmade" onclick="window.locSanPham('Fanmade')">Fanmade</button>
         </div>
 
         <div id="product-grid" class="container"></div>
@@ -290,7 +313,7 @@
         window.locSanPham = function(tag) {
             const buttons = document.querySelectorAll('.filter-btn');
             buttons.forEach(btn => {
-                btn.classList.toggle('active', btn.innerText === tag || (tag === 'tat-ca' && btn.innerText === 'Tất cả'));
+                btn.classList.toggle('active', btn.dataset.filter === tag);
             });
             window.hienThiTheoLoai(tag);
         };
@@ -300,7 +323,7 @@
             if (!inputEl) return;
             const keyword = inputEl.value.trim().toLowerCase();
             if (!keyword) {
-                window.hienThiTheoLoai('tat-ca');
+                window.hienThiTheoLoai(currentCategoryTag);
                 return;
             }
             const filtered = window.danhSachSanPham.filter(sp =>
@@ -338,7 +361,7 @@
                         btnText = `${bt.nhan}: <del style="font-size:11px; opacity:0.7;">${bt.soTien}</del> <span style="font-weight:bold; color:inherit;">${bt.giaKhuyenMai}</span>`;
                     }
 
-                    variantHTML += `<button class="variant-btn ${index === 0 ? 'active' : ''}" style="margin:5px; padding:8px; border:1px solid #ccc; border-radius:5px; background:${index === 0 ? '#4a6741' : '#fff'}; color:${index === 0 ? '#fff' : '#333'}; cursor:pointer;" onclick="window.selectVariant(this, '${bt.nhan}', '${bt.soTien}', '${salePriceArg}')">${btnText}</button>`;
+                    variantHTML += `<button type="button" class="variant-btn ${index === 0 ? 'active' : ''}" style="margin:5px; padding:8px; border:1px solid #ccc; border-radius:5px; cursor:pointer;" onclick="window.selectVariant(this, '${bt.nhan}', '${bt.soTien}', '${salePriceArg}')">${btnText}</button>`;
                 });
                 window.currentProduct.selectedVariant = sp.bienTheGia[0];
             }
@@ -385,7 +408,7 @@
 
             // 4. Render ra Modal
             document.getElementById('modal-body').innerHTML = `
-                <div style="background:#fff; padding:20px; border-radius:10px;">
+                <div class="product-modal-panel" style="background:#fff; padding:20px; border-radius:10px;">
                     <div style="display:flex; gap:30px; flex-wrap:wrap;">
                         <div style="flex:1; min-width:300px;" class="popup-image-container">
                             <div class="main-image-box"><img id="popup-main-img" src="${sp.anh}" style="cursor:zoom-in;" onclick="window.openFullscreen(this.src)" alt="${sp.ten}"></div>
@@ -401,9 +424,9 @@
 
                             <div style="margin-top:15px; display:flex; gap:10px; align-items:center;">
                                 <strong>Số lượng:</strong>
-                                <button onclick="window.changeQty(-1)" style="padding:5px 10px; cursor:pointer;">-</button>
+                                <button type="button" class="qty-step-btn" onclick="window.changeQty(-1)" style="padding:5px 10px; cursor:pointer;">-</button>
                                 <input type="number" id="config-qty" value="1" readonly style="width:40px; text-align:center; font-weight:bold; border:none;">
-                                <button onclick="window.changeQty(1)" style="padding:5px 10px; cursor:pointer;">+</button>
+                                <button type="button" class="qty-step-btn" onclick="window.changeQty(1)" style="padding:5px 10px; cursor:pointer;">+</button>
                             </div>
 
                             <button onclick="window.confirmAddToCart()" style="margin-top:20px; width:100%; padding:15px; background:#4a6741; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">🛒 THÊM VÀO GIỎ HÀNG</button>
@@ -440,9 +463,8 @@
         };
 
         window.selectVariant = function(btn, nhan, giaGoc, giaSale) {
-            document.querySelectorAll('.variant-btn').forEach(b => { b.style.background = '#fff'; b.style.color = '#333'; });
-            btn.style.background = '#4a6741';
-            btn.style.color = '#fff';
+            document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
             window.currentProduct.selectedVariant = { nhan, soTien: giaGoc, giaKhuyenMai: giaSale };
         };
 

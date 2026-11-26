@@ -70,6 +70,9 @@ function createFactionCardHTML(phe, isCompact = false) {
 
 window.hienThiPhe = function(tagCanLoc = 'tat-ca') {
     currentFilterTag = tagCanLoc;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === tagCanLoc);
+    });
     const container = document.getElementById('product-grid');
     if (!container) return;
 
@@ -90,13 +93,6 @@ window.xemChiTietPhe = function(tenPhe) {
 };
 
 window.locSanPham = function(tag) {
-    const buttons = document.querySelectorAll('.filter-btn');
-    buttons.forEach(btn => {
-        btn.classList.remove('active');
-        if (tag === 'tat-ca' && btn.innerText.includes('Tất cả')) btn.classList.add('active');
-        if (tag === 'Goc' && btn.innerText.includes('Gốc')) btn.classList.add('active');
-        if (tag === 'Fanmade' && btn.innerText.includes('Fanmade')) btn.classList.add('active');
-    });
     window.hienThiPhe(tag);
 };
 
@@ -107,12 +103,17 @@ window.timKiemPhe = function() {
     const container = document.getElementById('product-grid');
     if (!inputElement || !container) return;
 
-    const input = inputElement.value.toLowerCase();
-    const filtered = window.danhSachPhe.filter(phe =>
-        (phe.ten && phe.ten.toLowerCase().includes(input)) ||
-        (phe.moTa && phe.moTa.toLowerCase().includes(input)) ||
-        (phe.taoBoi && phe.taoBoi.toLowerCase().includes(input))
-    );
+    const input = inputElement.value.trim().toLowerCase();
+    const sourceList = currentFilterTag === 'tat-ca'
+        ? window.danhSachPhe
+        : window.danhSachPhe.filter(phe => Array.isArray(phe.tags) && phe.tags.includes(currentFilterTag));
+    const filtered = input
+        ? sourceList.filter(phe =>
+            (phe.ten && phe.ten.toLowerCase().includes(input)) ||
+            (phe.moTa && phe.moTa.toLowerCase().includes(input)) ||
+            (phe.taoBoi && phe.taoBoi.toLowerCase().includes(input))
+        )
+        : sourceList;
 
     if (filtered.length === 0) {
         container.innerHTML = "<p style='text-align:center; width:100%;'>Không tìm thấy phe nào phù hợp.</p>";

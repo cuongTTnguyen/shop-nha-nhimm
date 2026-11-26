@@ -485,3 +485,47 @@ header {
     .config-container { flex-direction: column; align-items: center; }
     .hero-section h1 { font-size: 2.2rem; }
 }
+
+/* ==================== TINH CHỈNH ĐỢT 2: SẢN PHẨM & DARK MODE ==================== */
+body.dark-theme .legend-container {
+    background: #1a252f !important;
+    border-color: #34495e !important;
+}
+body.dark-theme .legend-text,
+body.dark-theme .product-info,
+body.dark-theme .product-info h3,
+body.dark-theme .product-info p {
+    color: #dce4ec !important;
+}
+body.dark-theme .product-card {
+    background: #1a252f !important;
+    border-color: #34495e;
+}
+body.dark-theme .category {
+    background: #2c3e50;
+    color: #ecf0f1;
+}
+body.dark-theme .price-container {
+    border-top-color: #34495e;
+}
+body.dark-theme .filter-btn {
+    background: #1a252f;
+    color: #dce4ec;
+    border-color: #34495e;
+}
+body.dark-theme .filter-btn.active,
+body.dark-theme .filter-btn:hover {
+    background: var(--primary);
+    color: #fff;
+}
+@media (max-width: 768px) {
+    #product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 10px; }
+    .filter-btn { padding: 9px 14px; margin: 2px; font-size: 13px; }
+}
+@media (max-width: 380px) {
+    #product-grid { gap: 7px; padding-left: 7px; padding-right: 7px; }
+    .product-info { padding: 9px; }
+    .product-info h3 { font-size: 13px; }
+    .btn-buy { padding: 8px; font-size: 12px; }
+}
