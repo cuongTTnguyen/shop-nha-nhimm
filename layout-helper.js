@@ -1,5 +1,5 @@
 function setupGlobalLayout() {
-    // 0. ĐẢM BẢO FONT AWESOME ĐƯỢC NẠP ĐỂ HIỂN THỊ ICON
+    // 0. NẠP FONT AWESOME NẾU TRANG CHƯA CÓ
     if (!document.querySelector('link[href*="font-awesome"]')) {
         const faLink = document.createElement('link');
         faLink.rel = 'stylesheet';
@@ -7,27 +7,23 @@ function setupGlobalLayout() {
         document.head.appendChild(faLink);
     }
 
-    // 1. CHÈN CSS LÀM ĐẸP HEADER, FOOTER, MÔI TRƯỜNG, GLOBAL SEARCH VÀ DARK MODE
+    // 1. CHÈN CSS GIAO DIỆN CHUNG (HEADER, FOOTER, TÌM KIẾM, RƯƠNG QUÀ & DARK MODE)
     if (!document.getElementById('global-beautiful-styles')) {
         const style = document.createElement('style');
         style.id = 'global-beautiful-styles';
         style.innerHTML = `
-            /* --- HEADER CAO CẤP (Kính mờ) --- */
+            /* --- HEADER KÍNH MỜ --- */
             .index-header {
                 position: fixed !important;
-                top: 0; left: 0; width: 100%;
+                top: 0; left: 0; width: 100%; height: 70px;
                 z-index: 9999 !important;
                 background: rgba(255, 255, 255, 0.85) !important;
                 backdrop-filter: blur(12px);
                 -webkit-backdrop-filter: blur(12px);
                 box-shadow: 0 4px 20px rgba(0,0,0,0.06) !important;
                 border-bottom: 1px solid rgba(255,255,255,0.3);
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 0 20px;
-                height: 70px;
-                box-sizing: border-box;
+                display: flex; justify-content: space-between; align-items: center;
+                padding: 0 20px; box-sizing: border-box;
             }
             .header-nav { display: flex; align-items: center; gap: 15px; }
             .header-nav .nav-item {
@@ -41,11 +37,9 @@ function setupGlobalLayout() {
             }
             .header-nav .nav-item::after {
                 content: ''; position: absolute;
-                width: 0; height: 3px;
-                bottom: -2px; left: 0;
+                width: 0; height: 3px; bottom: -2px; left: 0;
                 background-color: #d35400;
-                transition: width 0.3s ease;
-                border-radius: 2px;
+                transition: width 0.3s ease; border-radius: 2px;
             }
             .header-nav .nav-item:hover::after { width: 100%; }
             .header-nav .nav-item:hover { color: #d35400 !important; }
@@ -55,6 +49,13 @@ function setupGlobalLayout() {
                 display: flex; flex-direction: column; gap: 5px; position: relative; z-index: 10000;
             }
             .menu-btn span { width: 25px; height: 3px; background: #4a6741; border-radius: 2px; transition: 0.3s; }
+
+            .settings-btn {
+                background: none; border: none; cursor: pointer; font-size: 18px; color: #4a6741;
+                padding: 5px 8px; display: inline-flex; align-items: center; justify-content: center;
+                text-decoration: none; transition: 0.3s;
+            }
+            .settings-btn:hover { transform: rotate(45deg) scale(1.1); color: #d35400; }
 
             @media (max-width: 1050px) {
                 .header-nav .nav-item { display: none !important; }
@@ -70,11 +71,10 @@ function setupGlobalLayout() {
 
             body { padding-top: 70px; transition: background-color 0.3s ease, color 0.3s ease; }
 
-            /* --- CỠ CHỮ ĐỌC NỘI DUNG --- */
+            /* --- CỠ CHỮ & HIỆU ỨNG PHÍM BẤM --- */
             html.fs-small { font-size: 90%; }
             html.fs-large { font-size: 114%; }
 
-            /* --- HIỆU ỨNG PHÍM BẤM (NẢY & GỢN SÓNG) --- */
             body.btn-fx-enabled button,
             body.btn-fx-enabled .btn-channel,
             body.btn-fx-enabled .filter-btn,
@@ -85,61 +85,31 @@ function setupGlobalLayout() {
             }
             body.btn-fx-enabled button:active,
             body.btn-fx-enabled .btn-channel:active,
-            body.btn-fx-enabled .filter-btn:active {
-                transform: scale(0.95);
-            }
+            body.btn-fx-enabled .filter-btn:active { transform: scale(0.95); }
+
             .wood-ripple {
-                position: absolute;
-                border-radius: 50%;
+                position: absolute; border-radius: 50%;
                 background: rgba(255, 255, 255, 0.42);
                 transform: scale(0);
                 animation: wood-ripple-anim 0.55s ease-out forwards;
                 pointer-events: none;
             }
-            @keyframes wood-ripple-anim {
-                to { transform: scale(4); opacity: 0; }
-            }
+            @keyframes wood-ripple-anim { to { transform: scale(4); opacity: 0; } }
 
-            /* --- NÚT CÀI ĐẶT TRÊN HEADER --- */
-            .settings-btn {
-                background: none; border: none; cursor: pointer; font-size: 18px; color: #4a6741;
-                padding: 5px 8px; display: inline-flex; align-items: center; justify-content: center;
-                text-decoration: none; transition: 0.3s;
-            }
-            .settings-btn:hover { transform: rotate(45deg) scale(1.1); color: #d35400; }
-
-            /* --- RƯƠNG KHO BÁU SĂN GIFTCODE (KIỂU A) --- */
+            /* --- RƯƠNG KHO BÁU SĂN GIFTCODE --- */
             #mystery-gift-chest {
-                position: fixed;
-                bottom: 22px;
-                left: 18px;
-                z-index: 9995;
-                width: 54px;
-                height: 54px;
-                border-radius: 50%;
+                position: fixed; bottom: 22px; left: 18px; z-index: 9995;
+                width: 54px; height: 54px; border-radius: 50%;
                 background: linear-gradient(135deg, #f39c12, #d35400);
-                color: #fff;
-                border: 2px solid #fff3cd;
+                color: #fff; border: 2px solid #fff3cd;
                 box-shadow: 0 6px 20px rgba(211, 84, 0, 0.45);
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 23px;
-                animation: chest-bounce 2.2s infinite ease-in-out;
+                cursor: pointer; display: flex; align-items: center; justify-content: center;
+                font-size: 23px; animation: chest-bounce 2.2s infinite ease-in-out;
             }
             #mystery-gift-chest::after {
-                content: 'QUÀ!';
-                position: absolute;
-                top: -8px;
-                right: -6px;
-                background: #e74c3c;
-                color: #fff;
-                font-size: 9px;
-                font-weight: 800;
-                padding: 2px 5px;
-                border-radius: 8px;
-                border: 1px solid #fff;
+                content: 'QUÀ!'; position: absolute; top: -8px; right: -6px;
+                background: #e74c3c; color: #fff; font-size: 9px; font-weight: 800;
+                padding: 2px 5px; border-radius: 8px; border: 1px solid #fff;
             }
             @keyframes chest-bounce {
                 0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -147,159 +117,89 @@ function setupGlobalLayout() {
                 60% { transform: translateY(-4px) rotate(6deg); }
             }
             #mystery-gift-modal {
-                display: none;
-                position: fixed;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.65);
-                backdrop-filter: blur(4px);
-                z-index: 10005;
-                align-items: center;
-                justify-content: center;
-                padding: 16px;
+                display: none; position: fixed; inset: 0;
+                background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+                z-index: 10005; align-items: center; justify-content: center; padding: 16px;
             }
             .gift-modal-card {
-                background: #fff;
-                border: 2px solid #f1c40f;
-                border-radius: 18px;
-                padding: 26px 22px;
-                max-width: 390px;
-                width: 100%;
-                text-align: center;
-                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
-                position: relative;
+                background: #fff; border: 2px solid #f1c40f; border-radius: 18px;
+                padding: 26px 22px; max-width: 390px; width: 100%; text-align: center;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3); position: relative;
             }
-            body.dark-theme .gift-modal-card {
-                background: #1a252f;
-                color: #ecf0f1;
-                border-color: #f1c40f;
+            .gift-close-btn {
+                position: absolute; top: 12px; right: 14px; background: none;
+                border: none; font-size: 22px; color: #888; cursor: pointer;
             }
             .gift-code-pill {
-                background: #fdfaf3;
-                border: 2px dashed #d35400;
-                color: #d35400;
-                font-family: monospace;
-                font-size: 22px;
-                font-weight: 900;
-                letter-spacing: 2px;
-                padding: 12px 16px;
-                border-radius: 10px;
-                margin: 14px 0;
-                user-select: all;
+                background: #fdfaf3; border: 2px dashed #d35400; color: #d35400;
+                font-family: monospace; font-size: 22px; font-weight: 900;
+                letter-spacing: 2px; padding: 12px 16px; border-radius: 10px;
+                margin: 14px 0; user-select: all;
             }
-            body.dark-theme .gift-code-pill {
-                background: #121b16;
-                color: #f1c40f;
-                border-color: #f1c40f;
+            .gift-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+            .gift-actions button, .gift-actions a {
+                flex: 1; padding: 11px 14px; color: #fff; border: none; border-radius: 10px;
+                font-weight: bold; cursor: pointer; text-decoration: none;
+                display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px;
             }
 
             /* --- THANH TÌM KIẾM GỢI Ý TOÀN CỤC --- */
             #search-bar-container {
-                position: fixed;
-                top: 70px; left: 0; width: 100%;
-                background: #ffffff;
-                padding: 15px 20px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-                z-index: 9990;
-                box-sizing: border-box;
+                position: fixed; top: 70px; left: 0; width: 100%;
+                background: #ffffff; padding: 15px 20px;
+                display: flex; flex-direction: column; align-items: center;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.12); z-index: 9990; box-sizing: border-box;
             }
-            .global-search-row {
-                width: 100%;
-                max-width: 560px;
-                display: flex;
-                gap: 10px;
-            }
+            #search-bar-container.search-bar-hidden { display: none !important; }
+            .global-search-row { width: 100%; max-width: 560px; display: flex; gap: 10px; }
             .global-search-row input {
-                flex: 1;
-                padding: 10px 16px;
-                border: 2px solid #4a6741;
-                border-radius: 25px;
-                outline: none;
-                font-size: 14px;
-                font-family: inherit;
+                flex: 1; padding: 10px 16px; border: 2px solid #4a6741;
+                border-radius: 25px; outline: none; font-size: 14px; font-family: inherit;
             }
             .global-search-row button {
-                padding: 9px 20px;
-                background: #4a6741;
-                color: #fff;
-                border: none;
-                border-radius: 25px;
-                cursor: pointer;
-                font-weight: bold;
+                padding: 9px 20px; background: #4a6741; color: #fff;
+                border: none; border-radius: 25px; cursor: pointer; font-weight: bold;
             }
             #global-search-results {
-                width: 100%;
-                max-width: 560px;
-                max-height: 360px;
-                overflow-y: auto;
-                margin-top: 10px;
-                background: #fdfaf3;
-                border: 1px solid #e0d9c5;
-                border-radius: 12px;
-                display: none;
-                box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+                width: 100%; max-width: 560px; max-height: 360px; overflow-y: auto;
+                margin-top: 10px; background: #fdfaf3; border: 1px solid #e0d9c5;
+                border-radius: 12px; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.08);
             }
             .gs-group-title {
-                font-size: 11px;
-                font-weight: 800;
-                text-transform: uppercase;
-                color: #4a6741;
-                padding: 8px 14px 4px 14px;
-                background: #f4f1ea;
-                border-bottom: 1px solid #e0d9c5;
+                font-size: 11px; font-weight: 800; text-transform: uppercase; color: #4a6741;
+                padding: 8px 14px 4px 14px; background: #f4f1ea; border-bottom: 1px solid #e0d9c5;
             }
             .gs-item {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 10px 14px;
-                text-decoration: none;
-                color: #2c3e50;
-                border-bottom: 1px dashed #e0d9c5;
-                transition: background 0.2s;
+                display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+                text-decoration: none; color: #2c3e50; border-bottom: 1px dashed #e0d9c5; transition: background 0.2s;
             }
             .gs-item:last-child { border-bottom: none; }
             .gs-item:hover { background: #fff3e0; }
-            .gs-item img {
-                width: 38px; height: 38px;
-                object-fit: contain;
-                border-radius: 6px;
-                background: #fff;
-                border: 1px solid #eee;
-                flex-shrink: 0;
+            .gs-item img, .gs-item-icon {
+                width: 38px; height: 38px; border-radius: 6px; flex-shrink: 0;
+            }
+            .gs-item img { object-fit: contain; background: #fff; border: 1px solid #eee; }
+            .gs-item-icon {
+                background: #edf3eb; color: #4a6741; display: flex; align-items: center; justify-content: center;
             }
             .gs-item-info { flex: 1; min-width: 0; }
             .gs-item-title { font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .gs-item-sub { font-size: 12px; color: #7f8c8d; }
             .gs-empty { padding: 15px; text-align: center; font-size: 13px; color: #888; }
 
-            /* --- FOOTER SANG TRỌNG --- */
+            /* --- FOOTER --- */
             .main-footer {
-                background: #1a252f !important;
-                color: #ecf0f1 !important;
-                padding: 60px 20px 20px 20px !important;
-                margin-top: 60px;
-                font-family: 'Montserrat', sans-serif;
-                position: relative; z-index: 10;
+                background: #1a252f !important; color: #ecf0f1 !important;
+                padding: 60px 20px 20px 20px !important; margin-top: 60px;
+                font-family: 'Montserrat', sans-serif; position: relative; z-index: 10;
             }
             .footer-container {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-                gap: 40px;
-                max-width: 1200px;
-                margin: 0 auto;
+                display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 40px; max-width: 1200px; margin: 0 auto;
             }
             .footer-column h3 {
-                color: #f1c40f;
-                font-size: 18px;
-                border-bottom: 2px solid #4a6741;
-                padding-bottom: 12px;
-                margin-top: 0;
-                margin-bottom: 20px;
-                text-transform: uppercase;
-                letter-spacing: 1px;
+                color: #f1c40f; font-size: 18px; border-bottom: 2px solid #4a6741;
+                padding-bottom: 12px; margin: 0 0 20px 0; text-transform: uppercase; letter-spacing: 1px;
             }
             .footer-links { list-style: none; padding: 0; margin: 0; }
             .footer-links li { margin-bottom: 15px; }
@@ -317,11 +217,14 @@ function setupGlobalLayout() {
             /* --- CHẾ ĐỘ RỪNG ĐÊM (DARK MODE) --- */
             body.dark-theme { background-color: #121b16 !important; color: #ecf0f1 !important; background-image: none !important; }
             body.dark-theme .index-header { background: rgba(18, 27, 22, 0.95) !important; border-bottom: 1px solid #2c3e50 !important; }
-            body.dark-theme .header-nav .nav-item { color: #ecf0f1 !important; }
-            body.dark-theme .header-nav .nav-item:hover { color: #f1c40f !important; }
-
-            body.dark-theme .cart-icon-container, body.dark-theme .search-btn, body.dark-theme .settings-btn { color: #ecf0f1 !important; }
-            body.dark-theme .cart-icon-container:hover, body.dark-theme .search-btn:hover, body.dark-theme .settings-btn:hover { color: #f1c40f !important; }
+            body.dark-theme .header-nav .nav-item,
+            body.dark-theme .cart-icon-container,
+            body.dark-theme .search-btn,
+            body.dark-theme .settings-btn { color: #ecf0f1 !important; }
+            body.dark-theme .header-nav .nav-item:hover,
+            body.dark-theme .cart-icon-container:hover,
+            body.dark-theme .search-btn:hover,
+            body.dark-theme .settings-btn:hover { color: #f1c40f !important; }
             body.dark-theme .menu-btn span { background-color: #ecf0f1 !important; }
 
             body.dark-theme .faction-frame, body.dark-theme .tasks-section, body.dark-theme .wheel-section,
@@ -332,9 +235,12 @@ function setupGlobalLayout() {
             body.dark-theme .form-section, body.dark-theme .shipping-note-box, body.dark-theme .rules-content,
             body.dark-theme .rules-toc, body.dark-theme .auth-container, body.dark-theme .order-card,
             body.dark-theme .legend-container, body.dark-theme .tabs-header, body.dark-theme .custom-alert-box,
-            body.dark-theme .popup-box, body.dark-theme .components-detail-box, body.dark-theme #global-search-results {
+            body.dark-theme .popup-box, body.dark-theme .components-detail-box, body.dark-theme #global-search-results,
+            body.dark-theme .gift-modal-card {
                 background: #1a252f !important; border-color: #2c3e50 !important; box-shadow: 0 5px 15px rgba(0,0,0,0.5) !important; color: #ecf0f1 !important;
             }
+            body.dark-theme .gift-modal-card { border-color: #f1c40f !important; }
+            body.dark-theme .gift-code-pill { background: #121b16 !important; color: #f1c40f !important; border-color: #f1c40f !important; }
             body.dark-theme .gs-group-title { background: #121b16 !important; color: #f1c40f !important; border-color: #2c3e50 !important; }
             body.dark-theme .gs-item { color: #ecf0f1 !important; border-color: #2c3e50 !important; }
             body.dark-theme .gs-item:hover { background: #23313d !important; }
@@ -343,7 +249,7 @@ function setupGlobalLayout() {
             body.dark-theme .main-title, body.dark-theme .section-title, body.dark-theme .p-name,
             body.dark-theme .r-name, body.dark-theme .task-info h4, body.dark-theme .cart-item-title,
             body.dark-theme .rule-block h3, body.dark-theme .rules-toc h4, body.dark-theme .reach-header,
-            body.dark-theme .note-title, body.dark-theme .comp-item h4 { color: #f1c40f !important; }
+            body.dark-theme .note-title, body.dark-theme .comp-item h4, body.dark-theme .hl-content h3 { color: #f1c40f !important; }
 
             body.dark-theme p, body.dark-theme li, body.dark-theme label, body.dark-theme .sub-title,
             body.dark-theme .p-info, body.dark-theme .note-item, body.dark-theme .r-text,
@@ -358,7 +264,6 @@ function setupGlobalLayout() {
             body.dark-theme .cart-item, body.dark-theme .rule-block, body.dark-theme .author-row,
             body.dark-theme .order-header, body.dark-theme .order-footer, body.dark-theme .price-breakdown,
             body.dark-theme .total-row, body.dark-theme .rules-toc nav a { border-color: #34495e !important; }
-
             body.dark-theme .rules-toc nav a { color: #bdc3c7 !important; }
             body.dark-theme .rules-toc nav a:hover { color: #f1c40f !important; }
 
@@ -367,10 +272,10 @@ function setupGlobalLayout() {
             body.dark-theme #review-login-prompt, body.dark-theme .admin-note-box,
             body.dark-theme .time-tags-container label, body.dark-theme .region-btn,
             body.dark-theme .filter-btn, body.dark-theme .variant-btn, body.dark-theme .lang-btn,
-            body.dark-theme .components-toggle-btn {
+            body.dark-theme .components-toggle-btn, body.dark-theme .btn-channel {
                 background: #23313d !important; border-color: #34495e !important; color: #ecf0f1 !important;
             }
-            body.dark-theme .qty-controls button { color: #f1c40f !important; }
+            body.dark-theme .qty-controls button, body.dark-theme .btn-channel i { color: #f1c40f !important; }
             body.dark-theme .filter-btn.active, body.dark-theme .region-btn.active,
             body.dark-theme .variant-btn.active, body.dark-theme .lang-btn.active {
                 background: #4a6741 !important; color: #ffffff !important; border-color: #f1c40f !important;
@@ -390,36 +295,21 @@ function setupGlobalLayout() {
             body.dark-theme .filter-controls select, body.dark-theme .global-search-row input {
                 background: #121b16 !important; color: #f1c40f !important; border-color: #34495e !important;
             }
-            body.dark-theme .search-bar-hidden input { background: #1a252f !important; color: #fff !important; }
 
             body.dark-theme .left-sidebar, body.dark-theme #search-bar-container { background: #1a252f !important; color: #ecf0f1 !important; border-right: 1px solid #34495e; }
-            body.dark-theme .sidebar-header { background: #121b16 !important; border-bottom-color: #2c3e50 !important; }
+            body.dark-theme .sidebar-header, body.dark-theme .submenu { background: #121b16 !important; border-bottom-color: #2c3e50 !important; }
             body.dark-theme .sidebar-nav a, body.dark-theme .submenu-header { color: #ecf0f1 !important; }
             body.dark-theme .sidebar-nav a:hover, body.dark-theme .submenu-header:hover { background: #2c3e50 !important; color: #f1c40f !important; }
-            body.dark-theme .submenu { background: #121b16 !important; }
 
             body.dark-theme .wheel-section { border-color: #f1c40f !important; }
             body.dark-theme .btn-more { background: #1a252f !important; border-color: #f1c40f !important; color: #f1c40f !important; }
-            body.dark-theme .btn-channel { background: #2c3e50 !important; color: #ecf0f1 !important; border-color: #34495e !important; }
-            body.dark-theme .btn-channel i { color: #f1c40f !important; }
-            body.dark-theme .btn-channel:hover { background: #34495e !important; border-color: #f1c40f !important; }
-
-            body.dark-theme .hl-content h3 { color: #f1c40f !important; }
             body.dark-theme .hl-image-wrapper { background: radial-gradient(circle, #2c3e50 0%, #1a252f 100%) !important; }
-
             body.dark-theme .lock-screen { background: rgba(26, 37, 47, 0.95) !important; }
             body.dark-theme .empty-cart, body.dark-theme .no-reviews, body.dark-theme .no-orders { color: #95a5a6 !important; }
 
-            .theme-toggle-btn {
-                background: none; border: none; cursor: pointer; font-size: 18px; color: #4a6741;
-                padding: 5px 10px; display: flex; align-items: center; justify-content: center; min-width: 40px; transition: 0.3s;
-            }
-            .theme-toggle-btn:hover { transform: scale(1.1) rotate(15deg); color: #d35400; }
-
-            /* --- HIỆU ỨNG LÁ RƠI MÔI TRƯỜNG --- */
+            /* --- HIỆU ỨNG LÁ RƠI --- */
             #woodland-env-container {
-                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-                pointer-events: none; z-index: 9998; overflow: hidden;
+                position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden;
             }
             .woodland-leaf-wrapper {
                 position: absolute; top: -10%; user-select: none;
@@ -436,163 +326,132 @@ function setupGlobalLayout() {
         document.head.appendChild(style);
     }
 
-    // 2. TẠO HTML CHO HEADER
-    const headerHtml = `
-        <div class="header-left">
-            <button class="menu-btn" onclick="if(window.toggleSidebarMenu) window.toggleSidebarMenu();">
-                <span></span><span></span><span></span>
-            </button>
-        </div>
-        <div class="header-center">
-            <a href="index.html" class="logo-link">
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUasrlZDK2aoQln8Y41Occ8yWOU5hq39ciRQ&s" alt="ROOT Logo" style="height: 40px;">
-            </a>
-        </div>
-        <div class="header-right">
-            <nav class="header-nav">
-                <a href="index.html" class="nav-item">Trang chủ</a>
-                <a href="tong-hop-phe.html" class="nav-item">Tổng hợp phe</a>
-                <a href="san-pham.html" class="nav-item">ShopNhaNhimm</a>
-                <a href="set-keo.html" class="nav-item" style="color:#d35400;"><i class="fas fa-handshake"></i> Set Kèo</a>
-
-                <a href="cai-dat.html" class="settings-btn" title="Cài đặt chung">
-                    <i class="fas fa-cog"></i>
-                </a>
-                <button class="search-btn" onclick="window.toggleSearch()" style="background:none; border:none; font-size:18px; color:#4a6741; cursor:pointer;" title="Tìm kiếm toàn trang">
-                    <i class="fas fa-search"></i>
-                </button>
-                <div class="cart-icon-container" onclick="window.location.href='gio-hang.html'" style="color: #2c3e50; font-size:18px; cursor:pointer; position:relative; margin-left:6px;">
-                    <i class="fas fa-shopping-cart cart-icon"></i>
-                    <span id="cart-count" style="position:absolute; top:-8px; right:-10px; background:#ff4757; color:white; font-size:10px; padding:2px 6px; border-radius:10px; font-weight:bold;">0</span>
-                </div>
-            </nav>
-        </div>
-    `;
-
-    // 3. TẠO HTML CHO SIDEBAR
-    const sidebarHtml = `
-        <div class="sidebar-header">
-            <span class="sidebar-title">MENU</span>
-            <button class="close-sidebar" onclick="if(window.toggleSidebarMenu) window.toggleSidebarMenu();">&times;</button>
-        </div>
-        <ul class="sidebar-nav">
-            <li><a href="index.html">🏠 Trang chủ</a></li>
-            <li><a href="tong-hop-phe.html">🐾 Tổng hợp phe</a></li>
-            <li><a href="san-pham.html">🛒 Mua sắm</a></li>
-            <li><a href="set-keo.html" style="color:#d35400; font-weight:bold;">🤝 Tìm người chơi (Set Kèo)</a></li>
-            <li class="has-submenu">
-                <div class="submenu-header" onclick="window.toggleSidebarSubmenu(this)">🎲 Công cụ Boardgame <span class="arrow">▼</span></div>
-                <ul class="submenu">
-                    <li><a href="cong-cu.html?tab=dice">· Đổ xúc xắc</a></li>
-                    <li><a href="cong-cu.html?tab=first">· Chọn người đi đầu</a></li>
-                    <li><a href="setup.html">· Setup bàn chơi</a></li>
-                </ul>
-            </li>
-            <li class="has-submenu">
-                <div class="submenu-header" onclick="window.toggleSidebarSubmenu(this)">📜 Luật chơi <span class="arrow">▼</span></div>
-                <ul class="submenu">
-                    <li><a href="luat-choi-root.html">· Luật chơi ROOT</a></li>
-                    <li><a href="luat-choi-fort.html">· Luật chơi Fort</a></li>
-                    <li><a href="luat-choi-arcs.html">· Luật chơi Arcs</a></li>
-                </ul>
-            </li>
-            <li><a href="thong-tin.html">💬 Hỏi đáp &amp; FAQ</a></li>
-            <li><a href="vong-quay.html">🎡 Vòng quay may mắn</a></li>
-            <li><a href="cai-dat.html">⚙️ Cài đặt chung</a></li>
-            <li><a href="ung-ho.html">🎁 Donate</a></li>
-            <li style="margin-top:20px; border-top:1px dashed #ccc; padding-top:15px;"><a href="dang-nhap.html" id="nav-auth-btn" style="color:#4a6741; font-weight:bold;"><i class="fas fa-user-circle"></i> Đăng nhập</a></li>
-        </ul>
-    `;
-
-    // 4. TẠO HTML CHO FOOTER
-    const footerHtml = `
-        <div class="footer-container">
-            <div class="footer-column">
-                <h3>THÔNG TIN LIÊN HỆ</h3>
-                <ul class="footer-links">
-                    <li><a href="https://www.facebook.com/cuong.nguyen.687207" target="_blank"><i class="fab fa-facebook" style="color:#3498db;"></i> Facebook: Cường Nguyễn</a></li>
-                    <li><a href="https://zalo.me/0375772302" target="_blank"><i class="fas fa-comment-dots" style="color:#2ecc71;"></i> Zalo: 0375772302</a></li>
-                    <li><a href="https://www.youtube.com/@Meo_Munn" target="_blank"><i class="fab fa-youtube" style="color:#e74c3c;"></i> Youtube: Bá Tước Mèo Mun</a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h3>HỖ TRỢ KHÁCH HÀNG</h3>
-                <ul class="footer-links">
-                    <li><a href="huong-dan-mua-hang.html"><i class="fas fa-clipboard-list"></i> Hướng dẫn mua hàng</a></li>
-                    <li><a href="huong-dan-thanh-toan.html"><i class="fas fa-credit-card"></i> Hướng dẫn thanh toán</a></li>
-                    <li><a href="dieu-khoan-dich-vu.html"><i class="fas fa-balance-scale"></i> Điều khoản dịch vụ</a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h3>ĐÓNG GÓP & PHÁT TRIỂN</h3>
-                <ul class="footer-links">
-                    <li><a href="ung-ho.html"><i class="fas fa-gift" style="color:#e67e22;"></i> Donate / Ủng hộ Admin</a></li>
-                    <li><a href="dang-ky-phe.html"><i class="fas fa-upload" style="color:#9b59b6;"></i> Đăng tải Phe Fanmade</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 Database ROOT Việt Nam. Nơi thỏa sức đắm chìm trong cánh rừng Woodland.</p>
-        </div>
-    `;
-
-    // 5. CHÈN VÀO DOM (VÀ TỰ ĐỘNG TẠO SIDEBAR + GLOBAL SEARCH NẾU TRANG THIẾU)
+    // 2. GẮN HEADER, SIDEBAR, FOOTER
     const headerEl = document.getElementById('global-header');
     if (headerEl) {
-        headerEl.innerHTML = headerHtml;
-        headerEl.classList.add('index-header');
-
-        if (!document.getElementById('sidebar-overlay')) {
-            const overlay = document.createElement('div');
-            overlay.id = 'sidebar-overlay';
-            overlay.className = 'sidebar-overlay';
-            overlay.onclick = () => { if (window.toggleSidebarMenu) window.toggleSidebarMenu(); };
-            headerEl.insertAdjacentElement('afterend', overlay);
-        }
-
-        if (!document.getElementById('left-sidebar')) {
-            const sidebar = document.createElement('div');
-            sidebar.id = 'left-sidebar';
-            sidebar.className = 'left-sidebar';
-            headerEl.insertAdjacentElement('afterend', sidebar);
-        }
-
-        // Khởi tạo hoặc nâng cấp thanh tìm kiếm toàn cục
-        let searchBar = document.getElementById('search-bar-container');
-        if (!searchBar) {
-            searchBar = document.createElement('div');
-            searchBar.id = 'search-bar-container';
-            searchBar.className = 'search-bar-hidden';
-            headerEl.insertAdjacentElement('afterend', searchBar);
-        }
-
-        // Chỉ thay thế thành Global Search nếu trang chưa có ô tìm kiếm nội bộ chuyên biệt (#faction-search-input hoặc #product-search-input)
-        const hasSpecializedSearch = searchBar.querySelector('#faction-search-input, #product-search-input');
-        if (!hasSpecializedSearch) {
-            searchBar.innerHTML = `
-                <div class="global-search-row">
-                    <input type="text" id="global-search-input" placeholder="Tìm nhanh phe phái, sản phẩm, luật chơi..." autocomplete="off">
-                    <button type="button" id="global-search-btn"><i class="fas fa-search"></i></button>
-                </div>
-                <div id="global-search-results"></div>
-            `;
-            setupGlobalLiveSearch();
-        }
+        headerEl.innerHTML = `
+            <div class="header-left">
+                <button class="menu-btn" onclick="window.toggleSidebarMenu()" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+            <div class="header-center">
+                <a href="index.html">
+                    <img src="images/logo.png" alt="ROOT VN" style="height: 42px; vertical-align: middle;" onerror="this.style.display='none'">
+                </a>
+            </div>
+            <div class="header-right">
+                <nav class="header-nav">
+                    <a href="index.html" class="nav-item">Trang chủ</a>
+                    <a href="tong-hop-phe.html" class="nav-item">Tổng hợp phe</a>
+                    <a href="san-pham.html" class="nav-item">ShopNhaNhimm</a>
+                    <a href="set-keo.html" class="nav-item" style="color:#d35400;"><i class="fas fa-handshake"></i> Set Kèo</a>
+                    <a href="cai-dat.html" class="settings-btn" title="Cài đặt chung"><i class="fas fa-cog"></i></a>
+                    <button class="search-btn" onclick="window.toggleSearch()" style="background:none; border:none; font-size:18px; color:#4a6741; cursor:pointer;" title="Tìm kiếm">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <div class="cart-icon-container" onclick="window.location.href='gio-hang.html'" style="color: #2c3e50; font-size:18px; cursor:pointer; position:relative; margin-left:6px;">
+                        <i class="fas fa-shopping-cart cart-icon"></i>
+                        <span id="cart-count" style="position:absolute; top:-8px; right:-10px; background:#ff4757; color:white; font-size:10px; padding:2px 6px; border-radius:10px; font-weight:bold;">0</span>
+                    </div>
+                </nav>
+            </div>
+        `;
     }
 
     const sidebarEl = document.getElementById('left-sidebar');
-    if (sidebarEl) sidebarEl.innerHTML = sidebarHtml;
+    if (sidebarEl) {
+        sidebarEl.innerHTML = `
+            <div class="sidebar-header">
+                <span class="sidebar-title">MENU</span>
+                <button class="close-sidebar" onclick="window.toggleSidebarMenu()">&times;</button>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="index.html">🏠 Trang chủ</a></li>
+                <li><a href="tong-hop-phe.html">🐾 Tổng hợp phe</a></li>
+                <li><a href="san-pham.html">🛒 Mua sắm</a></li>
+                <li><a href="set-keo.html" style="color:#d35400; font-weight:bold;">🤝 Tìm người chơi (Set Kèo)</a></li>
+                <li class="has-submenu">
+                    <div class="submenu-header" onclick="window.toggleSubmenu(this)">🎲 Công cụ Boardgame <span class="arrow">▼</span></div>
+                    <ul class="submenu">
+                        <li><a href="cong-cu.html?tab=dice">· Đổ xúc xắc</a></li>
+                        <li><a href="cong-cu.html?tab=first">· Chọn người đi đầu</a></li>
+                        <li><a href="setup.html">· Setup bàn chơi</a></li>
+                    </ul>
+                </li>
+                <li class="has-submenu">
+                    <div class="submenu-header" onclick="window.toggleSubmenu(this)">📜 Luật chơi <span class="arrow">▼</span></div>
+                    <ul class="submenu">
+                        <li><a href="luat-choi-root.html">· Luật chơi ROOT</a></li>
+                        <li><a href="luat-choi-fort.html">· Luật chơi Fort</a></li>
+                        <li><a href="luat-choi-arcs.html">· Luật chơi Arcs</a></li>
+                    </ul>
+                </li>
+                <li><a href="thong-tin.html">💬 Hỏi đáp &amp; FAQ</a></li>
+                <li><a href="vong-quay.html">🎡 Vòng quay may mắn</a></li>
+                <li><a href="cai-dat.html">⚙️ Cài đặt chung</a></li>
+                <li><a href="ung-ho.html">🎁 Donate</a></li>
+                <li style="margin-top:20px; border-top:1px dashed #ccc; padding-top:15px;">
+                    <a href="dang-nhap.html" id="nav-auth-btn" style="color:#4a6741; font-weight:bold;"><i class="fas fa-user-circle"></i> Đăng nhập</a>
+                </li>
+            </ul>
+        `;
+    }
 
     const footerEl = document.getElementById('global-footer');
-    if (footerEl) footerEl.innerHTML = footerHtml;
+    if (footerEl) {
+        footerEl.innerHTML = `
+            <div class="footer-container">
+                <div class="footer-column">
+                    <h3>Về ROOT Việt Nam</h3>
+                    <p style="font-size: 14px; line-height: 1.6; color: #bdc3c7;">
+                        Cộng đồng chia sẻ đam mê, luật chơi, dịch thuật và cung cấp các sản phẩm Boardgame ROOT chất lượng cao tại Việt Nam.
+                    </p>
+                </div>
+                <div class="footer-column">
+                    <h3>Liên Kết Nhanh</h3>
+                    <ul class="footer-links">
+                        <li><a href="tong-hop-phe.html"><i class="fas fa-paw"></i> Tổng hợp Phe phái</a></li>
+                        <li><a href="san-pham.html"><i class="fas fa-store"></i> Cửa hàng ShopNhaNhimm</a></li>
+                        <li><a href="luat-choi-root.html"><i class="fas fa-book"></i> Luật chơi ROOT Tiếng Việt</a></li>
+                        <li><a href="cai-dat.html"><i class="fas fa-cog"></i> Cài đặt giao diện &amp; âm thanh</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Kết Nối Cộng Đồng</h3>
+                    <ul class="footer-links">
+                        <li><a href="https://www.facebook.com/groups/rootvietnam" target="_blank" rel="noopener"><i class="fab fa-facebook"></i> Group Facebook ROOT VN</a></li>
+                        <li><a href="https://zalo.me/0375772302" target="_blank" rel="noopener"><i class="fas fa-comment-dots"></i> Liên hệ Zalo Admin</a></li>
+                        <li><a href="ung-ho.html"><i class="fas fa-heart"></i> Ủng hộ dự án dịch thuật</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 ROOT Việt Nam · Xây dựng bởi cộng đồng yêu thích Woodland.
+            </div>
+        `;
+    }
 
-    // 6. CẬP NHẬT GIỎ HÀNG
-    const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
-    const tongSoLuong = gioHang.reduce((total, item) => total + (item.soLuong || 0), 0);
-    const countElement = document.getElementById('cart-count');
-    if (countElement) countElement.innerText = tongSoLuong;
+    // 3. CẬP NHẬT GIỎ HÀNG & ĐIỀU KHIỂN SIDEBAR
+    try {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const countEl = document.getElementById('cart-count');
+        if (countEl) countEl.innerText = cart.reduce((sum, item) => sum + (item.soLuong || 0), 0);
+    } catch (e) {}
 
-    // 7. KHỞI TẠO DARK MODE, CỠ CHỮ & HIỆU ỨNG PHÍM BẤM TỪ CÀI ĐẶT
+    if (typeof window.toggleSidebarMenu !== 'function') {
+        window.toggleSidebarMenu = function() {
+            document.getElementById('left-sidebar')?.classList.toggle('open');
+            document.getElementById('sidebar-overlay')?.classList.toggle('active');
+        };
+    }
+    if (typeof window.toggleSubmenu !== 'function') {
+        window.toggleSubmenu = function(el) {
+            el?.parentElement?.classList.toggle('open');
+        };
+    }
+
+    // 4. ĐỒNG BỘ CÀI ĐẶT GIAO DIỆN (DARK MODE, CỠ CHỮ, HIỆU ỨNG NÚT)
     const isSavedDark = localStorage.getItem('theme') === 'dark';
     document.documentElement.classList.toggle('dark-theme', isSavedDark);
     document.body.classList.toggle('dark-theme', isSavedDark);
@@ -602,25 +461,9 @@ function setupGlobalLayout() {
     if (savedFontSize === 'small') document.documentElement.classList.add('fs-small');
     if (savedFontSize === 'large') document.documentElement.classList.add('fs-large');
 
-    const btnFxEnabled = localStorage.getItem('rootvn_btn_fx') !== 'off';
-    document.body.classList.toggle('btn-fx-enabled', btnFxEnabled);
+    document.body.classList.toggle('btn-fx-enabled', localStorage.getItem('rootvn_btn_fx') !== 'off');
 
-    // Giữ lại hàm dự phòng cho các trang cũ nếu có gọi
-    window.toggleDarkMode = function() {
-        const isDark = document.body.classList.toggle('dark-theme');
-        document.documentElement.classList.toggle('dark-theme', isDark);
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    };
-
-    // Hàm mở/đóng submenu an toàn (dùng được trên mọi trang kể cả không có script.js)
-    window.toggleSidebarSubmenu = function(el) {
-        if (el && el.parentElement) el.parentElement.classList.toggle('open');
-    };
-    if (typeof window.toggleSubmenu !== 'function') {
-        window.toggleSubmenu = window.toggleSidebarSubmenu;
-    }
-
-    // 7B. HIỆU ỨNG GỢN SÓNG & ÂM THANH BẤM PHÍM NHẸ (WEB AUDIO)
+    // 5. ÂM THANH GÕ GỖ & HIỆU ỨNG GỢN SÓNG KHI BẤM NÚT
     let audioCtx = null;
     window.playWoodClickSfx = function() {
         try {
@@ -648,9 +491,8 @@ function setupGlobalLayout() {
             const target = e.target.closest('button, .btn-channel, .filter-btn, .btn-buy');
             if (!target) return;
 
-            if (localStorage.getItem('rootvn_sfx') === 'on') {
-                window.playWoodClickSfx();
-            }
+            if (localStorage.getItem('rootvn_sfx') === 'on') window.playWoodClickSfx();
+
             if (document.body.classList.contains('btn-fx-enabled')) {
                 const rect = target.getBoundingClientRect();
                 const ripple = document.createElement('span');
@@ -665,183 +507,45 @@ function setupGlobalLayout() {
         });
     }
 
-    // 7C. TRÌNH PHÁT NHẠC NỀN: GIỮ VỊ TRÍ KHI CHUYỂN TRANG, RESET SAU 5 PHÚT KHÔNG HOẠT ĐỘNG
-    // Lưu ý: website hiện dùng nhiều file HTML riêng nên trình phát Audio bị tạo lại khi tải trang.
-    // Ta lưu thời điểm phát vào sessionStorage để trang kế tiếp khôi phục đúng đoạn nhạc.
-    if (!window.__rootvnBgmControllerInitialized) {
-        window.__rootvnBgmControllerInitialized = true;
+    // 6. TRÌNH PHÁT NHẠC NỀN TỪ THƯ MỤC audio/
+    let bgmAudio = null;
+    window.syncWoodlandBgm = function(tryPlayNow = false, onErrorCallback = null) {
+        const isOn = localStorage.getItem('rootvn_bgm') === 'on';
+        const track = localStorage.getItem('rootvn_bgm_track') || 'audio/woodland.mp3';
+        const vol = Math.min(1, Math.max(0, (parseInt(localStorage.getItem('rootvn_bgm_vol') || '40', 10)) / 100));
 
-        const BGM_IDLE_LIMIT = 5 * 60 * 1000;
-        const BGM_TIME_KEY = 'rootvn_bgm_time';
-        const BGM_TRACK_KEY = 'rootvn_bgm_saved_track';
-        const BGM_ACTIVITY_KEY = 'rootvn_bgm_last_activity';
-        let bgmAudio = null;
-        let activeAudioTrack = '';
-        let inactivityTimer = null;
-        let restoredTime = 0;
-        let restoredTrack = '';
-
-        function getBgmTrack() {
-            return localStorage.getItem('rootvn_bgm_track') || 'audio/woodland.mp3';
+        if (!isOn) {
+            if (bgmAudio) bgmAudio.pause();
+            return;
         }
-
-        function getLastActivity() {
-            return Number(sessionStorage.getItem(BGM_ACTIVITY_KEY) || 0);
-        }
-
-        function resetBgmPosition() {
-            restoredTime = 0;
-            sessionStorage.setItem(BGM_TIME_KEY, '0');
-            sessionStorage.setItem(BGM_TRACK_KEY, getBgmTrack());
-            if (bgmAudio) {
-                bgmAudio.pause();
-                try { bgmAudio.currentTime = 0; } catch (e) {}
-            }
-        }
-
-        function saveBgmPosition() {
-            if (bgmAudio && Number.isFinite(bgmAudio.currentTime)) {
-                sessionStorage.setItem(BGM_TIME_KEY, String(bgmAudio.currentTime));
-                sessionStorage.setItem(BGM_TRACK_KEY, getBgmTrack());
-            }
-        }
-
-        function checkInactivity() {
-            const lastActivity = getLastActivity();
-            if (lastActivity && Date.now() - lastActivity >= BGM_IDLE_LIMIT) {
-                resetBgmPosition();
-                return true;
-            }
-            return false;
-        }
-
-        function scheduleInactivityReset() {
-            if (inactivityTimer) clearTimeout(inactivityTimer);
-            const lastActivity = getLastActivity();
-            if (!lastActivity) return;
-            const remaining = BGM_IDLE_LIMIT - (Date.now() - lastActivity);
-            if (remaining <= 0) {
-                resetBgmPosition();
-                return;
-            }
-            inactivityTimer = setTimeout(() => {
-                resetBgmPosition();
-            }, remaining);
-        }
-
-        function markBgmActivity() {
-            // Kiểm tra trước khi cập nhật: nếu đã quá 5 phút thì phải reset, không khôi phục đoạn cũ.
-            checkInactivity();
-            sessionStorage.setItem(BGM_ACTIVITY_KEY, String(Date.now()));
-            scheduleInactivityReset();
-            if (bgmAudio && bgmAudio.paused && localStorage.getItem('rootvn_bgm') === 'on') {
-                window.syncWoodlandBgm(true);
-            }
-        }
-
-        function ensureBgmAudio() {
-            const track = getBgmTrack();
-            const vol = Math.min(1, Math.max(0, (parseInt(localStorage.getItem('rootvn_bgm_vol') || '40', 10)) / 100));
-
-            if (restoredTrack !== track) {
-                restoredTrack = track;
-                restoredTime = 0;
-                sessionStorage.setItem(BGM_TIME_KEY, '0');
-                sessionStorage.setItem(BGM_TRACK_KEY, track);
-            }
-
-            if (!bgmAudio) {
-                bgmAudio = new Audio();
-                bgmAudio.loop = true;
-                bgmAudio.preload = 'auto';
-                bgmAudio.src = track;
-                activeAudioTrack = track;
-                bgmAudio.addEventListener('loadedmetadata', () => {
-                    if (restoredTrack === track && restoredTime > 0) {
-                        try {
-                            bgmAudio.currentTime = Math.min(restoredTime, Math.max(0, bgmAudio.duration - 0.5));
-                        } catch (e) {}
-                    }
-                }, { once: true });
-                bgmAudio.load();
-            } else if (activeAudioTrack !== track) {
-                bgmAudio.pause();
-                bgmAudio.src = track;
-                activeAudioTrack = track;
-                bgmAudio.load();
-            }
-
-            bgmAudio.volume = vol;
-            return bgmAudio;
-        }
-
-        // Khôi phục vị trí đã lưu nếu bài hát không bị bỏ không quá 5 phút.
-        const currentTrack = getBgmTrack();
-        const previousTrack = sessionStorage.getItem(BGM_TRACK_KEY) || '';
-        const idleExpired = checkInactivity();
-        restoredTrack = currentTrack;
-        restoredTime = (!idleExpired && previousTrack === currentTrack)
-            ? Math.max(0, parseFloat(sessionStorage.getItem(BGM_TIME_KEY) || '0') || 0)
-            : 0;
-        if (previousTrack !== currentTrack || idleExpired) {
-            sessionStorage.setItem(BGM_TIME_KEY, '0');
-            sessionStorage.setItem(BGM_TRACK_KEY, currentTrack);
-        }
-
-        window.syncWoodlandBgm = function(tryPlayNow = false) {
-            const isOn = localStorage.getItem('rootvn_bgm') === 'on';
-            if (!isOn) {
-                if (bgmAudio) bgmAudio.pause();
-                sessionStorage.setItem(BGM_TIME_KEY, '0');
-                return;
-            }
-
-            const audio = ensureBgmAudio();
-            if (tryPlayNow) {
-                checkInactivity();
-                const playFrom = restoredTime;
-                const startPlayback = () => {
-                    if (playFrom > 0 && audio.currentTime < 0.1) {
-                        try { audio.currentTime = Math.min(playFrom, Math.max(0, audio.duration - 0.5)); } catch (e) {}
-                    }
-                    audio.play().catch(() => {});
-                };
-                if (audio.readyState >= 1) startPlayback();
-                else audio.addEventListener('loadedmetadata', startPlayback, { once: true });
-            }
-        };
-
-        // Ghi lại vị trí trước khi trình duyệt rời tài liệu hiện tại.
-        window.addEventListener('pagehide', saveBgmPosition);
-        window.addEventListener('beforeunload', saveBgmPosition);
-
-        // Hoạt động của người dùng làm mới mốc 5 phút.
-        ['pointerdown', 'keydown', 'touchstart', 'wheel', 'click'].forEach(eventName => {
-            document.addEventListener(eventName, markBgmActivity, { passive: true });
-        });
-        scheduleInactivityReset();
-
-        // Trình duyệt thường yêu cầu thao tác người dùng trước khi cho phép phát âm thanh.
-        if (localStorage.getItem('rootvn_bgm') === 'on') {
-            const startBgmOnce = () => {
-                window.syncWoodlandBgm(true);
-                document.removeEventListener('click', startBgmOnce);
-                document.removeEventListener('keydown', startBgmOnce);
-                document.removeEventListener('pointerdown', startBgmOnce);
-                document.removeEventListener('touchstart', startBgmOnce);
+        if (!bgmAudio) {
+            bgmAudio = new Audio(track);
+            bgmAudio.loop = true;
+            bgmAudio.onerror = () => {
+                if (typeof onErrorCallback === 'function') onErrorCallback(track);
             };
-            document.addEventListener('click', startBgmOnce);
-            document.addEventListener('keydown', startBgmOnce);
-            document.addEventListener('pointerdown', startBgmOnce);
-            document.addEventListener('touchstart', startBgmOnce);
-
-            // Thử tự phát ngay khi trang được tải lại. Nếu trình duyệt chặn autoplay,
-            // các listener phía trên vẫn được giữ để phát ngay ở thao tác đầu tiên.
-            window.syncWoodlandBgm(true);
+        } else if (!bgmAudio.src.endsWith(track)) {
+            bgmAudio.src = track;
         }
+        bgmAudio.volume = vol;
+        if (tryPlayNow) {
+            bgmAudio.play().catch((err) => {
+                if (err && err.name !== 'NotAllowedError' && typeof onErrorCallback === 'function') {
+                    onErrorCallback(track);
+                }
+            });
+        }
+    };
+
+    if (localStorage.getItem('rootvn_bgm') === 'on') {
+        const startBgmOnce = () => {
+            window.syncWoodlandBgm(true);
+            document.removeEventListener('click', startBgmOnce);
+        };
+        document.addEventListener('click', startBgmOnce);
     }
 
-    // 8. KHỞI TẠO HIỆU ỨNG LÁ RƠI NÉ CHUỘT (THEO CÀI ĐẶT)
+    // 7. HIỆU ỨNG LÁ RƠI NÉ CHUỘT
     window.applyWoodlandLeaves = function(enabled) {
         const existing = document.getElementById('woodland-env-container');
         if (!enabled) {
@@ -855,9 +559,7 @@ function setupGlobalLayout() {
         document.body.appendChild(envContainer);
 
         const leaves = ['🍂', '🍃', '🍁'];
-        const leafCount = 6;
-
-        for (let i = 0; i < leafCount; i++) {
+        for (let i = 0; i < 6; i++) {
             const wrapper = document.createElement('div');
             wrapper.className = 'woodland-leaf-wrapper';
 
@@ -880,8 +582,7 @@ function setupGlobalLayout() {
         if (!window._leavesMouseBound) {
             window._leavesMouseBound = true;
             document.addEventListener('mousemove', (e) => {
-                const wrappers = document.querySelectorAll('.woodland-leaf-wrapper');
-                wrappers.forEach(wrapper => {
+                document.querySelectorAll('.woodland-leaf-wrapper').forEach(wrapper => {
                     const rect = wrapper.getBoundingClientRect();
                     const distX = e.clientX - (rect.left + rect.width / 2);
                     const distY = e.clientY - (rect.top + rect.height / 2);
@@ -900,212 +601,139 @@ function setupGlobalLayout() {
     };
     window.applyWoodlandLeaves(localStorage.getItem('rootvn_leaves') !== 'off');
 
-    // 8B. KHỞI TẠO RƯƠNG KHO BÁU SĂN GIFTCODE NGẪU NHIÊN (KIỂU A)
+    // 8. THANH TÌM KIẾM GỢI Ý TOÀN CỤC & RƯƠNG KHO BÁU
+    initGlobalSearchBar();
     initMysteryGiftChest();
-
-    // 9. HÀM DỰ PHÒNG TOGGLE MENU & TÌM KIẾM
-    if (typeof window.toggleSidebarMenu !== 'function') {
-        window.toggleSidebarMenu = function() {
-            const sb = document.getElementById('left-sidebar');
-            const ov = document.getElementById('sidebar-overlay');
-            if (sb && ov) {
-                sb.classList.toggle('active');
-                ov.classList.toggle('active');
-                document.body.classList.toggle('modal-open');
-            }
-        };
-    }
-
-    if (typeof window.toggleSearch !== 'function') {
-        window.toggleSearch = function() {
-            const sb = document.getElementById('search-bar-container');
-            if (sb) {
-                sb.classList.toggle('search-bar-hidden');
-                const input = sb.querySelector('input');
-                if (input && !sb.classList.contains('search-bar-hidden')) {
-                    input.focus();
-                }
-            }
-        };
-    }
 }
 
-// =========================================================================
-// BỘ TÌM KIẾM GỢI Ý TOÀN CỤC (GLOBAL LIVE SEARCH)
-// =========================================================================
-function setupGlobalLiveSearch() {
+function initGlobalSearchBar() {
+    let searchContainer = document.getElementById('search-bar-container');
+    // Giữ nguyên thanh tìm kiếm cục bộ nếu trang hiện tại đã có ô tìm kiếm riêng
+    if (searchContainer && (document.getElementById('product-search-input') || document.getElementById('faction-search-input'))) {
+        return;
+    }
+
+    if (!searchContainer) {
+        searchContainer = document.createElement('div');
+        searchContainer.id = 'search-bar-container';
+        searchContainer.className = 'search-bar-hidden';
+        document.body.appendChild(searchContainer);
+    }
+
+    searchContainer.innerHTML = `
+        <div class="global-search-row">
+            <input type="text" id="global-search-input" placeholder="Tìm phe phái, sản phẩm, luật chơi...">
+            <button type="button" id="global-search-btn"><i class="fas fa-search"></i> Tìm</button>
+        </div>
+        <div id="global-search-results"></div>
+    `;
+
     const input = document.getElementById('global-search-input');
     const btn = document.getElementById('global-search-btn');
     const resultsBox = document.getElementById('global-search-results');
-    if (!input || !resultsBox) return;
 
-    let cachedData = null;
-    let isFetching = false;
+    window.toggleSearch = function() {
+        searchContainer.classList.toggle('search-bar-hidden');
+        if (!searchContainer.classList.contains('search-bar-hidden')) input.focus();
+    };
 
-    const RULE_TOPICS = [
-        { title: "1. Quy tắc Vàng & Xung đột luật", sub: "Ưu tiên lá bài, cấu trúc lượt Birdsong/Daylight/Evening", url: "luat-choi-root.html#section-1" },
-        { title: "2. Các Khái niệm Then chốt", sub: "Bài Ambush, Dominance, Thống trị vùng đất, Sông & Rừng", url: "luat-choi-root.html#section-2" },
-        { title: "3. Điều kiện Chiến thắng (30 điểm & Dominance)", sub: "Cách ghi điểm và kích hoạt bài Thống trị", url: "luat-choi-root.html#section-3" },
-        { title: "4. Các Hành động Chính (Chế tạo, Di chuyển, Chiến đấu)", sub: "Đổ xúc xắc, Phục kích, Gây đòn đánh", url: "luat-choi-root.html#section-4" }
-    ];
-
-    async function ensureSearchIndex() {
-        if (cachedData) return cachedData;
-
-        // Ưu tiên lấy từ sessionStorage (đã lưu ở trang Phe phái / Sản phẩm)
-        let factions = [];
-        let products = [];
-        try {
-            const fRaw = JSON.parse(sessionStorage.getItem('rootvn_cache_factions'));
-            if (fRaw && Array.isArray(fRaw.data)) factions = fRaw.data;
-            const pRaw = JSON.parse(sessionStorage.getItem('rootvn_cache_products'));
-            if (pRaw && Array.isArray(pRaw.data)) products = pRaw.data;
-        } catch (e) {}
-
-        if (factions.length > 0 && products.length > 0) {
-            cachedData = { factions, products };
-            return cachedData;
-        }
-
-        // Nếu người dùng vào thẳng từ Trang chủ / Luật chơi mà chưa mở trang Phe hay Shop -> Tải 1 lần từ Firestore
-        if (!isFetching) {
-            isFetching = true;
-            try {
-                const [{ initializeApp, getApps, getApp }, { getFirestore, collection, getDocs }] = await Promise.all([
-                    import("https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js"),
-                    import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")
-                ]);
-                const firebaseConfig = {
-                    apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
-                    authDomain: "rootvn-3eeca.firebaseapp.com",
-                    projectId: "rootvn-3eeca",
-                    storageBucket: "rootvn-3eeca.firebasestorage.app",
-                    messagingSenderId: "92355209659",
-                    appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
-                };
-                const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-                const db = getFirestore(app);
-
-                const [fSnap, pSnap] = await Promise.all([
-                    factions.length ? Promise.resolve(null) : getDocs(collection(db, "phe-phai")),
-                    products.length ? Promise.resolve(null) : getDocs(collection(db, "san-pham"))
-                ]);
-
-                if (fSnap) {
-                    fSnap.forEach(d => factions.push({ id: d.id, ...d.data() }));
-                    sessionStorage.setItem('rootvn_cache_factions', JSON.stringify({ timestamp: Date.now(), data: factions }));
-                }
-                if (pSnap) {
-                    pSnap.forEach(d => products.push({ id: d.id, ...d.data() }));
-                    sessionStorage.setItem('rootvn_cache_products', JSON.stringify({ timestamp: Date.now(), data: products }));
-                }
-                cachedData = { factions, products };
-            } catch (e) {
-                console.log("Lỗi nạp chỉ mục tìm kiếm:", e);
-            } finally {
-                isFetching = false;
-            }
-        }
-        return cachedData || { factions, products };
-    }
-
-    async function renderSearchResults(rawKeyword) {
-        const kw = rawKeyword.trim().toLowerCase();
-        if (!kw) {
+    const renderSearchResults = (rawQuery) => {
+        const q = (rawQuery || '').trim().toLowerCase();
+        if (!q) {
             resultsBox.style.display = 'none';
-            resultsBox.innerHTML = '';
             return;
         }
 
-        resultsBox.style.display = 'block';
-        if (!cachedData) {
-            resultsBox.innerHTML = `<div class="gs-empty"><i class="fas fa-spinner fa-spin"></i> Đang tìm kiếm...</div>`;
-        }
-
-        const { factions, products } = await ensureSearchIndex();
-
-        const matchedFactions = factions.filter(f =>
-            (f.ten && f.ten.toLowerCase().includes(kw)) ||
-            (f.tenGoc && f.tenGoc.toLowerCase().includes(kw)) ||
-            (f.taoBoi && f.taoBoi.toLowerCase().includes(kw))
-        ).slice(0, 4);
-
-        const matchedProducts = products.filter(p =>
-            (p.ten && p.ten.toLowerCase().includes(kw)) ||
-            (p.ThanhPhan && p.ThanhPhan.toLowerCase().includes(kw))
-        ).slice(0, 4);
-
-        const matchedRules = RULE_TOPICS.filter(r =>
-            r.title.toLowerCase().includes(kw) || r.sub.toLowerCase().includes(kw)
-        ).slice(0, 3);
-
         let html = '';
 
-        if (matchedFactions.length > 0) {
-            html += `<div class="gs-group-title"><i class="fas fa-paw"></i> Phe phái (${matchedFactions.length})</div>`;
-            html += matchedFactions.map(f => `
-                <a class="gs-item" href="phe-chi-tiet.html?name=${encodeURIComponent(f.ten || '')}">
-                    <img src="${f.anh || 'https://placehold.co/40x40?text=PHE'}" onerror="this.src='https://placehold.co/40x40?text=PHE'">
-                    <div class="gs-item-info">
-                        <div class="gs-item-title">${f.ten}</div>
-                        <div class="gs-item-sub">Tạo bởi: ${f.taoBoi || 'Đang cập nhật'}</div>
-                    </div>
-                </a>
-            `).join('');
-        }
+        // 1. Gợi ý từ cache Phe Phái
+        try {
+            const facCache = JSON.parse(sessionStorage.getItem('rootvn_cache_factions') || 'null');
+            const matchedFactions = (facCache?.data || []).filter(f =>
+                f.ten?.toLowerCase().includes(q) || f.moTa?.toLowerCase().includes(q)
+            ).slice(0, 4);
 
-        if (matchedProducts.length > 0) {
-            html += `<div class="gs-group-title"><i class="fas fa-store"></i> Sản phẩm cửa hàng (${matchedProducts.length})</div>`;
-            html += matchedProducts.map(p => {
-                const firstPrice = (p.bienTheGia && p.bienTheGia[0]) ? p.bienTheGia[0].soTien : '';
-                return `
-                    <a class="gs-item" href="san-pham.html">
-                        <img src="${p.anh || 'https://placehold.co/40x40?text=SP'}" onerror="this.src='https://placehold.co/40x40?text=SP'">
+            if (matchedFactions.length > 0) {
+                html += `<div class="gs-group-title"><i class="fas fa-paw"></i> Phe phái</div>`;
+                html += matchedFactions.map(f => `
+                    <a href="phe-chi-tiet.html?name=${encodeURIComponent(f.ten)}" class="gs-item">
+                        <img src="${f.anh || 'https://placehold.co/60x60?text=ROOT'}" alt="${f.ten}">
                         <div class="gs-item-info">
-                            <div class="gs-item-title">${p.ten}</div>
-                            <div class="gs-item-sub">${firstPrice ? 'Giá từ: ' + firstPrice : 'Xem chi tiết trong Shop'}</div>
+                            <div class="gs-item-title">${f.ten}</div>
+                            <div class="gs-item-sub">${f.taoBoi || 'Phe phái ROOT'}</div>
                         </div>
                     </a>
-                `;
-            }).join('');
-        }
+                `).join('');
+            }
+        } catch (e) {}
 
-        if (matchedRules.length > 0) {
-            html += `<div class="gs-group-title"><i class="fas fa-scroll"></i> Luật chơi ROOT</div>`;
-            html += matchedRules.map(r => `
-                <a class="gs-item" href="${r.url}">
+        // 2. Gợi ý từ cache Sản Phẩm
+        try {
+            const prodCache = JSON.parse(sessionStorage.getItem('rootvn_cache_products') || 'null');
+            const matchedProds = (prodCache?.data || []).filter(sp =>
+                sp.ten?.toLowerCase().includes(q) || sp.GioiThieu?.toLowerCase().includes(q)
+            ).slice(0, 4);
+
+            if (matchedProds.length > 0) {
+                html += `<div class="gs-group-title"><i class="fas fa-store"></i> Sản phẩm cửa hàng</div>`;
+                html += matchedProds.map(sp => `
+                    <a href="san-pham.html" class="gs-item">
+                        <img src="${sp.anh || 'https://placehold.co/60x60?text=SP'}" alt="${sp.ten}">
+                        <div class="gs-item-info">
+                            <div class="gs-item-title">${sp.ten}</div>
+                            <div class="gs-item-sub">Xem trong ShopNhaNhimm</div>
+                        </div>
+                    </a>
+                `).join('');
+            }
+        } catch (e) {}
+
+        // 3. Lối tắt nhanh
+        const quickLinks = [
+            { title: 'Luật chơi ROOT Tiếng Việt', sub: 'Tra cứu luật cơ bản & nâng cao', url: 'luat-choi-root.html', icon: 'fa-book' },
+            { title: 'Trình Tạo Bàn Chơi ROOT (Setup)', sub: 'Chia phe & tính Reach tự động', url: 'setup.html', icon: 'fa-chess-board' },
+            { title: 'Vòng Quay May Mắn', sub: 'Săn voucher & đổi giftcode', url: 'vong-quay.html', icon: 'fa-dharmachakra' },
+            { title: 'Cài Đặt Chung', sub: 'Giao diện tối, cỡ chữ, nhạc nền', url: 'cai-dat.html', icon: 'fa-cog' }
+        ].filter(item => item.title.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q));
+
+        if (quickLinks.length > 0) {
+            html += `<div class="gs-group-title"><i class="fas fa-compass"></i> Lối tắt nhanh</div>`;
+            html += quickLinks.map(item => `
+                <a href="${item.url}" class="gs-item">
+                    <div class="gs-item-icon"><i class="fas ${item.icon}"></i></div>
                     <div class="gs-item-info">
-                        <div class="gs-item-title">${r.title}</div>
-                        <div class="gs-item-sub">${r.sub}</div>
+                        <div class="gs-item-title">${item.title}</div>
+                        <div class="gs-item-sub">${item.sub}</div>
                     </div>
                 </a>
             `).join('');
         }
 
-        if (!html) {
-            html = `<div class="gs-empty">Không tìm thấy kết quả phù hợp cho "<strong>${rawKeyword}</strong>"</div>`;
+        resultsBox.innerHTML = html || `<div class="gs-empty">Không tìm thấy kết quả nhanh cho "<strong>${rawQuery}</strong>". Hãy thử mở <a href="tong-hop-phe.html" style="color:#4a6741; font-weight:bold;">Tổng hợp phe</a> hoặc <a href="san-pham.html" style="color:#d35400; font-weight:bold;">Cửa hàng</a>!</div>`;
+        resultsBox.style.display = 'block';
+    };
+
+    input.addEventListener('input', () => renderSearchResults(input.value));
+    btn.addEventListener('click', () => renderSearchResults(input.value));
+
+    // Tự đóng thanh tìm kiếm khi bấm ra vùng bên ngoài
+    document.addEventListener('click', (e) => {
+        if (!searchContainer.classList.contains('search-bar-hidden') &&
+            !searchContainer.contains(e.target) &&
+            !e.target.closest('.search-btn')) {
+            searchContainer.classList.add('search-bar-hidden');
         }
-
-        resultsBox.innerHTML = html;
-    }
-
-    input.addEventListener('input', (e) => renderSearchResults(e.target.value));
-    input.addEventListener('focus', (e) => {
-        if (e.target.value.trim()) renderSearchResults(e.target.value);
     });
-    if (btn) {
-        btn.addEventListener('click', () => renderSearchResults(input.value));
-    }
 }
 
-document.addEventListener('DOMContentLoaded', setupGlobalLayout);
-
+// =========================================================================
+// RƯƠNG KHO BÁU SĂN GIFTCODE NGẪU NHIÊN TRÊN TRANG WEB
+// =========================================================================
 async function initMysteryGiftChest() {
     const path = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    // Không hiện ở các trang Admin, Cài đặt, Giỏ hàng, Đăng nhập
     if (path.startsWith('admin') || ['cai-dat.html', 'gio-hang.html', 'dang-nhap.html'].includes(path)) return;
 
-    // Tỉ lệ 28% xuất hiện mỗi lần chuyển trang để tạo bất ngờ
+    // Tỉ lệ 28% xuất hiện mỗi lần chuyển trang
     if (Math.random() > 0.28) return;
 
     try {
@@ -1152,25 +780,23 @@ async function initMysteryGiftChest() {
         chestBtn.id = 'mystery-gift-chest';
         chestBtn.type = 'button';
         chestBtn.title = 'Bạn tìm thấy Rương Kho Báu bí ẩn!';
-        chestBtn.innerHTML = '<i class="fas fa-treasure-chest"></i><i class="fas fa-gift"></i>';
-        // Fallback icon vì fa-treasure-chest là Pro
         chestBtn.innerHTML = '<i class="fas fa-gift"></i>';
 
         const modal = document.createElement('div');
         modal.id = 'mystery-gift-modal';
         modal.innerHTML = `
             <div class="gift-modal-card">
-                <button type="button" id="close-gift-modal" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:22px; color:#888; cursor:pointer;">&times;</button>
+                <button type="button" id="close-gift-modal" class="gift-close-btn">&times;</button>
                 <div style="font-size:44px; color:#f39c12; margin-bottom:6px;"><i class="fas fa-gift"></i></div>
                 <h3 style="margin:0 0 6px 0; color:#d35400; font-size:19px;">BẠN ĐÃ TÌM THẤY KHO BÁU!</h3>
                 <p style="font-size:13px; margin:0; opacity:0.85;">Nhập mã dưới đây tại trang <strong>Vòng Quay</strong> hoặc <strong>Giỏ Hàng</strong> để nhận:</p>
                 <div style="margin-top:8px; font-weight:800; color:#27ae60; font-size:15px;">🎁 ${picked.rewardName || 'Voucher Giảm Giá'}</div>
-                <div class="gift-code-pill" id="mystery-code-text">${picked.code}</div>
-                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                    <button type="button" id="copy-mystery-code" style="flex:1; padding:11px 14px; background:#4a6741; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">
+                <div class="gift-code-pill">${picked.code}</div>
+                <div class="gift-actions">
+                    <button type="button" id="copy-mystery-code" style="background:#4a6741;">
                         <i class="far fa-copy"></i> Sao chép mã
                     </button>
-                    <a href="vong-quay.html" style="flex:1; padding:11px 14px; background:#d35400; color:#fff; text-decoration:none; border-radius:10px; font-weight:bold; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                    <a href="vong-quay.html" style="background:#d35400;">
                         <i class="fas fa-ticket-alt"></i> Đổi ngay
                     </a>
                 </div>
@@ -1180,24 +806,26 @@ async function initMysteryGiftChest() {
         document.body.appendChild(chestBtn);
         document.body.appendChild(modal);
 
-        chestBtn.addEventListener('click', () => {
-            modal.style.display = 'flex';
-        });
+        chestBtn.addEventListener('click', () => { modal.style.display = 'flex'; });
         modal.addEventListener('click', (e) => {
-            if (e.target === modal || e.target.id === 'close-gift-modal') {
-                modal.style.display = 'none';
+            if (e.target === modal || e.target.id === 'close-gift-modal') modal.style.display = 'none';
+        });
+        document.getElementById('copy-mystery-code').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            try {
+                await navigator.clipboard.writeText(picked.code);
+            } catch {
+                const el = document.createElement('textarea');
+                el.value = picked.code;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
             }
+            btn.innerHTML = '<i class="fas fa-check"></i> Đã sao chép!';
+            setTimeout(() => { btn.innerHTML = '<i class="far fa-copy"></i> Sao chép mã'; }, 2000);
         });
-        document.getElementById('copy-mystery-code').addEventListener('click', (e) => {
-            navigator.clipboard?.writeText(picked.code).catch(() => {});
-            e.currentTarget.innerHTML = '<i class="fas fa-check"></i> Đã sao chép!';
-            setTimeout(() => {
-                e.currentTarget.innerHTML = '<i class="far fa-copy"></i> Sao chép mã';
-            }, 2000);
-        });
-    } catch (err) {
-        console.log('Bỏ qua rương kho báu:', err);
-    }
+    } catch (err) {}
 }
 
 document.addEventListener('DOMContentLoaded', setupGlobalLayout);

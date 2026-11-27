@@ -83,6 +83,240 @@
             .product-modal-panel .main-image-box img { max-width: 100%; height: auto; }
             .product-modal-panel .variant-btn { max-width: 100%; white-space: normal; }
         }
+
+        /* 1. Lưới sản phẩm co giãn theo độ rộng màn hình */
+        body #product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 20px;
+            padding: 24px clamp(12px, 3vw, 40px);
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        body #product-grid .product-card {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        body #product-grid .product-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        body #product-grid .product-info .btn-buy {
+            margin-top: auto;
+        }
+        @media (max-width: 1024px) {
+            body #product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+                gap: 15px;
+            }
+        }
+        @media (max-width: 768px) {
+            body #product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+                gap: 12px;
+                padding: 16px 12px;
+            }
+        }
+        @media (max-width: 480px) {
+            body #product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 10px;
+                padding: 14px 10px;
+            }
+        }
+        @media (max-width: 339px) {
+            body #product-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 12px 10px;
+            }
+        }
+
+        /* 2. Animation hiển thị / đóng popup sản phẩm */
+        #product-modal {
+            opacity: 0;
+            background-color: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            transition: opacity 0.28s ease, background-color 0.28s ease, backdrop-filter 0.28s ease;
+        }
+        #product-modal.is-open {
+            opacity: 1;
+            background-color: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        #product-modal.is-closing {
+            opacity: 0;
+            background-color: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+        }
+        #product-modal .modal-content {
+            animation: none !important;
+            opacity: 0;
+            transform: translate3d(var(--modal-from-x, 0px), var(--modal-from-y, 28px), 0) scale(0.84);
+            transition: transform 0.36s cubic-bezier(0.22, 1.22, 0.36, 1), opacity 0.26s ease;
+            will-change: transform, opacity;
+        }
+        #product-modal.is-open .modal-content {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        #product-modal.is-closing .modal-content {
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.9);
+            transition: transform 0.22s ease-in, opacity 0.2s ease-in;
+        }
+
+        /* 3. Animation nút đặt hàng */
+        .btn-confirm-order {
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 18px;
+            background: #4a6741;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.25s ease, transform 0.16s ease, box-shadow 0.25s ease;
+        }
+        .btn-confirm-order:hover:not(:disabled) {
+            background: #3d5635;
+            box-shadow: 0 6px 18px rgba(74, 103, 65, 0.32);
+        }
+        .btn-confirm-order:disabled {
+            cursor: default;
+        }
+        .btn-confirm-order.is-done {
+            background: #27ae60 !important;
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.38);
+        }
+        .order-btn-inner {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .order-cart-runner {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 220px;
+            will-change: transform, opacity;
+        }
+        .order-cart-svg {
+            display: block;
+            transform: rotateY(0deg) rotate(0deg);
+            transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .btn-confirm-order.is-flipped .order-cart-svg {
+            transform: rotateY(180deg) rotate(-6deg);
+        }
+        .btn-confirm-order.is-done .order-cart-runner {
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }
+        .order-btn-label {
+            display: inline-block;
+            white-space: nowrap;
+            will-change: clip-path;
+        }
+        .order-btn-tick {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.45);
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1);
+        }
+        .btn-confirm-order.is-done .order-btn-tick {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .order-tick-path {
+            stroke-dasharray: 26;
+            stroke-dashoffset: 26;
+            transition: stroke-dashoffset 0.28s ease-out 0.08s;
+        }
+        .btn-confirm-order.is-done .order-tick-path {
+            stroke-dashoffset: 0;
+        }
+
+        /* Thông báo thêm giỏ hàng thành công */
+        #cart-toast-container {
+            position: fixed;
+            top: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10050;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            width: min(92vw, 480px);
+        }
+        .cart-toast {
+            background: #ffffff;
+            color: #2c3e50;
+            border: 1px solid #cce7d4;
+            border-left: 5px solid #27ae60;
+            border-radius: 10px;
+            padding: 12px 16px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            line-height: 1.45;
+            width: 100%;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateY(-16px) scale(0.95);
+            transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1.22, 0.36, 1);
+        }
+        .cart-toast.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .cart-toast.hide {
+            opacity: 0;
+            transform: translateY(-12px) scale(0.96);
+        }
+        .cart-toast-icon {
+            color: #27ae60;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        body.dark-theme .cart-toast {
+            background: #1a252f;
+            color: #ecf0f1;
+            border-color: #2c3e50;
+            border-left-color: #2ecc71;
+        }
     </style>
 </head>
 <body class="index-page">
@@ -132,6 +366,8 @@
         <img class="fullscreen-content" id="img-full">
     </div>
 
+    <div id="cart-toast-container" aria-live="polite"></div>
+
     <footer id="global-footer" class="main-footer"></footer>
 
     <script src="script.js"></script>
@@ -160,6 +396,52 @@
         window.danhSachSanPham = [];
         window.currentProduct = null;
         let currentCategoryTag = 'tat-ca';
+        let modalCloseTimer = null;
+        let isAddingToCart = false;
+        let addAnimTimers = [];
+        let addAnimRaf = null;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function cancelAddToCartAnimation() {
+            if (addAnimRaf !== null) {
+                cancelAnimationFrame(addAnimRaf);
+                addAnimRaf = null;
+            }
+            addAnimTimers.forEach(id => clearTimeout(id));
+            addAnimTimers = [];
+            isAddingToCart = false;
+        }
+
+        function showCartToast(productName, qty) {
+            const container = document.getElementById('cart-toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'cart-toast';
+            toast.innerHTML = `
+                <i class="fas fa-check-circle cart-toast-icon" aria-hidden="true"></i>
+                <span>Đã thêm <strong>${escapeHtml(productName)}</strong> (Số lượng: <strong>${qty}</strong>) thành công!</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 320);
+            }, 3400);
+        }
 
         function sortProductsList(list) {
             return list.sort((a, b) => {
@@ -259,7 +541,7 @@
             list.forEach((sp) => {
                 let giaHTML = "";
                 let isSale = false;
-                const safeName = (sp.ten || '').replace(/'/g, "\\'");
+                const encodedName = encodeURIComponent(sp.ten || '');
 
                 if (sp.bienTheGia) {
                     sp.bienTheGia.forEach(g => {
@@ -284,15 +566,15 @@
                 }
 
                 htmlContent += `
-                    <div class="product-card">
-                        <img src="${sp.anh}" alt="${sp.ten}" onclick="window.openModal('${safeName}')" style="cursor:pointer" loading="lazy">
+                    <div class="product-card" data-product-name="${encodedName}" onclick="window.openModal(decodeURIComponent(this.dataset.productName), this)">
+                        <img src="${sp.anh}" alt="${escapeHtml(sp.ten)}" style="cursor:pointer" loading="lazy">
                         <div class="product-info">
-                            <div onclick="window.openModal('${safeName}')" style="cursor:pointer">
+                            <div style="cursor:pointer">
                                 <div class="tag-container">${tagsHTML}</div>
                                 <h3>${sp.ten}</h3>
                                 <div class="price-container">${giaHTML}</div>
                             </div>
-                            <button class="btn-buy" onclick="event.stopPropagation(); window.openModal('${safeName}')" style="margin-top:10px; background:#4a6741; color:white; border:none; padding:10px; border-radius:5px; width:100%;">
+                            <button class="btn-buy" onclick="event.stopPropagation(); window.openModal(decodeURIComponent(this.closest('.product-card').dataset.productName), this.closest('.product-card'))" style="margin-top:auto; background:#4a6741; color:white; border:none; padding:10px; border-radius:5px; width:100%;">
                                 Thêm vào giỏ hàng
                             </button>
                         </div>
@@ -345,9 +627,11 @@
             }
         };
 
-        window.openModal = function(tenSp) {
+        window.openModal = function(tenSp, triggerEl = null) {
             const sp = window.danhSachSanPham.find(item => item.ten === tenSp);
             if (!sp) return;
+            cancelAddToCartAnimation();
+            clearTimeout(modalCloseTimer);
             window.currentProduct = sp;
 
             // 1. Nút chọn biến thể giá
@@ -411,7 +695,7 @@
                 <div class="product-modal-panel" style="background:#fff; padding:20px; border-radius:10px;">
                     <div style="display:flex; gap:30px; flex-wrap:wrap;">
                         <div style="flex:1; min-width:300px;" class="popup-image-container">
-                            <div class="main-image-box"><img id="popup-main-img" src="${sp.anh}" style="cursor:zoom-in;" onclick="window.openFullscreen(this.src)" alt="${sp.ten}"></div>
+                            <div class="main-image-box"><img id="popup-main-img" src="${sp.anh}" style="cursor:zoom-in;" onclick="window.openFullscreen(this.src)" alt="${escapeHtml(sp.ten)}"></div>
                             ${thumbnailsHTML}
                         </div>
 
@@ -429,7 +713,23 @@
                                 <button type="button" class="qty-step-btn" onclick="window.changeQty(1)" style="padding:5px 10px; cursor:pointer;">+</button>
                             </div>
 
-                            <button onclick="window.confirmAddToCart()" style="margin-top:20px; width:100%; padding:15px; background:#4a6741; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">🛒 THÊM VÀO GIỎ HÀNG</button>
+                            <button type="button" id="btn-confirm-add" class="btn-confirm-order" onclick="window.confirmAddToCart()">
+                                <span class="order-btn-inner">
+                                    <span class="order-cart-runner" aria-hidden="true">
+                                        <svg class="order-cart-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M23 3h-3.5l-2.2 11.2a2 2 0 0 1-2 1.6H6.2a2 2 0 0 1-1.95-1.56L2.8 7.5H18.4" />
+                                            <circle cx="7.5" cy="20" r="1.6" fill="currentColor" stroke="none" />
+                                            <circle cx="15.8" cy="20" r="1.6" fill="currentColor" stroke="none" />
+                                        </svg>
+                                    </span>
+                                    <span class="order-btn-label">THÊM VÀO GIỎ HÀNG</span>
+                                </span>
+                                <span class="order-btn-tick" aria-hidden="true">
+                                    <svg class="order-tick-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                        <path class="order-tick-path" d="M5 13l4.5 4.5L19 7" />
+                                    </svg>
+                                </span>
+                            </button>
 
                             ${componentsBtnHTML}
                         </div>
@@ -437,7 +737,26 @@
                     ${componentsBoxHTML}
                 </div>
             `;
-            document.getElementById('product-modal').style.display = "block";
+
+            const modal = document.getElementById('product-modal');
+            const content = modal.querySelector('.modal-content');
+            if (content) {
+                if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
+                    const rect = triggerEl.getBoundingClientRect();
+                    const dx = (rect.left + rect.width / 2) - window.innerWidth / 2;
+                    const dy = (rect.top + rect.height / 2) - window.innerHeight / 2;
+                    content.style.setProperty('--modal-from-x', `${Math.round(dx * 0.35)}px`);
+                    content.style.setProperty('--modal-from-y', `${Math.round(dy * 0.35)}px`);
+                } else {
+                    content.style.setProperty('--modal-from-x', '0px');
+                    content.style.setProperty('--modal-from-y', '28px');
+                }
+            }
+            modal.classList.remove('is-closing', 'is-open');
+            modal.style.display = "block";
+            document.body.classList.add('modal-open');
+            void modal.offsetWidth;
+            modal.classList.add('is-open');
         };
 
         window.toggleComponents = function() {
@@ -459,7 +778,17 @@
         };
 
         window.closeModal = function() {
-            document.getElementById('product-modal').style.display = "none";
+            cancelAddToCartAnimation();
+            const modal = document.getElementById('product-modal');
+            if (!modal || modal.style.display === 'none') return;
+            modal.classList.remove('is-open');
+            modal.classList.add('is-closing');
+            document.body.classList.remove('modal-open');
+            clearTimeout(modalCloseTimer);
+            modalCloseTimer = setTimeout(() => {
+                modal.style.display = "none";
+                modal.classList.remove('is-closing');
+            }, 230);
         };
 
         window.selectVariant = function(btn, nhan, giaGoc, giaSale) {
@@ -484,7 +813,7 @@
         };
 
         window.confirmAddToCart = function() {
-            if (!window.currentProduct || !window.currentProduct.selectedVariant) return;
+            if (isAddingToCart || !window.currentProduct || !window.currentProduct.selectedVariant) return;
             const qty = parseInt(document.getElementById('config-qty').value);
             const varSel = window.currentProduct.selectedVariant;
 
@@ -512,16 +841,101 @@
                 anh: window.currentProduct.anh
             };
 
-            const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
-            const existingIndex = gioHang.findIndex(i => i.ten === cartItem.ten && i.loai === cartItem.loai);
+            const finalizeAdd = () => {
+                const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+                const existingIndex = gioHang.findIndex(i => i.ten === cartItem.ten && i.loai === cartItem.loai);
 
-            if (existingIndex > -1) gioHang[existingIndex].soLuong += qty;
-            else gioHang.push(cartItem);
+                if (existingIndex > -1) gioHang[existingIndex].soLuong += qty;
+                else gioHang.push(cartItem);
 
-            localStorage.setItem('cart', JSON.stringify(gioHang));
-            window.closeModal();
-            window.updateCartCount();
-            alert("Đã thêm vào giỏ hàng!");
+                localStorage.setItem('cart', JSON.stringify(gioHang));
+                window.updateCartCount();
+
+                const headerCart = document.querySelector('.cart-icon-container');
+                if (headerCart) {
+                    headerCart.classList.remove('cart-shake');
+                    void headerCart.offsetWidth;
+                    headerCart.classList.add('cart-shake');
+                    setTimeout(() => headerCart.classList.remove('cart-shake'), 500);
+                }
+
+                window.closeModal();
+                setTimeout(() => {
+                    showCartToast(cartItem.ten, qty);
+                }, 180);
+            };
+
+            const btn = document.getElementById('btn-confirm-add');
+            const runner = btn ? btn.querySelector('.order-cart-runner') : null;
+            const label = btn ? btn.querySelector('.order-btn-label') : null;
+
+            if (!btn || !runner || !label) {
+                finalizeAdd();
+                return;
+            }
+
+            isAddingToCart = true;
+            btn.disabled = true;
+
+            // Bước 1: Icon giỏ hàng xoay ngược hướng lại (quay sang phải)
+            btn.classList.add('is-flipped');
+
+            const flipDelay = 220;
+            const dashDuration = 580;
+            const tickHoldDuration = 460;
+
+            const startDashTimer = setTimeout(() => {
+                const btnRect = btn.getBoundingClientRect();
+                const runnerRect = runner.getBoundingClientRect();
+                const labelRect = label.getBoundingClientRect();
+
+                const runnerStartInBtn = runnerRect.left - btnRect.left;
+                const labelStartInBtn = labelRect.left - btnRect.left;
+                const targetInBtn = btnRect.width - runnerRect.width - 14;
+                const maxDx = Math.max(40, targetInBtn - runnerStartInBtn);
+
+                let tickShown = false;
+                const startTime = performance.now();
+
+                const step = (now) => {
+                    const elapsed = now - startTime;
+                    const t = Math.min(1, elapsed / dashDuration);
+                    const eased = t < 0.5
+                        ? 4 * t * t * t
+                        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+                    const currentDx = maxDx * eased;
+                    runner.style.transform = `translateX(${currentDx}px)`;
+
+                    // Di chuyển tới đâu, chữ biến mất tới đó
+                    const wipeEdgeInBtn = runnerStartInBtn + currentDx + runnerRect.width * 0.58;
+                    const clipLeft = Math.max(0, Math.min(labelRect.width + 2, wipeEdgeInBtn - labelStartInBtn));
+                    label.style.clipPath = `inset(0 0 0 ${clipLeft}px)`;
+                    label.style.webkitClipPath = `inset(0 0 0 ${clipLeft}px)`;
+
+                    // Khi phóng gần hết nút -> hiển thị dấu tick
+                    if (t >= 0.86 && !tickShown) {
+                        tickShown = true;
+                        btn.classList.add('is-done');
+                    }
+
+                    if (t < 1) {
+                        addAnimRaf = requestAnimationFrame(step);
+                    } else {
+                        addAnimRaf = null;
+                        if (!tickShown) btn.classList.add('is-done');
+                        const doneTimer = setTimeout(() => {
+                            isAddingToCart = false;
+                            finalizeAdd();
+                        }, tickHoldDuration);
+                        addAnimTimers.push(doneTimer);
+                    }
+                };
+
+                addAnimRaf = requestAnimationFrame(step);
+            }, flipDelay);
+
+            addAnimTimers.push(startDashTimer);
         };
 
         window.updateCartCount = function() {
