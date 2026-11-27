@@ -43,6 +43,66 @@
         .stat-input-group input:first-child { flex: 1; }
         .stat-input-group input:last-child { flex: 2; }
 
+        /* Nút tự động điền */
+        .btn-autofill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 20px; background: linear-gradient(135deg, #8e44ad, #6c3483);
+            color: white; border: none; border-radius: 8px; font-weight: bold;
+            font-size: 14px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(142,68,173,0.3);
+        }
+        .btn-autofill:hover { background: linear-gradient(135deg, #9b59b6, #7d3c98); transform: translateY(-1px); }
+        .btn-autofill:active { transform: translateY(0); }
+        .autofill-banner {
+            background: linear-gradient(90deg, #f8f0ff, #fff); border: 1px dashed #8e44ad;
+            border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;
+            display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;
+        }
+        .autofill-banner p { margin: 0; font-size: 13px; color: #6c3483; }
+
+        /* Khung điền nhanh */
+        .quickfill-panel {
+            background: linear-gradient(135deg, #fff8e1, #fffde7);
+            border: 2px solid #f39c12;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+        .quickfill-panel h4 {
+            margin: 0 0 8px 0; color: #d35400; font-size: 15px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .quickfill-panel .qf-hint {
+            font-size: 12px; color: #888; margin: 0 0 10px 0; line-height: 1.5;
+        }
+        .quickfill-panel textarea {
+            width: 100%; box-sizing: border-box; height: 110px;
+            padding: 10px 12px; border: 1px solid #f39c12; border-radius: 8px;
+            font-family: inherit; font-size: 13px; resize: vertical;
+            background: #fffdf5; color: #333;
+        }
+        .quickfill-panel .qf-actions {
+            display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;
+        }
+        .btn-quickfill {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 18px; background: linear-gradient(135deg, #f39c12, #d68910);
+            color: white; border: none; border-radius: 8px; font-weight: bold;
+            font-size: 13px; cursor: pointer; transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(243,156,18,0.35);
+        }
+        .btn-quickfill:hover { background: linear-gradient(135deg, #e67e22, #ca6f1e); transform: translateY(-1px); }
+        .btn-qf-clear {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 14px; background: #f1f2f6; color: #666;
+            border: 1px solid #ddd; border-radius: 8px; font-size: 13px;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-qf-clear:hover { background: #dfe4ea; color: #e74c3c; }
+        body.dark-theme .quickfill-panel { background: #1e2d1e; border-color: #d68910; }
+        body.dark-theme .quickfill-panel h4 { color: #f39c12; }
+        body.dark-theme .quickfill-panel textarea { background: #121b16; color: #ecf0f1; border-color: #d68910; }
+        body.dark-theme .btn-qf-clear { background: #2c3e50; color: #bdc3c7; border-color: #34495e; }
+
         .btn-submit { width: 100%; padding: 15px; background: #4a6741; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: background 0.3s; }
         .btn-submit:hover { background: #ff4757; }
         .action-buttons { display: flex; gap: 15px; margin-top: 20px; }
@@ -118,6 +178,29 @@
             <div class="admin-container" id="faction-form-box">
                 <h2 class="admin-title" id="form-title"><i class="fas fa-paw"></i> KHAI BÁO CHI TIẾT PHE PHÁI</h2>
 
+                <!-- Khung điền nhanh -->
+                <div class="quickfill-panel">
+                    <h4><i class="fas fa-bolt"></i> KHUNG ĐIỀN NHANH</h4>
+                    <p class="qf-hint">Dán nội dung theo định dạng <strong>Tên Phe: ..., Tên Gốc: ..., ...</strong> rồi bấm <strong>Điền Vào Form</strong> — hệ thống sẽ tự phân tích và điền vào các ô tương ứng.</p>
+                    <textarea id="quick-fill-textarea" placeholder="Tên Phe: Nữ Bá Tước Mèo, Tên Gốc: Marquise de Cat, Slogan / Câu trích dẫn: Bạn đã chinh phục được khu rừng..., Tạo bởi: Cole Wehrle, Họa sĩ minh họa: Kyle Ferrin, Trạng thái: Cân bằng, Phân loại: Phe Gốc, Màu chủ đạo: #E87A24, Loại phe: Phe Thiện chiến, Tầm ảnh hưởng: 10, Độ phức tạp: THẤP, Số lượng lá bài: THẤP, Độ hiếu chiến: CAO, Khả năng chế tạo: VỪA PHẢI, Link Tải Tài Nguyên: (Trống), Cốt truyện / Mô tả chi tiết: ..."></textarea>
+                    <div class="qf-actions">
+                        <button type="button" class="btn-quickfill" onclick="window.quickFillForm()">
+                            <i class="fas fa-bolt"></i> Điền Vào Form
+                        </button>
+                        <button type="button" class="btn-qf-clear" onclick="document.getElementById('quick-fill-textarea').value=''">
+                            <i class="fas fa-times"></i> Xoá khung
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner nút tự động điền -->
+                <div class="autofill-banner">
+                    <p><i class="fas fa-magic"></i> <strong>Nhập Tên phe</strong> và <strong>Tên viết tắt</strong> trước, sau đó bấm nút để tự động điền các trường có công thức.</p>
+                    <button type="button" class="btn-autofill" onclick="window.autoFillFields()">
+                        <i class="fas fa-magic"></i> Tự Động Điền
+                    </button>
+                </div>
+
                 <div class="form-section">
                     <h3>1. THÔNG TIN CƠ BẢN</h3>
                     <div class="form-row">
@@ -125,7 +208,13 @@
                         <div class="form-group"><label>Tên Gốc (Tiếng Anh)</label><input type="text" id="phe-eng" placeholder="VD: Marquise de Cat"></div>
                     </div>
 
-                    <div class="form-group"><label>Slogan / Câu trích dẫn</label><input type="text" id="phe-slogan" placeholder="VD: Bạn đã chinh phục được khu rừng..."></div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-tag"></i> Tên viết tắt (VT) <small style="color:#8e44ad; font-weight:normal;">(dùng cho đường dẫn ảnh)</small></label>
+                            <input type="text" id="phe-vt" placeholder="VD: Meo, CaSau, LienMinh...">
+                        </div>
+                        <div class="form-group"><label>Slogan / Câu trích dẫn</label><input type="text" id="phe-slogan" placeholder="VD: Bạn đã chinh phục được khu rừng..."></div>
+                    </div>
 
                     <div class="form-row">
                         <div class="form-group"><label>Tạo bởi (Tác giả)</label><input type="text" id="phe-author" placeholder="VD: Cole Wehrle"></div>
@@ -144,8 +233,14 @@
                     </div>
 
                     <div class="form-row">
-                        <div class="form-group"><label>Link Ảnh Icon Phe (Vuông)</label><input type="text" id="phe-icon"></div>
-                        <div class="form-group"><label>Thứ tự hiển thị</label><input type="number" id="phe-order" value="100"></div>
+                        <div class="form-group">
+                            <label>Link Ảnh Icon Phe (Vuông) <small style="color:#8e44ad; font-weight:normal;">— tự điền</small></label>
+                            <input type="text" id="phe-icon" placeholder="Bấm 'Tự Động Điền' để tạo tự động">
+                        </div>
+                        <div class="form-group">
+                            <label>Thứ tự hiển thị <small style="color:#8e44ad; font-weight:normal;">— tự điền = 100</small></label>
+                            <input type="number" id="phe-order" value="100">
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -157,40 +252,102 @@
                 <div class="form-section">
                     <h3>2. CHỈ SỐ GAMEPLAY</h3>
                     <div class="form-row">
-                        <div class="form-group"><label>Loại phe</label><input type="text" id="phe-type" placeholder="VD: Phe thiện chiến"></div>
-                        <div class="form-group"><label>Tầm ảnh hưởng (Reach)</label><input type="number" id="phe-reach" placeholder="VD: 10"></div>
+                        <div class="form-group">
+                            <label>Loại phe</label>
+                            <select id="phe-type">
+                                <option value="">-- Chọn loại phe --</option>
+                                <option value="Phe Thiện chiến">Phe Thiện chiến</option>
+                                <option value="Phe Nổi dậy">Phe Nổi dậy</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tầm ảnh hưởng (Reach)</label>
+                            <select id="phe-reach">
+                                <option value="">-- Chọn --</option>
+                                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                                <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                                <option value="10">10</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Độ phức tạp</label>
-                            <div class="stat-input-group"><input type="text" id="stat-comp-pc" placeholder="%"><input type="text" id="stat-comp-txt" placeholder="Chữ hiển thị"></div>
+                            <select id="stat-comp-sel" onchange="window.syncStatSel('comp', this.value)">
+                                <option value="">-- Chọn --</option>
+                                <option value="0">KHÔNG CÓ — 0%</option>
+                                <option value="30">THẤP — 30%</option>
+                                <option value="60">VỪA PHẢI — 60%</option>
+                                <option value="90">CAO — 90%</option>
+                                <option value="100">RẤT CAO — 100%</option>
+                            </select>
+                            <input type="hidden" id="stat-comp-pc"><input type="hidden" id="stat-comp-txt">
                         </div>
                         <div class="form-group">
                             <label>Số lượng lá bài</label>
-                            <div class="stat-input-group"><input type="text" id="stat-card-pc" placeholder="%"><input type="text" id="stat-card-txt" placeholder="Chữ hiển thị"></div>
+                            <select id="stat-card-sel" onchange="window.syncStatSel('card', this.value)">
+                                <option value="">-- Chọn --</option>
+                                <option value="0">KHÔNG CÓ — 0%</option>
+                                <option value="30">THẤP — 30%</option>
+                                <option value="60">VỪA PHẢI — 60%</option>
+                                <option value="90">CAO — 90%</option>
+                                <option value="100">RẤT CAO — 100%</option>
+                            </select>
+                            <input type="hidden" id="stat-card-pc"><input type="hidden" id="stat-card-txt">
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Độ hiếu chiến</label>
-                            <div class="stat-input-group"><input type="text" id="stat-aggr-pc" placeholder="%"><input type="text" id="stat-aggr-txt" placeholder="Chữ hiển thị"></div>
+                            <select id="stat-aggr-sel" onchange="window.syncStatSel('aggr', this.value)">
+                                <option value="">-- Chọn --</option>
+                                <option value="0">KHÔNG CÓ — 0%</option>
+                                <option value="30">THẤP — 30%</option>
+                                <option value="60">VỪA PHẢI — 60%</option>
+                                <option value="90">CAO — 90%</option>
+                                <option value="100">RẤT CAO — 100%</option>
+                            </select>
+                            <input type="hidden" id="stat-aggr-pc"><input type="hidden" id="stat-aggr-txt">
                         </div>
                         <div class="form-group">
                             <label>Khả năng chế tạo</label>
-                            <div class="stat-input-group"><input type="text" id="stat-craft-pc" placeholder="%"><input type="text" id="stat-craft-txt" placeholder="Chữ hiển thị"></div>
+                            <select id="stat-craft-sel" onchange="window.syncStatSel('craft', this.value)">
+                                <option value="">-- Chọn --</option>
+                                <option value="0">KHÔNG CÓ — 0%</option>
+                                <option value="30">THẤP — 30%</option>
+                                <option value="60">VỪA PHẢI — 60%</option>
+                                <option value="90">CAO — 90%</option>
+                                <option value="100">RẤT CAO — 100%</option>
+                            </select>
+                            <input type="hidden" id="stat-craft-pc"><input type="hidden" id="stat-craft-txt">
                         </div>
                     </div>
                 </div>
 
                 <div class="form-section">
                     <h3>3. THƯ VIỆN HÌNH ẢNH & EXTRA</h3>
-                    <div class="form-group"><label>Link Ảnh Bảng Mặt Trước</label><input type="text" id="img-front"></div>
-                    <div class="form-group"><label>Link Ảnh Bảng Mặt Sau</label><input type="text" id="img-back"></div>
                     <div class="form-row">
-                        <div class="form-group"><label>Link Ảnh Lá Bài</label><input type="text" id="img-cards"></div>
-                        <div class="form-group"><label>Link Ảnh Setup Nâng cao (Adset)</label><input type="text" id="img-adset"></div>
+                        <div class="form-group">
+                            <label>Link Ảnh Bảng Mặt Trước <small style="color:#8e44ad; font-weight:normal;">— tự điền từ VT</small></label>
+                            <input type="text" id="img-front" placeholder="faction/VT/front.png">
+                        </div>
+                        <div class="form-group">
+                            <label>Link Ảnh Bảng Mặt Sau <small style="color:#8e44ad; font-weight:normal;">— tự điền từ VT</small></label>
+                            <input type="text" id="img-back" placeholder="faction/VT/back.png">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Link Ảnh Lá Bài <small style="color:#8e44ad; font-weight:normal;">— tự điền từ VT</small></label>
+                            <input type="text" id="img-cards" placeholder="faction/VT/card.png">
+                        </div>
+                        <div class="form-group">
+                            <label>Link Ảnh Setup Nâng cao (Adset) <small style="color:#8e44ad; font-weight:normal;">— tự điền từ VT</small></label>
+                            <input type="text" id="img-adset" placeholder="faction/VT/adset.png">
+                        </div>
                     </div>
 
                     <div class="form-group" style="margin-top:15px;"><label style="color:#d35400;">Link Tải Tài Nguyên (Từ người dùng)</label><input type="text" id="link-tai-nguyen" placeholder="Trống..."></div>
@@ -389,6 +546,210 @@
             document.getElementById('faction-form-box').scrollIntoView({ behavior: 'smooth' });
         };
 
+        // ── Helpers ──────────────────────────────────────────────────
+        function slugifyVietnamese(str) {
+            return str.trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-|-$/g, '');
+        }
+
+        const STAT_MAP = { '0':'KHÔNG CÓ', '30':'THẤP', '60':'VỪA PHẢI', '90':'CAO', '100':'RẤT CAO' };
+
+        window.syncStatSel = function(key, val) {
+            const pc  = document.getElementById('stat-' + key + '-pc');
+            const txt = document.getElementById('stat-' + key + '-txt');
+            if (pc)  pc.value  = val;
+            if (txt) txt.value = STAT_MAP[val] || '';
+        };
+
+        window.autoFillFields = function() {
+            const name = document.getElementById('phe-name').value.trim();
+            const vt   = document.getElementById('phe-vt').value.trim();
+
+            if (!name && !vt) {
+                alert('Vui lòng nhập Tên phe và/hoặc Tên viết tắt trước!');
+                return;
+            }
+
+            // Icon: images/factionImage/slug.png  (only if currently empty)
+            if (name && !document.getElementById('phe-icon').value) {
+                document.getElementById('phe-icon').value =
+                    'images/factionImage/' + slugifyVietnamese(name) + '.png';
+            }
+
+            // Thứ tự: 100 (only if empty)
+            if (!document.getElementById('phe-order').value) {
+                document.getElementById('phe-order').value = '100';
+            }
+
+            // Image paths from VT (only if currently empty)
+            if (vt) {
+                const front  = document.getElementById('img-front');
+                const back   = document.getElementById('img-back');
+                const cards  = document.getElementById('img-cards');
+                const adset  = document.getElementById('img-adset');
+                if (front && !front.value)  front.value  = 'faction/' + vt + '/front.png';
+                if (back  && !back.value)   back.value   = 'faction/' + vt + '/back.png';
+                if (cards && !cards.value)  cards.value  = 'faction/' + vt + '/card.png';
+                if (adset && !adset.value)  adset.value  = 'faction/' + vt + '/adset.png';
+            }
+        };
+
+        // ── Quick-fill parser ────────────────────────────────────────
+        window.quickFillForm = function() {
+            const raw = document.getElementById('quick-fill-textarea').value;
+            if (!raw.trim()) { alert('Khung điền nhanh đang trống!'); return; }
+
+            // All recognised field labels (longer/more specific first to avoid prefix collisions)
+            const FIELD_KEYS = [
+                'Slogan / Câu trích dẫn',
+                'Họa sĩ minh họa',
+                'Cốt truyện / Mô tả chi tiết',
+                'Link Tải Tài Nguyên',
+                'Khả năng chế tạo',
+                'Số lượng lá bài',
+                'Tầm ảnh hưởng',
+                'Độ hiếu chiến',
+                'Độ phức tạp',
+                'Màu chủ đạo',
+                'Phân loại',
+                'Trạng thái',
+                'Loại phe',
+                'Tên Gốc',
+                'Tên Phe',
+                'Tạo bởi',
+            ];
+
+            // Build regex from key list (order matters — longer keys first)
+            const escapedKeys = FIELD_KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const splitRe = new RegExp('(' + escapedKeys.join('|') + ')\\s*:', 'g');
+
+            // Find all key positions
+            const matches = [...raw.matchAll(splitRe)];
+            if (!matches.length) { alert('Không tìm thấy trường hợp lệ. Hãy kiểm tra định dạng.'); return; }
+
+            // Extract key→value pairs
+            const parsed = {};
+            matches.forEach((m, i) => {
+                const start = m.index + m[0].length;
+                const end   = i + 1 < matches.length ? matches[i + 1].index : raw.length;
+                // Strip trailing ", " separator and trim
+                parsed[m[1]] = raw.slice(start, end).replace(/,?\s*$/, '').trim();
+            });
+
+            // Helper: resolve stat value → select key (0/30/60/90/100)
+            function resolveStatVal(v) {
+                if (!v || v === '(Trống)') return '';
+                const lower = v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g,'d');
+                // Text keywords
+                if (/khong\s*co|0%/.test(lower))   return '0';
+                if (/rat\s*cao|100%/.test(lower))   return '100';
+                if (/cao|90%/.test(lower))          return '90';
+                if (/vua\s*phai|trung\s*binh|60%/.test(lower)) return '60';
+                if (/thap|30%/.test(lower))         return '30';
+                // Try extracting a percentage number and round to nearest option
+                const numMatch = v.match(/(\d+)\s*%/);
+                if (numMatch) {
+                    const n = parseInt(numMatch[1]);
+                    const opts = [0, 30, 60, 90, 100];
+                    return String(opts.reduce((prev, cur) => Math.abs(cur - n) < Math.abs(prev - n) ? cur : prev));
+                }
+                return '';
+            }
+
+            // Helper: set a simple text/number/textarea input
+            function setField(id, val) {
+                if (val === undefined || val === '(Trống)') return;
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            }
+
+            // Helper: set a select (fuzzy match option values/text)
+            function setSelect(id, val) {
+                if (!val) return;
+                const el = document.getElementById(id);
+                if (!el) return;
+                const lv = val.toLowerCase();
+                for (const opt of el.options) {
+                    if (opt.value.toLowerCase() === lv || opt.text.toLowerCase() === lv ||
+                        opt.value.toLowerCase().includes(lv) || lv.includes(opt.value.toLowerCase())) {
+                        el.value = opt.value;
+                        return;
+                    }
+                }
+            }
+
+            // Apply parsed values ─────────────────────────────────
+            setField('phe-name',    parsed['Tên Phe']);
+            setField('phe-eng',     parsed['Tên Gốc']);
+            setField('phe-slogan',  parsed['Slogan / Câu trích dẫn']);
+            setField('phe-author',  parsed['Tạo bởi']);
+            setField('phe-artist',  parsed['Họa sĩ minh họa']);
+            setField('phe-desc',    parsed['Cốt truyện / Mô tả chi tiết']);
+
+            // Link Tải Tài Nguyên
+            const linkVal = parsed['Link Tải Tài Nguyên'];
+            if (linkVal && linkVal !== '(Trống)') setField('link-tai-nguyen', linkVal);
+
+            // Màu chủ đạo (hex color)
+            if (parsed['Màu chủ đạo']) {
+                const colorEl = document.getElementById('phe-color');
+                if (colorEl) {
+                    const hexMatch = parsed['Màu chủ đạo'].match(/#[0-9a-fA-F]{3,6}/);
+                    if (hexMatch) colorEl.value = hexMatch[0];
+                }
+            }
+
+            // Trạng thái (select)
+            setSelect('phe-status', parsed['Trạng thái']);
+
+            // Phân loại: "Phe Gốc" → value "Goc", "Phe Fanmade" → "Fanmade"
+            if (parsed['Phân loại']) {
+                const pl = parsed['Phân loại'].toLowerCase();
+                const tagEl = document.getElementById('phe-tag');
+                if (tagEl) {
+                    if (pl.includes('fanmade')) tagEl.value = 'Fanmade';
+                    else tagEl.value = 'Goc';
+                }
+            }
+
+            // Loại phe (select — fuzzy)
+            setSelect('phe-type', parsed['Loại phe']);
+
+            // Tầm ảnh hưởng (select 1–10)
+            if (parsed['Tầm ảnh hưởng']) {
+                const n = parseInt(parsed['Tầm ảnh hưởng']);
+                if (!isNaN(n) && n >= 1 && n <= 10) {
+                    document.getElementById('phe-reach').value = String(n);
+                }
+            }
+
+            // Stat selects
+            const statMap = {
+                'Độ phức tạp':       'comp',
+                'Số lượng lá bài':   'card',
+                'Độ hiếu chiến':     'aggr',
+                'Khả năng chế tạo':  'craft',
+            };
+            Object.entries(statMap).forEach(([label, key]) => {
+                const resolved = resolveStatVal(parsed[label]);
+                if (resolved !== '') {
+                    const sel = document.getElementById('stat-' + key + '-sel');
+                    if (sel) sel.value = resolved;
+                    window.syncStatSel(key, resolved);
+                }
+            });
+
+            alert('✅ Đã điền vào form! Hãy kiểm tra lại trước khi lưu.');
+        };
+
+        // ── Fill form from Firestore item ────────────────────────────
         function fillFormWithData(item) {
             const safeSet = (id, val) => {
                 const el = document.getElementById(id);
@@ -406,16 +767,17 @@
             safeSet('phe-order', item.thuTu !== undefined ? item.thuTu : 100);
             document.getElementById('phe-color').value = item.mauChuDao || '#e67e22';
 
+            safeSet('phe-vt', item.vietTat);
             safeSet('phe-type', item.loaiPhe);
-            safeSet('phe-reach', item.tamAnhHuong);
-            safeSet('stat-comp-pc', String(item.statCompPc || '').replace('%', ''));
-            safeSet('stat-comp-txt', item.statCompTxt);
-            safeSet('stat-card-pc', String(item.statCardPc || '').replace('%', ''));
-            safeSet('stat-card-txt', item.statCardTxt);
-            safeSet('stat-aggr-pc', String(item.statAggrPc || '').replace('%', ''));
-            safeSet('stat-aggr-txt', item.statAggrTxt);
-            safeSet('stat-craft-pc', String(item.statCraftPc || '').replace('%', ''));
-            safeSet('stat-craft-txt', item.statCraftTxt);
+            safeSet('phe-reach', item.tamAnhHuong !== undefined ? String(item.tamAnhHuong) : '');
+
+            // Stat selects + hidden inputs
+            ['comp','card','aggr','craft'].forEach(key => {
+                const pcRaw = String(item['stat' + key.charAt(0).toUpperCase() + key.slice(1) + 'Pc'] || '').replace('%','');
+                const sel = document.getElementById('stat-' + key + '-sel');
+                if (sel) sel.value = pcRaw;
+                window.syncStatSel(key, pcRaw);
+            });
 
             safeSet('img-front', item.imgFront);
             safeSet('img-back', item.imgBack);
@@ -456,6 +818,15 @@
             document.getElementById('phe-tag').value = 'Goc';
             document.getElementById('phe-order').value = '100';
             document.getElementById('phe-color').value = '#e67e22';
+
+            // Reset selects
+            document.getElementById('phe-type').value = '';
+            document.getElementById('phe-reach').value = '';
+            ['comp','card','aggr','craft'].forEach(key => {
+                const sel = document.getElementById('stat-' + key + '-sel');
+                if (sel) sel.value = '';
+                window.syncStatSel(key, '');
+            });
         }
 
         document.getElementById('btn-save').addEventListener('click', async () => {
@@ -485,6 +856,7 @@
                 anh,
                 thuTu: isNaN(thuTuInput) ? 100 : thuTuInput,
                 mauChuDao: document.getElementById('phe-color').value,
+                vietTat: document.getElementById('phe-vt').value.trim(),
                 loaiPhe: document.getElementById('phe-type').value.trim(),
                 tamAnhHuong: parseInt(document.getElementById('phe-reach').value) || 0,
                 statCompPc: cleanPercent(document.getElementById('stat-comp-pc').value),
