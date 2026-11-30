@@ -90,5 +90,125 @@
     </footer>
 
     <script src="script.js"></script>
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { renderUserIdentity, grantDailyCommentExp, escapeHtml } from "./gamification-helper.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
+            authDomain: "rootvn-3eeca.firebaseapp.com",
+            projectId: "rootvn-3eeca",
+            storageBucket: "rootvn-3eeca.firebasestorage.app",
+            messagingSenderId: "92355209659",
+            appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
+        };
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const mainFooter = document.querySelector('footer');
+        if (mainFooter) {
+            const sec = document.createElement('section');
+            sec.id = 'faq-comments-section';
+            sec.style.cssText = 'max-width:960px; margin:40px auto; padding:24px; background:#fff; border-radius:14px; border:1px solid #e0d9c5; box-shadow:0 4px 16px rgba(0,0,0,0.05);';
+            sec.innerHTML = `
+                <h2 style="margin-top:0; color:#4a6741;"><i class="fas fa-comments"></i> Hỏi Đáp & Mẹo Chơi Cộng Đồng (+25 EXP/bình luận)</h2>
+                <div id="faq-login-note" style="margin-bottom:14px; font-size:13px; color:#666;"></div>
+                <div id="faq-comment-form" style="display:none; margin-bottom:20px;">
+                    <textarea id="faq-comment-input" rows="3" placeholder="Chia sẻ mẹo chơi hoặc đặt câu hỏi về luật chơi ROOT..." style="width:100%; box-sizing:border-box; padding:12px; border:1px solid #ccc; border-radius:8px; font-family:inherit; margin-bottom:10px;"></textarea>
+                    <button id="btn-submit-faq" style="background:#4a6741; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:bold; cursor:pointer;">Gửi Bình Luận</button>
+                    <span id="faq-submit-msg" style="margin-left:10px; font-size:13px; font-weight:bold;"></span>
+                </div>
+                <div id="faq-comments-list" style="display:flex; flex-direction:column; gap:12px;">Đang tải bình luận...</div>
+            `;
+            mainFooter.parentNode.insertBefore(sec, mainFooter);
+        }
+
+        let faqUser = null;
+        onAuthStateChanged(auth, (user) => {
+            faqUser = user;
+            const form = document.getElementById('faq-comment-form');
+            const note = document.getElementById('faq-login-note');
+            if (user) {
+                if (form) form.style.display = 'block';
+                if (note) note.innerHTML = `Đang đăng nhập: <strong>${escapeHtml(user.email)}</strong> (Tối đa 3 lần nhận +25 EXP/ngày)`;
+            } else {
+                if (form) form.style.display = 'none';
+                if (note) note.innerHTML = `<a href="dang-nhap.html" style="color:#d35400; font-weight:bold;">Đăng nhập</a> để bình luận và nhận +25 EXP mỗi lượt!`;
+            }
+        });
+
+        async function loadFaqComments() {
+            const listEl = document.getElementById('faq-comments-list');
+            if (!listEl) return;
+            try {
+                const q = query(collection(db, "faq-comments"), orderBy("ngayTao", "desc"));
+                const snap = await getDocs(q);
+                if (snap.empty) {
+                    listEl.innerHTML = `<div style="color:#888; font-style:italic;">Chưa có bình luận nào. Hãy là người đầu tiên!</div>`;
+                    return;
+                }
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                const uids = [...new Set(items.map(i => i.uid).filter(Boolean))];
+                const uMap = new Map();
+                await Promise.all(uids.map(async uid => {
+                    try {
+                        const uSnap = await getDoc(doc(db, "tai-khoan", uid));
+                        if (uSnap.exists()) uMap.set(uid, uSnap.data());
+                    } catch (e) {}
+                }));
+                listEl.innerHTML = items.map(it => {
+                    const u = (it.uid && uMap.get(it.uid)) || { nickname: it.userEmail || 'Người chơi', level: 1 };
+                    const timeStr = it.ngayTao?.toDate ? it.ngayTao.toDate().toLocaleString('vi-VN') : '';
+                    return `
+                        <div style="padding:14px; border:1px solid #eee; border-radius:10px; background:#fdfaf3;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                ${renderUserIdentity(u, { compact: true, showSubInfo: false })}
+                                <span style="font-size:11.5px; color:#888;">${timeStr}</span>
+                            </div>
+                            <div style="font-size:14px; line-height:1.5;">${escapeHtml(it.noiDung)}</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                listEl.innerHTML = `<div style="color:#e74c3c;">Không thể tải bình luận FAQ: ${escapeHtml(e.message)}</div>`;
+            }
+        }
+
+        document.addEventListener('click', async (e) => {
+            if (e.target && e.target.id === 'btn-submit-faq') {
+                if (!faqUser) return;
+                const input = document.getElementById('faq-comment-input');
+                const msg = document.getElementById('faq-submit-msg');
+                const text = (input?.value || '').trim();
+                if (!text) { msg.style.color = 'red'; msg.innerText = 'Vui lòng nhập nội dung!'; return; }
+                e.target.disabled = true;
+                try {
+                    await addDoc(collection(db, "faq-comments"), {
+                        uid: faqUser.uid,
+                        userEmail: faqUser.email || '',
+                        noiDung: text,
+                        ngayTao: serverTimestamp()
+                    });
+                    await grantDailyCommentExp(faqUser.uid, "Hỏi đáp FAQ");
+                    input.value = '';
+                    msg.style.color = '#27ae60';
+                    msg.innerText = 'Đã đăng bình luận!';
+                    await loadFaqComments();
+                    setTimeout(() => { msg.innerText = ''; }, 2000);
+                } catch (err) {
+                    msg.style.color = 'red';
+                    msg.innerText = 'Lỗi: ' + err.message;
+                } finally {
+                    e.target.disabled = false;
+                }
+            }
+        });
+
+        loadFaqComments();
+    </script>
 </body>
 </html>

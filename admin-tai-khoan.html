@@ -56,8 +56,11 @@
         .btn-delete:hover { background: #c0392b; }
 
         /* Modal */
-        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; }
-        .modal-content { background: #fff; padding: 25px; border-radius: 15px; width: 100%; max-width: 500px; position: relative; box-sizing: border-box; }
+        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; overflow-y: auto; }
+        .modal-content { background: #fff; padding: 25px; border-radius: 15px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; margin: auto; position: relative; box-sizing: border-box; }
+        #u-special-titles { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 13px; }
+        #u-special-titles label { display: flex; align-items: center; gap: 6px; margin-bottom: 0; font-weight: 600; cursor: pointer; line-height: 1.35; }
+        #u-special-titles input[type="checkbox"] { width: auto; flex-shrink: 0; margin: 0; }
         .close-modal { position: absolute; top: 15px; right: 20px; font-size: 26px; cursor: pointer; color: #888; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; font-size: 14px; }
@@ -138,13 +141,14 @@
                         <tr>
                             <th>Tài khoản (Email)</th>
                             <th>Thông tin liên hệ</th>
+                            <th>Cấp bậc & EXP</th>
                             <th>Phân quyền (Role)</th>
                             <th>Ngày tham gia</th>
                             <th>Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="users-container">
-                        <tr><td colspan="5" style="text-align:center; padding: 30px;"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
+                        <tr><td colspan="6" style="text-align:center; padding: 30px;"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -182,6 +186,24 @@
                 </select>
             </div>
 
+            <div id="u-gami-admin-box" style="border-top:1px dashed #ddd; padding-top:12px; margin-top:12px;">
+                <div class="form-group">
+                    <label>Cộng / Trừ EXP thủ công (VD: 100 hoặc -50)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="number" id="u-exp-delta" placeholder="0" style="flex:1;">
+                        <input type="text" id="u-exp-reason" placeholder="Lý do (VD: Thưởng sự kiện)" style="flex:2;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Danh hiệu đặc biệt</label>
+                    <div id="u-special-titles" style="display:flex; flex-wrap:wrap; gap:8px; font-size:13px;"></div>
+                </div>
+                <div class="form-group">
+                    <label>Mở khóa Khung ảnh</label>
+                    <div id="u-unlocked-frames" style="display:flex; flex-wrap:wrap; gap:8px; font-size:13px;"></div>
+                </div>
+            </div>
+
             <button class="btn-save" id="btn-save-user" onclick="window.saveUser()">LƯU LẠI THÔNG TIN</button>
             <div id="modal-status" style="text-align:center; margin-top:10px; font-weight:bold;"></div>
         </div>
@@ -193,6 +215,7 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { AVATAR_FRAMES, SPECIAL_TITLES, addUserExp, getExpForNextLevel, getAutoRankTitle } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -320,8 +343,12 @@
                     <tr id="row-${u.id}">
                         <td><strong>${u.email}</strong></td>
                         <td>
-                            <div style="font-weight:bold;">${u.ten || 'Chưa cập nhật'}</div>
+                            <div style="font-weight:bold;">${u.nickname || u.ten || 'Chưa cập nhật'}</div>
                             <div style="font-size:12px; color:#888;"><i class="fas fa-phone"></i> ${u.sdt || 'Chưa cập nhật'}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight:bold; color:#4a6741;">Lv.${u.level || 1} (${getAutoRankTitle(u.level || 1)})</div>
+                            <div style="font-size:12px; color:#888;">${u.exp || 0} / ${getExpForNextLevel(u.level || 1)} EXP</div>
                         </td>
                         <td><span class="role-badge ${roleClass}">${roleText}</span></td>
                         <td style="color:#888; font-size:13px;">Ngày tạo: ${dateStr}</td>
@@ -337,6 +364,25 @@
             container.innerHTML = html;
         }
 
+        function renderAdminGamiControls(u = {}) {
+            const titles = Array.isArray(u.specialTitles) ? u.specialTitles : [];
+            const frames = Array.isArray(u.unlockedFrames) ? u.unlockedFrames : ['frame-wood'];
+            document.getElementById('u-exp-delta').value = '';
+            document.getElementById('u-exp-reason').value = '';
+
+            document.getElementById('u-special-titles').innerHTML = SPECIAL_TITLES.map(t => `
+                <label style="display:inline-flex; align-items:center; gap:5px; font-weight:normal; cursor:pointer;">
+                    <input type="checkbox" class="chk-u-title" value="${t.id}" ${titles.includes(t.id) ? 'checked' : ''}> ${t.icon} ${t.id}
+                </label>
+            `).join('');
+
+            document.getElementById('u-unlocked-frames').innerHTML = AVATAR_FRAMES.map(f => `
+                <label style="display:inline-flex; align-items:center; gap:5px; font-weight:normal; cursor:pointer;">
+                    <input type="checkbox" class="chk-u-frame" value="${f.id}" ${(frames.includes(f.id) || f.id === 'frame-wood') ? 'checked' : ''}> ${f.name}
+                </label>
+            `).join('');
+        }
+
         window.openModal = function(id = null) {
             currentEditId = id;
             document.getElementById('modal-status').innerText = "";
@@ -349,6 +395,7 @@
                 document.getElementById('u-name').value = u.ten || '';
                 document.getElementById('u-phone').value = u.sdt || '';
                 document.getElementById('u-role').value = u.role || 'user';
+                renderAdminGamiControls(u);
             } else {
                 document.getElementById('modal-title').innerHTML = "<i class='fas fa-user-plus'></i> TẠO HỒ SƠ MỚI";
                 document.getElementById('u-email').value = '';
@@ -356,6 +403,7 @@
                 document.getElementById('u-name').value = '';
                 document.getElementById('u-phone').value = '';
                 document.getElementById('u-role').value = 'user';
+                renderAdminGamiControls({});
             }
 
             document.getElementById('user-modal').style.display = 'flex';
@@ -376,12 +424,21 @@
                 return;
             }
 
+            const specialTitles = [...document.querySelectorAll('.chk-u-title:checked')].map(el => el.value);
+            const unlockedFrames = [...document.querySelectorAll('.chk-u-frame:checked')].map(el => el.value);
+            if (!unlockedFrames.includes('frame-wood')) unlockedFrames.push('frame-wood');
+
             const data = {
                 email,
                 ten: document.getElementById('u-name').value.trim(),
                 sdt: document.getElementById('u-phone').value.trim(),
-                role: document.getElementById('u-role').value
+                role: document.getElementById('u-role').value,
+                specialTitles,
+                unlockedFrames
             };
+
+            const expDelta = parseInt(document.getElementById('u-exp-delta').value, 10) || 0;
+            const expReason = document.getElementById('u-exp-reason').value.trim() || "Admin điều chỉnh EXP";
 
             btn.innerText = "ĐANG LƯU...";
             btn.style.background = "#f39c12";
@@ -389,11 +446,19 @@
             try {
                 if (currentEditId) {
                     await updateDoc(doc(db, "tai-khoan", currentEditId), data);
+                    if (expDelta !== 0) {
+                        await addUserExp(currentEditId, expReason, expDelta, { silent: true });
+                    }
                     statusMsg.style.color = "green";
                     statusMsg.innerText = "Đã cập nhật thành công!";
                 } else {
                     data.ngayTao = serverTimestamp();
-                    await addDoc(collection(db, "tai-khoan"), data);
+                    data.level = 1;
+                    data.exp = 0;
+                    const newRef = await addDoc(collection(db, "tai-khoan"), data);
+                    if (expDelta !== 0) {
+                        await addUserExp(newRef.id, expReason, expDelta, { silent: true });
+                    }
                     statusMsg.style.color = "green";
                     statusMsg.innerText = "Đã thêm hồ sơ mới!";
                 }

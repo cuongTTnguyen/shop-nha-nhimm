@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+import { checkAndAutoCheckIn } from "./gamification-helper.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -19,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sidebarAuthBtn = document.getElementById('sidebar-auth-btn');
 
         if (user) {
+            checkAndAutoCheckIn(user.uid, user.email || "");
             [authBtn, sidebarAuthBtn].forEach(btn => {
                 if (btn) {
                     btn.innerHTML = '<i class="fas fa-user-circle"></i> Tài khoản của tôi';

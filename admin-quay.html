@@ -64,7 +64,25 @@
                     <h3><i class="fas fa-gift"></i> THIẾT LẬP PHẦN THƯỞNG (Tỉ lệ gốc)</h3>
                     <div class="form-group">
                         <label>Tên phần quà</label>
-                        <input type="text" id="q-name" placeholder="VD: Giảm 50k, 1 Lượt quay, Game Base...">
+                        <input type="text" id="q-name" placeholder="VD: Giảm 50k, Khung Lửa Rừng Hiếm, Game Base...">
+                    </div>
+                    <div style="display:flex; gap:15px;">
+                        <div class="form-group" style="flex:1;">
+                            <label>Loại phần thưởng</label>
+                            <select id="q-type" onchange="document.getElementById('q-frame-box').style.display = this.value === 'frame' ? 'block' : 'none';">
+                                <option value="voucher">Voucher / Quà tặng thường</option>
+                                <option value="frame">Khung ảnh hiếm (Tự mở khóa)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="q-frame-box" style="flex:1; display:none;">
+                            <label>Chọn Khung ảnh</label>
+                            <select id="q-frame-id">
+                                <option value="frame-event-fire">Khung Lửa Rừng Hiếm</option>
+                                <option value="frame-vip-patron">Khung Mạnh Thường Quân VIP</option>
+                                <option value="frame-gold">Khung Vàng Hoàng Gia</option>
+                                <option value="frame-diamond">Khung Kim Cương Woodland</option>
+                            </select>
+                        </div>
                     </div>
                     <div style="display:flex; gap:15px;">
                         <div class="form-group" style="flex:1;">
@@ -306,9 +324,13 @@
             const name = document.getElementById('q-name').value.trim();
             const prob = parseFloat(document.getElementById('q-prob').value);
             const color = document.getElementById('q-color').value;
+            const type = document.getElementById('q-type')?.value || 'voucher';
+            const frameId = type === 'frame' ? (document.getElementById('q-frame-id')?.value || 'frame-event-fire') : '';
             if (!name || isNaN(prob)) return alert("Nhập đủ tên và tỉ lệ!");
             try {
-                await addDoc(collection(db, "vong-quay-qua"), { name, prob, color });
+                const payload = { name, prob, color, type };
+                if (frameId) payload.frameId = frameId;
+                await addDoc(collection(db, "vong-quay-qua"), payload);
                 document.getElementById('q-name').value = '';
                 loadPrizes();
             } catch (e) { alert("Lỗi: " + e.message); }

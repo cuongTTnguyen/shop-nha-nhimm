@@ -201,7 +201,8 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, serverTimestamp, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, serverTimestamp, query, orderBy, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { renderUserIdentity } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -248,16 +249,31 @@
             }
         };
 
-        function renderPlayers(list) {
+        async function renderPlayers(list) {
             const container = document.getElementById('players-list');
             if (list.length === 0) {
                 container.innerHTML = "<div style='text-align:center; color:#666; grid-column:1/-1; padding:30px;'>Chưa có ai ở khu vực/thời gian này. Bạn hãy là người đầu tiên nhé!</div>";
                 return;
             }
 
+            const uidList = [...new Set(list.map(p => p.uid).filter(Boolean))];
+            const userMap = new Map();
+            await Promise.all(uidList.map(async (uid) => {
+                try {
+                    const uSnap = await getDoc(doc(db, "tai-khoan", uid));
+                    if (uSnap.exists()) userMap.set(uid, uSnap.data());
+                } catch (e) {}
+            }));
+
             let html = "";
             list.forEach(p => {
-                const initial = p.ten ? p.ten.charAt(0).toUpperCase() : "?";
+                const uProfile = (p.uid && userMap.get(p.uid)) || { nickname: p.ten || "Người chơi", level: 1, playRegion: p.tinhThanh };
+                const identityHtml = renderUserIdentity({
+                    ...uProfile,
+                    nickname: uProfile.nickname || p.ten || "Người chơi",
+                    playRegion: uProfile.playRegion || p.tinhThanh
+                }, { showSubInfo: true });
+
                 const cleanPhone = p.sdt ? p.sdt.replace(/[^0-9+]/g, '') : '';
                 const phoneHTML = cleanPhone ? `<a href="https://zalo.me/${cleanPhone}" target="_blank" class="btn-zalo"><i class="fas fa-comment-dots"></i> Liên hệ Zalo</a>` : '';
                 const fbUrl = p.fbLink.startsWith('http') ? p.fbLink : `https://${p.fbLink}`;
@@ -279,8 +295,7 @@
 
                 html += `
                     <div class="player-card">
-                        <div class="p-avatar">${initial}</div>
-                        <h3 class="p-name">${p.ten}</h3>
+                        <div style="margin-bottom:12px;">${identityHtml}</div>
                         <div class="p-info">
                             <i class="fas fa-city"></i>
                             <div>Tỉnh/TP: <strong>${p.tinhThanh}</strong>${locationHtml}</div>

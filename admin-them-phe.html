@@ -371,7 +371,8 @@
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { addUserExp } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -878,8 +879,32 @@
             btn.innerText = "ĐANG XỬ LÝ...";
             try {
                 if (isPendingMode) {
+                    const pendingItem = danhSachPending.find(x => x.id === isPendingMode);
                     await addDoc(collection(db, "phe-phai"), data);
                     await deleteDoc(doc(db, "phe-cho-duyet", isPendingMode));
+                    if (pendingItem) {
+                        try {
+                            let targetUid = pendingItem.uid || pendingItem.nguoiGuiUid || null;
+                            if (!targetUid && pendingItem.nguoiGuiEmail) {
+                                const qUser = query(collection(db, "tai-khoan"), where("email", "==", pendingItem.nguoiGuiEmail));
+                                const uSnap = await getDocs(qUser);
+                                uSnap.forEach(d => { if (!targetUid) targetUid = d.id; });
+                            }
+                            if (targetUid) {
+                                const uRef = doc(db, "tai-khoan", targetUid);
+                                const uDoc = await getDoc(uRef);
+                                const uData = uDoc.exists() ? uDoc.data() : {};
+                                const specialTitles = Array.isArray(uData.specialTitles) ? [...uData.specialTitles] : [];
+                                if (!specialTitles.includes("Nhà Thiết Kế Tài Ba")) specialTitles.push("Nhà Thiết Kế Tài Ba");
+                                const badges = Array.isArray(uData.badges) ? [...uData.badges] : [];
+                                if (!badges.includes("fanmade-creator")) badges.push("fanmade-creator");
+                                await addUserExp(targetUid, `Duyệt phe Fanmade (${ten})`, 100, {
+                                    silent: true,
+                                    extraUpdates: { specialTitles, badges }
+                                });
+                            }
+                        } catch (err) { console.warn("Lỗi cộng EXP duyệt phe:", err); }
+                    }
                     statusMsg.style.color = "#27ae60";
                     statusMsg.innerText = "Đã duyệt và đăng thành công!";
                     loadPendingItems();

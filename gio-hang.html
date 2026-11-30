@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,9 +23,10 @@
             background: #fff;
             padding: 20px;
             border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
             border: 1px solid #e0d9c5;
         }
+
         .cart-item {
             display: flex;
             align-items: center;
@@ -32,17 +34,41 @@
             padding: 15px 0;
             border-bottom: 1px dashed #eee;
         }
-        .cart-item:last-child { border-bottom: none; }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
         .cart-item img {
-            width: 80px; height: 80px;
+            width: 80px;
+            height: 80px;
             object-fit: contain;
             border-radius: 8px;
             border: 1px solid #eee;
         }
-        .cart-item-info { flex: 1; }
-        .cart-item-title { font-weight: bold; color: #4a6741; margin-bottom: 5px; font-size: 16px; }
-        .cart-item-variant { font-size: 13px; color: #666; margin-bottom: 5px; }
-        .cart-item-price { font-weight: bold; color: #ff4757; }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: bold;
+            color: #4a6741;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .cart-item-variant {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            font-weight: bold;
+            color: #ff4757;
+        }
+
         .qty-controls {
             display: flex;
             align-items: center;
@@ -52,12 +78,22 @@
             border-radius: 5px;
             border: 1px solid #ddd;
         }
+
         .qty-controls button {
-            background: none; border: none; cursor: pointer;
-            font-weight: bold; font-size: 16px; padding: 0 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 0 5px;
         }
+
         .btn-remove {
-            color: #ff4757; background: none; border: none; cursor: pointer; font-size: 18px;
+            color: #ff4757;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
         }
 
         /* Dòng quà tặng kèm tự động (0đ) trong giỏ */
@@ -71,8 +107,10 @@
             border: 1px dashed #f39c12;
             border-radius: 10px;
         }
+
         .gift-icon-box {
-            width: 55px; height: 55px;
+            width: 55px;
+            height: 55px;
             border-radius: 8px;
             background: #f39c12;
             color: #fff;
@@ -82,6 +120,7 @@
             font-size: 24px;
             flex-shrink: 0;
         }
+
         .gift-badge {
             display: inline-block;
             background: #e67e22;
@@ -98,17 +137,45 @@
             background: #fdfaf3;
             padding: 25px;
             border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
             border: 1px dashed #4a6741;
             height: fit-content;
         }
-        .checkout-section h3 { color: #4a6741; margin-top: 0; border-bottom: 2px solid #e0d9c5; padding-bottom: 10px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: bold; font-size: 14px; margin-bottom: 5px; color: #333; }
-        .form-group input, .form-group textarea {
-            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; box-sizing: border-box; outline: none;
+
+        .checkout-section h3 {
+            color: #4a6741;
+            margin-top: 0;
+            border-bottom: 2px solid #e0d9c5;
+            padding-bottom: 10px;
         }
-        .form-group textarea { height: 80px; resize: vertical; }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
 
         /* Box Quà tặng / Voucher */
         .voucher-box {
@@ -118,23 +185,66 @@
             border: 1px dashed #f39c12;
             margin-bottom: 15px;
         }
-        .voucher-box > label { color: #d35400; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: bold; }
+
+        .voucher-box>label {
+            color: #d35400;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
 
         .voucher-list {
-            display: flex; flex-direction: column; gap: 8px;
-            max-height: 200px; overflow-y: auto; padding-right: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
         }
-        .voucher-list::-webkit-scrollbar { width: 4px; }
-        .voucher-list::-webkit-scrollbar-thumb { background: #f39c12; border-radius: 4px; }
+
+        .voucher-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .voucher-list::-webkit-scrollbar-thumb {
+            background: #f39c12;
+            border-radius: 4px;
+        }
 
         .voucher-item {
-            display: flex; align-items: center; gap: 10px; padding: 10px 15px;
-            background: #fff; border: 1px solid #fcebb6; border-radius: 8px;
-            cursor: pointer; transition: 0.2s; font-size: 13px; font-weight: bold; color: #d35400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: #fff;
+            border: 1px solid #fcebb6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 13px;
+            font-weight: bold;
+            color: #d35400;
         }
-        .voucher-item:hover { border-color: #f39c12; background: #fffdf5; }
-        .voucher-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: #d35400; cursor: pointer; }
-        .voucher-item.selected { background: #f39c12; color: #fff; border-color: #d35400; }
+
+        .voucher-item:hover {
+            border-color: #f39c12;
+            background: #fffdf5;
+        }
+
+        .voucher-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #d35400;
+            cursor: pointer;
+        }
+
+        .voucher-item.selected {
+            background: #f39c12;
+            color: #fff;
+            border-color: #d35400;
+        }
 
         .voucher-warn-msg {
             color: #e74c3c;
@@ -142,6 +252,65 @@
             font-weight: bold;
             margin-top: 8px;
             display: none;
+        }
+
+        .discount-rule-note {
+            margin-top: 10px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: #fff3cd;
+            border: 1px solid #f1c40f;
+            color: #856404;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .voucher-conflict-prompt {
+            display: none;
+            margin-top: 10px;
+            padding: 11px 12px;
+            border-radius: 10px;
+            background: #fff8e6;
+            border: 1.5px solid #e67e22;
+            color: #5c3d00;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .voucher-conflict-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 9px;
+            flex-wrap: wrap;
+        }
+
+        .btn-conflict-voucher,
+        .btn-conflict-rank {
+            flex: 1;
+            min-width: 120px;
+            padding: 7px 10px;
+            border: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-conflict-voucher {
+            background: #d35400;
+            color: #fff;
+        }
+
+        .btn-conflict-rank {
+            background: #4a6741;
+            color: #fff;
+        }
+
+        .btn-conflict-voucher:hover,
+        .btn-conflict-rank:hover {
+            opacity: 0.9;
         }
 
         .shipping-note-box {
@@ -152,19 +321,49 @@
             margin-top: 20px;
             box-shadow: 0 4px 10px rgba(243, 156, 18, 0.1);
         }
+
         .note-title {
-            font-size: 15px; font-weight: 900; color: #d35400; margin-bottom: 12px;
-            display: flex; align-items: center; gap: 8px;
-            border-bottom: 1px dashed #f39c12; padding-bottom: 8px; text-transform: uppercase;
+            font-size: 15px;
+            font-weight: 900;
+            color: #d35400;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px dashed #f39c12;
+            padding-bottom: 8px;
+            text-transform: uppercase;
         }
+
         .note-item {
-            display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
-            font-size: 13px; color: #444; line-height: 1.6;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #444;
+            line-height: 1.6;
         }
-        .note-item:last-child { margin-bottom: 0; }
-        .note-item i { font-size: 18px; color: #e67e22; margin-top: 2px; }
-        .note-item ul { margin: 5px 0 0 0; padding-left: 20px; list-style-type: square; }
-        .note-item ul li { margin-bottom: 3px; }
+
+        .note-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .note-item i {
+            font-size: 18px;
+            color: #e67e22;
+            margin-top: 2px;
+        }
+
+        .note-item ul {
+            margin: 5px 0 0 0;
+            padding-left: 20px;
+            list-style-type: square;
+        }
+
+        .note-item ul li {
+            margin-bottom: 3px;
+        }
 
         /* Bảng kê chi tiết thanh toán */
         .price-breakdown {
@@ -173,6 +372,7 @@
             border-top: 2px solid #e0d9c5;
             font-size: 14px;
         }
+
         .breakdown-row {
             display: flex;
             justify-content: space-between;
@@ -180,10 +380,12 @@
             margin-bottom: 8px;
             color: #555;
         }
+
         .breakdown-row.discount-row {
             color: #27ae60;
             font-weight: bold;
         }
+
         .freeship-badge {
             background: #27ae60;
             color: #fff;
@@ -195,106 +397,364 @@
         }
 
         .total-row {
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 18px; font-weight: bold; margin: 12px 0 20px 0; padding-top: 12px; border-top: 1px dashed #ccc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 12px 0 20px 0;
+            padding-top: 12px;
+            border-top: 1px dashed #ccc;
         }
-        .total-price { color: #ff4757; font-size: 24px; }
+
+        .total-price {
+            color: #ff4757;
+            font-size: 24px;
+        }
 
         .btn-confirm-order {
-            width: 100%; padding: 15px; background: #4a6741; color: white; border: none;
-            border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s;
+            width: 100%;
+            padding: 15px;
+            background: #4a6741;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
         }
-        .btn-confirm-order:hover:not(:disabled) { background: #ff4757; }
-        .btn-confirm-order:disabled { background: #ccc; cursor: not-allowed; }
 
-        .empty-cart { text-align: center; padding: 50px 20px; color: #666; }
+        .btn-confirm-order:hover:not(:disabled) {
+            background: #ff4757;
+        }
+
+        .btn-confirm-order:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+        }
 
         /* Popup VietQR sau khi đặt hàng thành công */
         .qr-modal-overlay {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-            z-index: 10000; align-items: center; justify-content: center; padding: 15px;
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
             backdrop-filter: blur(4px);
         }
+
         .qr-modal-box {
-            background: #fff; max-width: 440px; width: 100%; border-radius: 20px;
-            padding: 25px; text-align: center; border: 3px solid #4a6741;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.35); max-height: 92vh; overflow-y: auto;
+            background: #fff;
+            max-width: 440px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 3px solid #4a6741;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            max-height: 92vh;
+            overflow-y: auto;
             animation: slideDown 0.35s ease;
         }
-        .qr-modal-title { color: #27ae60; font-size: 22px; font-weight: 800; margin: 0 0 5px 0; }
+
+        .qr-modal-title {
+            color: #27ae60;
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 5px 0;
+        }
+
         .qr-order-code {
-            display: inline-block; background: #fdfaf3; border: 1px dashed #d35400;
-            color: #d35400; font-weight: bold; padding: 4px 12px; border-radius: 20px;
-            font-size: 14px; margin-bottom: 12px;
-        }
-        .qr-tabs { display: flex; gap: 8px; margin: 12px 0; }
-        .qr-tab-btn {
-            flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #ddd;
-            background: #f9f9f9; font-size: 12px; font-weight: bold; cursor: pointer; color: #555; transition: 0.2s;
-        }
-        .qr-tab-btn.active { background: #4a6741; color: #fff; border-color: #4a6741; }
-        .qr-img-wrapper {
-            background: #fdfaf3; padding: 12px; border-radius: 12px; border: 1px solid #e0d9c5;
+            display: inline-block;
+            background: #fdfaf3;
+            border: 1px dashed #d35400;
+            color: #d35400;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
             margin-bottom: 12px;
         }
-        .qr-img-wrapper img { width: 100%; max-width: 240px; border-radius: 8px; display: block; margin: 0 auto; }
-        .qr-bank-details {
-            background: #f8f9fa; padding: 10px 14px; border-radius: 10px; font-size: 13px;
-            text-align: left; line-height: 1.6; color: #333; margin-bottom: 15px; border: 1px solid #eee;
-        }
-        .qr-actions { display: flex; gap: 10px; }
-        .btn-qr-done {
-            flex: 1; padding: 12px; background: #4a6741; color: #fff; border: none;
-            border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s;
-        }
-        .btn-qr-done:hover { background: #2c3e50; }
-        .btn-qr-chat {
-            flex: 1; padding: 12px; background: #0068ff; color: #fff; border: none;
-            border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px;
-            text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+
+        .qr-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0;
         }
 
-        body.dark-theme .breakdown-row { color: #bdc3c7; }
-        body.dark-theme .gift-cart-item { background: #23313d; border-color: #f39c12; }
+        .qr-tab-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+            transition: 0.2s;
+        }
+
+        .qr-tab-btn.active {
+            background: #4a6741;
+            color: #fff;
+            border-color: #4a6741;
+        }
+
+        .qr-img-wrapper {
+            background: #fdfaf3;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #e0d9c5;
+            margin-bottom: 12px;
+        }
+
+        .qr-img-wrapper img {
+            width: 100%;
+            max-width: 240px;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .qr-bank-details {
+            background: #f8f9fa;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            text-align: left;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+
+        .qr-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-qr-done {
+            flex: 1;
+            padding: 12px;
+            background: #4a6741;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-qr-done:hover {
+            background: #2c3e50;
+        }
+
+        .btn-qr-chat {
+            flex: 1;
+            padding: 12px;
+            background: #0068ff;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        body.dark-theme .breakdown-row {
+            color: #bdc3c7;
+        }
+
+        body.dark-theme .gift-cart-item {
+            background: #23313d;
+            border-color: #f39c12;
+        }
+
         body.dark-theme .checkout-section,
-        body.dark-theme .cart-section { background: #1a252f !important; color: #ecf0f1; border-color: #34495e; }
+        body.dark-theme .cart-section {
+            background: #1a252f !important;
+            color: #ecf0f1;
+            border-color: #34495e;
+        }
+
         body.dark-theme .checkout-section h3,
-        body.dark-theme .checkout-section label { color: #f1c40f !important; }
-        body.dark-theme .shipping-note-box { background: #23313d !important; border-color: #596b7a; }
+        body.dark-theme .checkout-section label {
+            color: #f1c40f !important;
+        }
+
+        body.dark-theme .shipping-note-box {
+            background: #23313d !important;
+            border-color: #596b7a;
+        }
+
         body.dark-theme .note-item,
         body.dark-theme .note-item strong,
-        body.dark-theme .note-item li { color: #dce4ec !important; }
-        body.dark-theme .voucher-box { background: #27313a !important; border-color: #a66b18; }
-        body.dark-theme .voucher-box > label { color: #f1c40f; }
-        body.dark-theme .voucher-item { background: #23313d; border-color: #596b7a; color: #f1c40f; }
-        body.dark-theme .voucher-item.selected { background: #d35400 !important; color: #fff !important; }
-        body.dark-theme .total-price { color: #ff7b86; }
-        body.dark-theme .qr-modal-box { background: #1a252f; border-color: #f1c40f; color: #ecf0f1; }
-        body.dark-theme .qr-modal-box p { color: #dce4ec !important; }
-        body.dark-theme .qr-bank-details, body.dark-theme .qr-img-wrapper { background: #23313d; border-color: #34495e; color: #ecf0f1; }
-        .cart-item { transition: opacity .22s ease, transform .22s ease, max-height .22s ease; }
-        .cart-item.is-removing { opacity: 0; transform: translateX(24px); max-height: 0; overflow: hidden; padding-top: 0; padding-bottom: 0; border: 0; }
-        .qty-controls button:disabled { opacity: .45; cursor: wait; }
+        body.dark-theme .note-item li {
+            color: #dce4ec !important;
+        }
+
+        body.dark-theme .voucher-box {
+            background: #27313a !important;
+            border-color: #a66b18;
+        }
+
+        body.dark-theme .voucher-box>label {
+            color: #f1c40f;
+        }
+
+        body.dark-theme .voucher-item {
+            background: #23313d;
+            border-color: #596b7a;
+            color: #f1c40f;
+        }
+
+        body.dark-theme .voucher-item.selected {
+            background: #d35400 !important;
+            color: #fff !important;
+        }
+
+        body.dark-theme .discount-rule-note {
+            background: #2c2511 !important;
+            border-color: #f1c40f !important;
+            color: #f9e79f !important;
+        }
+
+        body.dark-theme .voucher-conflict-prompt {
+            background: #2a2117 !important;
+            border-color: #f39c12 !important;
+            color: #fdebd0 !important;
+        }
+
+        body.dark-theme .total-price {
+            color: #ff7b86;
+        }
+
+        body.dark-theme .qr-modal-box {
+            background: #1a252f;
+            border-color: #f1c40f;
+            color: #ecf0f1;
+        }
+
+        body.dark-theme .qr-modal-box p {
+            color: #dce4ec !important;
+        }
+
+        body.dark-theme .qr-bank-details,
+        body.dark-theme .qr-img-wrapper {
+            background: #23313d;
+            border-color: #34495e;
+            color: #ecf0f1;
+        }
+
+        .cart-item {
+            transition: opacity .22s ease, transform .22s ease, max-height .22s ease;
+        }
+
+        .cart-item.is-removing {
+            opacity: 0;
+            transform: translateX(24px);
+            max-height: 0;
+            overflow: hidden;
+            padding-top: 0;
+            padding-bottom: 0;
+            border: 0;
+        }
+
+        .qty-controls button:disabled {
+            opacity: .45;
+            cursor: wait;
+        }
 
         @media (max-width: 768px) {
-            .checkout-container { grid-template-columns: 1fr; margin: 82px auto 30px; gap: 18px; padding: 0 14px; }
-            .cart-section, .checkout-section { padding: 16px; }
-            .qr-actions { flex-direction: column; }
+            .checkout-container {
+                grid-template-columns: 1fr;
+                margin: 82px auto 30px;
+                gap: 18px;
+                padding: 0 14px;
+            }
+
+            .cart-section,
+            .checkout-section {
+                padding: 16px;
+            }
+
+            .qr-actions {
+                flex-direction: column;
+            }
         }
+
         @media (max-width: 520px) {
-            .cart-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
-            .cart-item img { width: 64px; height: 64px; grid-row: 1 / span 2; }
-            .cart-item-info { min-width: 0; }
-            .cart-item-title { font-size: 14px; overflow-wrap: anywhere; }
-            .cart-item-variant { font-size: 12px; }
-            .qty-controls { grid-column: 2; justify-self: start; gap: 8px; }
-            .btn-remove { grid-column: 3; grid-row: 1 / span 2; }
-            .total-row { font-size: 16px; gap: 10px; }
-            .total-price { font-size: 20px; text-align: right; }
-            .qr-modal-box { padding: 18px 14px; }
+            .cart-item {
+                display: grid;
+                grid-template-columns: 64px minmax(0, 1fr) auto;
+                gap: 10px;
+                align-items: center;
+            }
+
+            .cart-item img {
+                width: 64px;
+                height: 64px;
+                grid-row: 1 / span 2;
+            }
+
+            .cart-item-info {
+                min-width: 0;
+            }
+
+            .cart-item-title {
+                font-size: 14px;
+                overflow-wrap: anywhere;
+            }
+
+            .cart-item-variant {
+                font-size: 12px;
+            }
+
+            .qty-controls {
+                grid-column: 2;
+                justify-self: start;
+                gap: 8px;
+            }
+
+            .btn-remove {
+                grid-column: 3;
+                grid-row: 1 / span 2;
+            }
+
+            .total-row {
+                font-size: 16px;
+                gap: 10px;
+            }
+
+            .total-price {
+                font-size: 20px;
+                text-align: right;
+            }
+
+            .qr-modal-box {
+                padding: 18px 14px;
+            }
         }
     </style>
 </head>
+
 <body class="index-page">
 
     <header id="global-header" class="index-header"></header>
@@ -322,7 +782,8 @@
             </div>
             <div class="form-group">
                 <label>Địa chỉ giao hàng *</label>
-                <textarea id="order-address" placeholder="Nhập chi tiết số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."></textarea>
+                <textarea id="order-address"
+                    placeholder="Nhập chi tiết số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."></textarea>
             </div>
 
             <div class="form-group">
@@ -334,9 +795,26 @@
             <div class="voucher-box" id="voucher-container" style="display: none;">
                 <label><i class="fas fa-gift"></i> Quà tặng từ Vòng Quay May Mắn</label>
                 <div class="voucher-list" id="voucher-list"></div>
+                <div id="voucher-conflict-prompt" class="voucher-conflict-prompt">
+                    <div><i class="fas fa-exclamation-triangle" style="color:#e67e22;"></i> Hiện hạng thành viên của bạn
+                        được giảm giá nhiều hơn so với voucher đang chọn (chỉ chọn 1), bạn có muốn thay đổi không?</div>
+                    <div class="voucher-conflict-actions">
+                        <button type="button" class="btn-conflict-voucher"
+                            onclick="window.chooseDiscountMode('voucher')">Dùng Voucher</button>
+                        <button type="button" class="btn-conflict-rank" onclick="window.chooseDiscountMode('rank')">Giữ
+                            ưu đãi Hạng</button>
+                    </div>
+                </div>
                 <div id="voucher-warn-msg" class="voucher-warn-msg"></div>
+                <div class="discount-rule-note">
+                    <i class="fas fa-info-circle"></i> Hệ thống chỉ áp dụng 1 hình thức giảm giá (Ưu đãi Hạng thành viên
+                    HOẶC Voucher giảm giá). Không cộng dồn cả hai.
+                </div>
                 <div style="font-size: 11px; color: #888; margin-top: 8px; line-height: 1.5;">
-                    * <strong>Điều kiện:</strong> Đơn hàng từ 100.000đ trở lên. Chỉ được áp dụng <strong>1 Voucher giảm giá</strong> cho mỗi đơn (có thể dùng kèm Freeship hoặc quà hiện vật khác). Các quà được chọn sẽ biến mất khỏi tài khoản sau khi chốt đơn.
+                    * <strong>Điều kiện:</strong> Đơn hàng từ 100.000đ trở lên. Chỉ được áp dụng <strong>1 Voucher giảm
+                        giá</strong> cho mỗi đơn (có thể dùng kèm Freeship hoặc quà hiện vật khác). Các quà thực sự áp
+                    dụng sẽ
+                    biến mất khỏi tài khoản sau khi chốt đơn.
                 </div>
             </div>
 
@@ -352,7 +830,9 @@
                 <div class="note-item">
                     <i class="fas fa-motorcycle"></i>
                     <div>
-                        <strong>Phí vận chuyển:</strong> Đồng giá 30k. Đơn <strong>trên 1.000.000đ</strong> (không tính hàng FAKE và REAL) sẽ được <strong>Freeship</strong>. Bạn có thể chú thích <em>"Giao 2 lần"</em> để nhận trước những phần có sẵn nếu đơn phải chờ quá lâu.
+                        <strong>Phí vận chuyển:</strong> Đồng giá 30k. Đơn <strong>trên 1.000.000đ</strong> (không tính
+                        hàng FAKE và REAL) sẽ được <strong>Freeship</strong>. Bạn có thể chú thích <em>"Giao 2 lần"</em>
+                        để nhận trước những phần có sẵn nếu đơn phải chờ quá lâu.
                     </div>
                 </div>
 
@@ -362,7 +842,8 @@
                         <strong>Thời gian chờ hàng dự kiến:</strong>
                         <ul>
                             <li><strong>Hàng FAKE:</strong> Chờ khoảng 20 ngày.</li>
-                            <li><strong>Hàng REAL:</strong> Vui lòng liên hệ mình để kiểm tra hàng và báo thời gian.</li>
+                            <li><strong>Hàng REAL:</strong> Vui lòng liên hệ mình để kiểm tra hàng và báo thời gian.
+                            </li>
                             <li><strong>Hàng DIY có in 3D:</strong> (Meeple, Landmark...) chờ từ 3-7 ngày.</li>
                             <li><strong>Các đơn khác:</strong> Thời gian chuẩn bị từ 3-7 ngày.</li>
                         </ul>
@@ -381,8 +862,13 @@
                     <span id="shipping-amount">0đ</span>
                 </div>
                 <div class="breakdown-row discount-row" id="discount-row" style="display: none;">
-                    <span><i class="fas fa-tags"></i> Giảm giá Voucher:</span>
+                    <span id="discount-label"><i class="fas fa-tags"></i> Giảm giá:</span>
                     <span id="discount-amount">-0đ</span>
+                </div>
+                <div id="breakdown-discount-rule-note"
+                    style="display:none; font-size:11.5px; color:#d35400; margin-top:4px; line-height:1.4;">
+                    * Hệ thống chỉ áp dụng 1 hình thức giảm giá (Ưu đãi Hạng thành viên HOẶC Voucher giảm giá). Không
+                    cộng dồn cả hai.
                 </div>
             </div>
 
@@ -403,7 +889,8 @@
             <h3 class="qr-modal-title">ĐẶT HÀNG THÀNH CÔNG!</h3>
             <div class="qr-order-code" id="qr-order-id">Mã đơn: #000000</div>
             <p style="font-size: 13px; color: #666; margin: 0 0 10px 0;">
-                Bạn có thể quét mã VietQR bên dưới để chuyển khoản nhanh hoặc bấm hoàn tất để thanh toán khi nhận hàng (COD).
+                Bạn có thể quét mã VietQR bên dưới để chuyển khoản nhanh hoặc bấm hoàn tất để thanh toán khi nhận hàng
+                (COD).
             </p>
 
             <div class="qr-tabs" id="qr-mode-tabs" style="display: none;">
@@ -447,6 +934,7 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getSpendingDiscountRate } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -463,12 +951,23 @@
 
         let currentUserUid = "khach-vang-lai";
         let userWonPrizes = [];
+        let userMemberDiscountRate = 0;
+        let discountMode = 'auto'; // 'auto' | 'voucher' | 'rank'
+        let pendingConflictVoucherIdx = null;
         let lastCreatedOrder = { code: "", total: 0 };
 
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUserUid = user.uid;
+                try {
+                    const uSnap = await getDoc(doc(db, "tai-khoan", user.uid));
+                    if (uSnap.exists()) {
+                        const spent = Number(uSnap.data().totalSpent) || 0;
+                        userMemberDiscountRate = getSpendingDiscountRate(spent);
+                    }
+                } catch (e) { }
                 await loadUserVouchers(user.uid);
+                calculateOrderSummary();
             }
         });
 
@@ -485,8 +984,11 @@
 
                 if (userVqSnap.exists()) {
                     const data = userVqSnap.data();
-                    if (data.wonPrizes && data.wonPrizes.length > 0) {
-                        userWonPrizes = data.wonPrizes;
+                    const wonList = Array.isArray(data.wonPrizes) ? [...data.wonPrizes] : [];
+                    const levelGifts = Array.isArray(data.gifts) ? data.gifts.filter(g => g && !g.used).map(g => g.name || g.code) : [];
+                    const combined = [...wonList, ...levelGifts];
+                    if (combined.length > 0) {
+                        userWonPrizes = combined;
 
                         voucherList.innerHTML = userWonPrizes.map((prize, idx) => `
                             <label class="voucher-item" id="v-item-${idx}">
@@ -509,10 +1011,36 @@
             }
         }
 
+        window.chooseDiscountMode = function (mode) {
+            const conflictPrompt = document.getElementById('voucher-conflict-prompt');
+            if (conflictPrompt) conflictPrompt.style.display = 'none';
+
+            if (mode === 'voucher') {
+                discountMode = 'voucher';
+            } else {
+                discountMode = 'rank';
+                const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
+                const tamTinh = gioHang.reduce((sum, item) => sum + (item.gia * item.soLuong), 0);
+                document.querySelectorAll('.voucher-checkbox:checked').forEach(cb => {
+                    const cbIdx = parseInt(cb.value);
+                    const rawName = userWonPrizes[cbIdx] || "";
+                    const parsed = parseVoucherBenefit(rawName, tamTinh);
+                    if (parsed.isDiscountVoucher || cbIdx === pendingConflictVoucherIdx) {
+                        cb.checked = false;
+                        const lbl = document.getElementById(`v-item-${cbIdx}`);
+                        if (lbl) lbl.classList.remove('selected');
+                    }
+                });
+            }
+            pendingConflictVoucherIdx = null;
+            calculateOrderSummary();
+        };
+
         // Bắt sự kiện khi người dùng tick/bỏ tick Voucher
-        window.onVoucherToggle = function(idx, checkboxEl) {
+        window.onVoucherToggle = function (idx, checkboxEl) {
             const labelEl = document.getElementById(`v-item-${idx}`);
             const warnEl = document.getElementById('voucher-warn-msg');
+            const conflictPrompt = document.getElementById('voucher-conflict-prompt');
             const statusMsg = document.getElementById('order-status');
             warnEl.style.display = "none";
             warnEl.innerText = "";
@@ -520,6 +1048,7 @@
 
             const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
             const tamTinh = gioHang.reduce((sum, item) => sum + (item.gia * item.soLuong), 0);
+            const toggledBenefit = parseVoucherBenefit(userWonPrizes[idx] || "", tamTinh);
 
             if (checkboxEl.checked) {
                 if (tamTinh < 100000) {
@@ -562,6 +1091,23 @@
                     warnEl.innerText = "⚠️ Mỗi loại quà tặng cùng tên chỉ được dùng tối đa 1 cái cho mỗi đơn hàng!";
                     return;
                 }
+
+                if (toggledBenefit.isDiscountVoucher) {
+                    const memberDiscount = Math.round(tamTinh * (userMemberDiscountRate || 0));
+                    if (memberDiscount > toggledBenefit.discount) {
+                        discountMode = 'auto';
+                        pendingConflictVoucherIdx = idx;
+                        if (conflictPrompt) conflictPrompt.style.display = 'block';
+                    } else {
+                        discountMode = 'voucher';
+                        pendingConflictVoucherIdx = null;
+                        if (conflictPrompt) conflictPrompt.style.display = 'none';
+                    }
+                }
+            } else if (toggledBenefit.isDiscountVoucher) {
+                discountMode = 'auto';
+                pendingConflictVoucherIdx = null;
+                if (conflictPrompt) conflictPrompt.style.display = 'none';
             }
 
             if (labelEl) labelEl.classList.toggle('selected', checkboxEl.checked);
@@ -705,7 +1251,8 @@
             });
 
             let isFreeship = eligibleFreeshipSubtotal >= 1000000;
-            let giamGia = 0;
+            let voucherDiscount = 0;
+            let discountVoucherItem = null;
             const selectedVouchers = [];
             const indicesToRemove = [];
             const giftProducts = [];
@@ -716,21 +1263,26 @@
                     const idx = parseInt(cb.value);
                     const rawPrize = userWonPrizes[idx];
                     if (rawPrize) {
-                        indicesToRemove.push(idx);
-                        selectedVouchers.push(rawPrize);
                         const benefit = parseVoucherBenefit(rawPrize, tamTinh);
-                        if (benefit.isFreeship) isFreeship = true;
-                        giamGia += benefit.discount;
+                        if (benefit.isDiscountVoucher) {
+                            discountVoucherItem = { idx, rawPrize, discount: benefit.discount };
+                            voucherDiscount = benefit.discount;
+                        } else {
+                            // Freeship hoặc quà hiện vật 0đ không xung đột: luôn áp dụng và trừ bình thường
+                            indicesToRemove.push(idx);
+                            selectedVouchers.push(rawPrize);
+                            if (benefit.isFreeship) isFreeship = true;
 
-                        if (benefit.giftItemName) {
-                            giftProducts.push({
-                                ten: benefit.giftItemName,
-                                loai: "Quà tặng Voucher (0đ)",
-                                gia: 0,
-                                giaGocChu: "0đ",
-                                soLuong: 1,
-                                anh: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUasrlZDK2aoQln8Y41Occ8yWOU5hq39ciRQ&s"
-                            });
+                            if (benefit.giftItemName) {
+                                giftProducts.push({
+                                    ten: benefit.giftItemName,
+                                    loai: "Quà tặng Voucher (0đ)",
+                                    gia: 0,
+                                    giaGocChu: "0đ",
+                                    soLuong: 1,
+                                    anh: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUasrlZDK2aoQln8Y41Occ8yWOU5hq39ciRQ&s"
+                                });
+                            }
                         }
                     }
                 });
@@ -740,13 +1292,45 @@
                     const lbl = document.getElementById(`v-item-${cb.value}`);
                     if (lbl) lbl.classList.remove('selected');
                 });
+                discountMode = 'auto';
+                pendingConflictVoucherIdx = null;
+                const cp = document.getElementById('voucher-conflict-prompt');
+                if (cp) cp.style.display = 'none';
             }
 
             renderGiftCartItems(giftProducts);
 
             const phiShip = isFreeship ? 0 : 30000;
-            if (giamGia > tamTinh) giamGia = tamTinh;
-            const tongCong = Math.max(0, tamTinh + phiShip - giamGia);
+            const memberDiscount = Math.round(tamTinh * (userMemberDiscountRate || 0));
+
+            let appliedDiscount = 0;
+            let usedMemberDiscount = false;
+
+            if (discountMode === 'voucher' && discountVoucherItem) {
+                appliedDiscount = voucherDiscount;
+                usedMemberDiscount = false;
+            } else if (discountMode === 'rank' || !discountVoucherItem) {
+                appliedDiscount = memberDiscount;
+                usedMemberDiscount = memberDiscount > 0;
+            } else {
+                // 'auto'
+                if (voucherDiscount > 0 && voucherDiscount >= memberDiscount) {
+                    appliedDiscount = voucherDiscount;
+                    usedMemberDiscount = false;
+                } else {
+                    appliedDiscount = memberDiscount;
+                    usedMemberDiscount = memberDiscount > 0;
+                }
+            }
+
+            // Chỉ đưa voucher giảm giá vào danh sách xóa & ghi chú khi thực sự áp dụng voucher đó
+            if (!usedMemberDiscount && discountVoucherItem) {
+                indicesToRemove.push(discountVoucherItem.idx);
+                selectedVouchers.push(discountVoucherItem.rawPrize);
+            }
+
+            const finalDiscount = Math.min(tamTinh, appliedDiscount);
+            const tongCong = Math.max(0, tamTinh + phiShip - finalDiscount);
 
             subtotalEl.innerText = tamTinh.toLocaleString('vi-VN') + "đ";
             if (isFreeship) {
@@ -755,16 +1339,25 @@
                 shippingEl.innerHTML = `<strong>30.000đ</strong>`;
             }
 
-            if (giamGia > 0) {
+            const discountLabelEl = document.getElementById('discount-label');
+            const ruleNoteEl = document.getElementById('breakdown-discount-rule-note');
+            if (finalDiscount > 0) {
                 discountRow.style.display = "flex";
-                discountEl.innerText = `-${giamGia.toLocaleString('vi-VN')}đ`;
+                if (discountLabelEl) {
+                    discountLabelEl.innerHTML = usedMemberDiscount
+                        ? `<i class="fas fa-crown"></i> Ưu đãi Hạng thành viên (-${Math.round(userMemberDiscountRate * 100)}%):`
+                        : `<i class="fas fa-tags"></i> Giảm giá Voucher:`;
+                }
+                discountEl.innerText = `-${finalDiscount.toLocaleString('vi-VN')}đ`;
+                if (ruleNoteEl) ruleNoteEl.style.display = 'block';
             } else {
                 discountRow.style.display = "none";
+                if (ruleNoteEl) ruleNoteEl.style.display = 'none';
             }
 
             finalTotalEl.innerText = tongCong.toLocaleString('vi-VN') + "đ";
 
-            return { tamTinh, phiShip, giamGia, tongCong, isFreeship, selectedVouchers, indicesToRemove, giftProducts };
+            return { tamTinh, phiShip, giamGia: finalDiscount, tongCong, isFreeship, selectedVouchers, indicesToRemove, giftProducts, usedMemberDiscount };
         }
 
         function updateHeaderCartCount() {
@@ -825,7 +1418,7 @@
             calculateOrderSummary();
         }
 
-        window.changeCartQty = function(index, amount) {
+        window.changeCartQty = function (index, amount) {
             const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
             if (!gioHang[index]) return;
 
@@ -849,7 +1442,7 @@
             updateHeaderCartCount();
         };
 
-        window.removeCartItem = function(index) {
+        window.removeCartItem = function (index) {
             const gioHang = JSON.parse(localStorage.getItem('cart')) || [];
             gioHang.splice(index, 1);
             localStorage.setItem('cart', JSON.stringify(gioHang));
@@ -858,7 +1451,7 @@
         };
 
         // 4. HIỂN THỊ POPUP MÃ VIETQR ĐỘNG SAU KHI CHỐT ĐƠN
-        window.switchQrMode = function(mode) {
+        window.switchQrMode = function (mode) {
             const isDeposit = mode === 'deposit';
             document.getElementById('tab-qr-full').classList.toggle('active', !isDeposit);
             document.getElementById('tab-qr-deposit').classList.toggle('active', isDeposit);
@@ -921,14 +1514,30 @@
             if (gioHang.length === 0) return;
 
             const summary = calculateOrderSummary();
-            const { tamTinh, phiShip, giamGia, tongCong, selectedVouchers, indicesToRemove, giftProducts } = summary;
+            const { tamTinh, phiShip, giamGia, tongCong, selectedVouchers, indicesToRemove, giftProducts, usedMemberDiscount } = summary;
+
+            // Tuyệt đối không cho phép vừa trừ tiền theo Hạng thành viên vừa giữ tick Voucher giảm giá
+            if (usedMemberDiscount) {
+                document.querySelectorAll('.voucher-checkbox:checked').forEach(cb => {
+                    const cbIdx = parseInt(cb.value);
+                    const parsed = parseVoucherBenefit(userWonPrizes[cbIdx] || "", tamTinh);
+                    if (parsed.isDiscountVoucher) {
+                        cb.checked = false;
+                        const lbl = document.getElementById(`v-item-${cbIdx}`);
+                        if (lbl) lbl.classList.remove('selected');
+                    }
+                });
+            }
 
             // Gộp sản phẩm khách mua + sản phẩm quà tặng từ Voucher (0đ) vào danh sách sản phẩm của đơn hàng
             const danhSachSanPhamDayDu = [...gioHang, ...giftProducts];
 
             const noteParts = [`Ngôn ngữ: ${ngonNgu}`];
+            if (usedMemberDiscount && giamGia > 0) {
+                noteParts.push(`[ƯU ĐÃI HẠNG THÀNH VIÊN (-${Math.round(userMemberDiscountRate * 100)}%): -${giamGia.toLocaleString('vi-VN')}đ]`);
+            }
             if (selectedVouchers.length > 0) {
-                noteParts.push(`[DÙNG QUÀ: ${selectedVouchers.join(' + ')}${giamGia > 0 ? ` (-${giamGia.toLocaleString('vi-VN')}đ)` : ''}]`);
+                noteParts.push(`[DÙNG QUÀ: ${selectedVouchers.join(' + ')}${(!usedMemberDiscount && giamGia > 0) ? ` (-${giamGia.toLocaleString('vi-VN')}đ)` : ''}]`);
             }
             noteParts.push(`[Ship: ${phiShip === 0 ? 'Freeship 0đ' : '30.000đ'}]`);
             if (ghiChu) noteParts.push(ghiChu);
@@ -956,6 +1565,16 @@
                 localStorage.removeItem('cart');
                 updateHeaderCartCount();
 
+                if (currentUserUid && currentUserUid !== "khach-vang-lai" && typeof window.sendNotification === "function") {
+                    await window.sendNotification({
+                        uid: currentUserUid,
+                        type: "order",
+                        title: "Đặt hàng thành công",
+                        message: `Đơn hàng #${shortCode} của bạn đã được ghi nhận và đang chờ xác nhận.`,
+                        link: "tai-khoan.html"
+                    });
+                }
+
                 // Xóa các voucher đã sử dụng khỏi tài khoản
                 if (indicesToRemove.length > 0) {
                     try {
@@ -975,7 +1594,7 @@
                     ? `\n🎁 Quà tặng kèm: ${giftProducts.map(g => `${g.ten} (0đ)`).join(', ')}`
                     : "";
                 const teleMsg =
-`📦 CÓ ĐƠN ĐẶT HÀNG MỚI!
+                    `📦 CÓ ĐƠN ĐẶT HÀNG MỚI!
 Mã đơn: #${shortCode}
 -------------------------
 👤 Khách: ${ten}
@@ -1010,4 +1629,5 @@ Mã đơn: #${shortCode}
         });
     </script>
 </body>
+
 </html>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,40 +8,590 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        .account-container { max-width: 1000px; margin: 100px auto 50px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 3fr; gap: 30px; }
-        .account-sidebar { background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid #e0d9c5; height: fit-content; text-align: center; }
-        .account-avatar { font-size: 60px; color: #4a6741; margin-bottom: 15px; }
-        .account-email { font-weight: bold; color: #333; margin-bottom: 20px; word-break: break-all; }
-        .btn-logout { width: 100%; background: #f1f2f6; color: #ff4757; border: 1px solid #ff4757; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
-        .btn-logout:hover { background: #ff4757; color: white; }
-        .order-history-section { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid #e0d9c5; }
-        .order-history-section h2 { color: #4a6741; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
-        .order-card { border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
-        .order-header { display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 10px; margin-bottom: 10px; font-size: 14px; }
-        .order-id { font-weight: bold; color: #555; }
-        .order-date { color: #888; }
-        .order-status { font-weight: bold; padding: 5px 12px; border-radius: 15px; font-size: 12px; }
+        .account-container {
+            max-width: 1000px;
+            margin: 100px auto 50px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 30px;
+        }
 
-        .status-dang-xem-xet { background: #fff3e0; color: #e67e22; border: 1px solid #f39c12; }
-        .status-dang-chuan-bi { background: #f4ecf8; color: #8e44ad; border: 1px solid #9b59b6; }
-        .status-dang-giao { background: #e3f2fd; color: #3498db; border: 1px solid #2980b9; }
-        .status-hoan-thanh { background: #e8f5e9; color: #27ae60; border: 1px solid #2ecc71; }
-        .status-da-huy { background: #ffebee; color: #e74c3c; border: 1px solid #c0392b; }
+        .account-sidebar {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0d9c5;
+            height: fit-content;
+            text-align: center;
+        }
 
-        .order-products { margin-bottom: 15px; }
-        .product-line { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; }
-        .product-line img { width: 50px; height: 50px; object-fit: contain; border: 1px solid #eee; border-radius: 5px; }
-        .product-info-mini { flex: 1; }
-        .order-footer { display: flex; justify-content: flex-end; align-items: center; font-size: 16px; border-top: 1px solid #eee; padding-top: 10px; }
-        .order-total-price { font-weight: bold; color: #ff4757; font-size: 18px; margin-left: 10px; }
-        .no-orders { text-align: center; padding: 40px; color: #666; }
+        .account-avatar {
+            font-size: 60px;
+            color: #4a6741;
+            margin-bottom: 15px;
+        }
 
-        .admin-note-box { background: #fff9e6; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 13px; color: #d35400; border: 1px dashed #f1c40f; display: flex; align-items: center; gap: 10px; }
-        .btn-tracking { background: #3498db; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-weight: bold; display: inline-block; transition: opacity 0.3s; }
-        .btn-tracking:hover { opacity: 0.8; }
-        @media (max-width: 768px) { .account-container { grid-template-columns: 1fr; } }
+        .account-email {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+
+        .btn-logout {
+            width: 100%;
+            background: #f1f2f6;
+            color: #ff4757;
+            border: 1px solid #ff4757;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #ff4757;
+            color: white;
+        }
+
+        .order-history-section {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0d9c5;
+        }
+
+        .order-history-section h2 {
+            color: #4a6741;
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .order-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .order-id {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .order-date {
+            color: #888;
+        }
+
+        .order-status {
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .status-dang-xem-xet {
+            background: #fff3e0;
+            color: #e67e22;
+            border: 1px solid #f39c12;
+        }
+
+        .status-dang-chuan-bi {
+            background: #f4ecf8;
+            color: #8e44ad;
+            border: 1px solid #9b59b6;
+        }
+
+        .status-dang-giao {
+            background: #e3f2fd;
+            color: #3498db;
+            border: 1px solid #2980b9;
+        }
+
+        .status-hoan-thanh {
+            background: #e8f5e9;
+            color: #27ae60;
+            border: 1px solid #2ecc71;
+        }
+
+        .status-da-huy {
+            background: #ffebee;
+            color: #e74c3c;
+            border: 1px solid #c0392b;
+        }
+
+        .order-products {
+            margin-bottom: 15px;
+        }
+
+        .product-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .product-line img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border: 1px solid #eee;
+            border-radius: 5px;
+        }
+
+        .product-info-mini {
+            flex: 1;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-size: 16px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .order-total-price {
+            font-weight: bold;
+            color: #ff4757;
+            font-size: 18px;
+            margin-left: 10px;
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .admin-note-box {
+            background: #fff9e6;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #d35400;
+            border: 1px dashed #f1c40f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-tracking {
+            background: #3498db;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            transition: opacity 0.3s;
+        }
+
+        .btn-tracking:hover {
+            opacity: 0.8;
+        }
+
+        /* Gamification Profile & Wardrobe */
+        .exp-box {
+            background: #fdfaf3;
+            border: 1px solid #e0d9c5;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 14px 0;
+            text-align: left;
+        }
+
+        .exp-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: bold;
+            color: #4a6741;
+            margin-bottom: 6px;
+        }
+
+        .exp-bar-bg {
+            height: 10px;
+            background: #e8e2d2;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .exp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #f1c40f);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .checkin-status {
+            font-size: 12px;
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .spent-badge {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #d35400;
+            background: #fff5e6;
+            border: 1px dashed #f39c12;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .acc-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .acc-tab-btn {
+            padding: 9px 16px;
+            border: 1px solid #e0d9c5;
+            background: #fdfaf3;
+            color: #555;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .acc-tab-btn.active {
+            background: #4a6741;
+            color: #fff;
+            border-color: #4a6741;
+        }
+
+        .acc-panel {
+            display: none;
+        }
+
+        .acc-panel.active {
+            display: block;
+        }
+
+        .profile-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .profile-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #444;
+        }
+
+        .profile-field input,
+        .profile-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .btn-save-profile {
+            background: #4a6741;
+            color: #fff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-save-profile:hover {
+            background: #365132;
+        }
+
+        .wardrobe-subtabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 18px 0 14px;
+        }
+
+        .w-sub-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid #ddd;
+            background: #fff;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .w-sub-btn.active {
+            background: #d35400;
+            color: #fff;
+            border-color: #d35400;
+        }
+
+        .w-sub-panel {
+            display: none;
+        }
+
+        .w-sub-panel.active {
+            display: block;
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+            gap: 12px;
+        }
+
+        .avatar-pick-card {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fff;
+        }
+
+        .avatar-pick-card:hover {
+            border-color: #f39c12;
+            transform: translateY(-2px);
+        }
+
+        .avatar-pick-card.is-equipped {
+            border-color: #27ae60;
+            background: #f0fbf4;
+        }
+
+        .avatar-pick-card img {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 6px;
+        }
+
+        .avatar-pick-card span {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.25;
+        }
+
+        .frame-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .frame-card {
+            border: 1px solid #e0d9c5;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: #fdfaf3;
+        }
+
+        .frame-card.is-locked {
+            opacity: 0.6;
+        }
+
+        .frame-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .frame-card-info h4 {
+            margin: 0 0 4px;
+            font-size: 13.5px;
+            color: #2c3e50;
+        }
+
+        .frame-card-info p {
+            margin: 0 0 8px;
+            font-size: 11.5px;
+            color: #666;
+        }
+
+        .btn-equip {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #4a6741;
+            color: #fff;
+        }
+
+        .btn-equip.is-active {
+            background: #27ae60;
+            cursor: default;
+        }
+
+        .btn-equip:disabled {
+            background: #bbb;
+            cursor: not-allowed;
+        }
+
+        .title-list,
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .title-card,
+        .badge-card {
+            border: 1px solid #e0d9c5;
+            border-radius: 10px;
+            padding: 12px;
+            background: #fdfaf3;
+        }
+
+        .exp-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .exp-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #fdfaf3;
+            border: 1px solid #eee;
+            font-size: 13.5px;
+        }
+
+        .exp-plus {
+            color: #27ae60;
+            font-weight: 800;
+        }
+
+        .exp-minus {
+            color: #e74c3c;
+            font-weight: 800;
+        }
+
+        body.dark-theme .account-sidebar,
+        body.dark-theme .order-history-section {
+            background: #1a252f;
+            border-color: #2c3e50;
+            color: #ecf0f1;
+        }
+
+        body.dark-theme .exp-box,
+        body.dark-theme .frame-card,
+        body.dark-theme .title-card,
+        body.dark-theme .badge-card,
+        body.dark-theme .exp-history-item,
+        body.dark-theme .avatar-pick-card {
+            background: #23313d;
+            border-color: #34495e;
+            color: #ecf0f1;
+        }
+
+        body.dark-theme .avatar-pick-card span,
+        body.dark-theme .frame-card-info h4,
+        body.dark-theme .profile-field label,
+        body.dark-theme .account-email {
+            color: #ecf0f1;
+        }
+
+        body.dark-theme .profile-field input,
+        body.dark-theme .profile-field select {
+            background: #121b16;
+            color: #ecf0f1;
+            border-color: #34495e;
+        }
+
+        body.dark-theme .acc-tab-btn {
+            background: #23313d;
+            color: #bdc3c7;
+            border-color: #34495e;
+        }
+
+        body.dark-theme .acc-tab-btn.active {
+            background: #4a6741;
+            color: #fff;
+        }
+
+        body.dark-theme .spent-badge {
+            background: #1a252f;
+            color: #f1c40f;
+            border: 1px solid #f1c40f;
+        }
+
+        body.dark-theme .w-sub-btn {
+            background: #23313d;
+            color: #bdc3c7;
+            border-color: #34495e;
+        }
+
+        body.dark-theme .w-sub-btn.active {
+            background: #4a6741;
+            color: #fff;
+            border-color: #f1c40f;
+        }
+
+        body.dark-theme .btn-equip.is-active,
+        body.dark-theme .btn-equip:disabled {
+            background: #2c3e50;
+            color: #f1c40f;
+            border: 1px solid #f1c40f;
+            opacity: 0.95;
+        }
+
+        @media (max-width: 768px) {
+            .account-container {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
+
 <body class="index-page">
     <header id="global-header" class="index-header"></header>
     <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
@@ -48,24 +599,104 @@
 
     <div class="account-container">
         <div class="account-sidebar">
-            <div class="account-avatar"><i class="fas fa-user-circle"></i></div>
-            <h3 style="margin-top:0;">Tài khoản của bạn</h3>
-            <div class="account-email" id="user-email">Đang tải...</div>
+            <div id="sidebar-identity-preview"
+                style="display:flex; justify-content:center; margin-bottom:10px; text-align:left;">
+                <div class="account-avatar"><i class="fas fa-user-circle"></i></div>
+            </div>
+            <div class="account-email" id="user-email" style="font-size:13px; color:#777; margin-bottom:10px;">Đang
+                tải...</div>
 
-            <button onclick="window.location.href='dang-ky-phe.html'" style="width: 100%; background: #f39c12; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 15px;">
+            <div class="exp-box">
+                <div class="exp-label-row">
+                    <span id="sidebar-level-text">Level 1</span>
+                    <span id="sidebar-exp-text">0 / 100 EXP (0%)</span>
+                </div>
+                <div class="exp-bar-bg">
+                    <div class="exp-bar-fill" id="sidebar-exp-bar" style="width:0%"></div>
+                </div>
+                <div class="checkin-status" id="sidebar-checkin-status"><i class="fas fa-calendar-check"></i> Tự động
+                    điểm danh mỗi ngày (+10 EXP)</div>
+                <div class="spent-badge" id="sidebar-spent-info">Tổng chi tiêu: <strong>0đ</strong> (Ưu đãi: 0%)</div>
+            </div>
+
+            <button onclick="window.location.href='dang-ky-phe.html'"
+                style="width: 100%; background: #f39c12; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px;">
                 <i class="fas fa-upload"></i> Đăng tải Phe Fanmade
             </button>
 
-            <button onclick="window.location.href='admin-don-hang.html'" id="btn-admin" style="display: none; width: 100%; background: #2c3e50; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 15px;">
+            <button onclick="window.location.href='admin-don-hang.html'" id="btn-admin"
+                style="display: none; width: 100%; background: #2c3e50; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px;">
                 <i class="fas fa-crown"></i> Quản trị hệ thống
             </button>
             <button class="btn-logout" id="btn-logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
         </div>
 
         <div class="order-history-section">
-            <h2><i class="fas fa-history"></i> Lịch sử đơn hàng</h2>
-            <div id="orders-container">
-                <div style="text-align:center; padding: 30px;"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...</div>
+            <div class="acc-tabs">
+                <button class="acc-tab-btn active" onclick="window.switchAccTab('profile', this)"><i
+                        class="fas fa-id-card"></i> Hồ sơ & Tủ đồ</button>
+                <button class="acc-tab-btn" onclick="window.switchAccTab('orders', this)"><i class="fas fa-history"></i>
+                    Lịch sử đơn hàng</button>
+                <button class="acc-tab-btn" onclick="window.switchAccTab('exp', this)"><i class="fas fa-star"></i> Lịch
+                    sử nhận EXP</button>
+            </div>
+
+            <!-- TAB 1: HỒ SƠ & TỦ ĐỒ -->
+            <div id="acc-panel-profile" class="acc-panel active">
+                <h2><i class="fas fa-user-edit"></i> Hồ sơ cá nhân</h2>
+                <div class="profile-form-grid">
+                    <div class="profile-field">
+                        <label>Nickname hiển thị</label>
+                        <input type="text" id="prof-nickname">
+                    </div>
+                    <div class="profile-field">
+                        <label>Phe yêu thích nhất</label>
+                        <select id="prof-faction"></select>
+                    </div>
+                    <div class="profile-field">
+                        <label>Khu vực chơi</label>
+                        <input type="text" id="prof-region">
+                    </div>
+                </div>
+                <button class="btn-save-profile" onclick="window.saveUserProfile()"><i class="fas fa-save"></i> Lưu
+                    thông tin hồ sơ</button>
+                <span id="prof-save-msg" style="margin-left:12px; font-size:13px; font-weight:bold;"></span>
+
+                <h2 style="margin-top:28px;"><i class="fas fa-box-open"></i> Tủ đồ cá nhân</h2>
+                <div class="wardrobe-subtabs">
+                    <button class="w-sub-btn active" onclick="window.switchWardrobeTab('avatars', this)">Avatar Phe
+                        phái</button>
+                    <button class="w-sub-btn" onclick="window.switchWardrobeTab('frames', this)">Kho Khung</button>
+                    <button class="w-sub-btn" onclick="window.switchWardrobeTab('titles', this)">Huy hiệu</button>
+                </div>
+
+                <div id="w-panel-avatars" class="w-sub-panel active">
+                    <div class="avatar-grid" id="avatar-picker-grid"></div>
+                </div>
+                <div id="w-panel-frames" class="w-sub-panel">
+                    <div class="frame-grid" id="frame-picker-grid"></div>
+                </div>
+                <div id="w-panel-titles" class="w-sub-panel">
+                    <h4 style="margin:0 0 10px;">Chọn Danh hiệu hiển thị</h4>
+                    <div class="title-list" id="title-picker-grid"></div>
+                    <h4 style="margin:20px 0 10px;">Huy hiệu</h4>
+                    <div class="badge-grid" id="badge-list-grid"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LỊCH SỬ ĐƠN HÀNG -->
+            <div id="acc-panel-orders" class="acc-panel">
+                <h2><i class="fas fa-history"></i> Lịch sử đơn hàng</h2>
+                <div id="orders-container">
+                    <div style="text-align:center; padding: 30px;"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ
+                        liệu...</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: LỊCH SỬ EXP -->
+            <div id="acc-panel-exp" class="acc-panel">
+                <h2><i class="fas fa-star"></i> Lịch sử nhận EXP (20 giao dịch gần nhất)</h2>
+                <div class="exp-history-list" id="exp-history-container"></div>
             </div>
         </div>
     </div>
@@ -79,7 +710,12 @@
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, collection, query, where, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import {
+            AVATAR_FRAMES, FACTION_AVATARS, BADGES_CONFIG, DEFAULT_AVATAR,
+            getLevelProgress, getAutoRankTitle, getSpendingDiscountRate,
+            renderUserIdentity, checkAndAutoCheckIn, getTodayDateStr, escapeHtml, showGamificationToast
+        } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -94,8 +730,218 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        let currentUser = null;
+        let currentProfile = {};
+
+        window.switchAccTab = function (tab, btn) {
+            document.querySelectorAll('.acc-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.acc-panel').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('acc-panel-' + tab)?.classList.add('active');
+        };
+
+        window.switchWardrobeTab = function (tab, btn) {
+            document.querySelectorAll('.w-sub-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.w-sub-panel').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('w-panel-' + tab)?.classList.add('active');
+        };
+
+        function populateFactionSelect(selected) {
+            const sel = document.getElementById('prof-faction');
+            if (!sel) return;
+            sel.innerHTML = `<option value="">-- Chọn phe yêu thích --</option>` +
+                FACTION_AVATARS.map(f => `<option value="${escapeHtml(f.label)}">${escapeHtml(f.label)}</option>`).join('');
+            sel.value = selected || '';
+        }
+
+        function renderProfileUI() {
+            const data = currentProfile;
+            document.getElementById('sidebar-identity-preview').innerHTML = renderUserIdentity(data, { showSubInfo: true });
+
+            const prog = getLevelProgress(data.exp, data.level);
+            document.getElementById('sidebar-level-text').innerText = `Level ${prog.level}`;
+            document.getElementById('sidebar-exp-text').innerText = `${prog.exp} / ${prog.nextExp} EXP (${prog.percent}%)`;
+            document.getElementById('sidebar-exp-bar').style.width = `${prog.percent}%`;
+
+            const today = getTodayDateStr();
+            const checkinEl = document.getElementById('sidebar-checkin-status');
+            if (data.lastCheckInDate === today) {
+                checkinEl.innerHTML = `<i class="fas fa-check-circle"></i> Đã nhận +10 EXP điểm danh hôm nay`;
+            } else {
+                checkinEl.innerHTML = `<i class="fas fa-calendar-check"></i> Tự động điểm danh khi đăng nhập (+10 EXP)`;
+            }
+
+            const totalSpent = Number(data.totalSpent) || 0;
+            const rate = Math.round(getSpendingDiscountRate(totalSpent) * 100);
+            document.getElementById('sidebar-spent-info').innerHTML =
+                `Tổng chi tiêu: <strong>${totalSpent.toLocaleString('vi-VN')}đ</strong> (Ưu đãi thành viên: <strong>${rate}%</strong>)`;
+
+            document.getElementById('prof-nickname').value = data.nickname || data.ten || '';
+            populateFactionSelect(data.favoriteFaction || '');
+            document.getElementById('prof-region').value = data.playRegion || '';
+
+            // 1. Avatar picker
+            const curAvatar = data.avatarUrl || DEFAULT_AVATAR;
+            document.getElementById('avatar-picker-grid').innerHTML = FACTION_AVATARS.map(av => {
+                const active = curAvatar === av.url ? ' is-equipped' : '';
+                return `
+                    <div class="avatar-pick-card${active}" onclick="window.equipAvatar('${av.url}')">
+                        <img src="${av.url}" alt="${escapeHtml(av.label)}">
+                        <span>${escapeHtml(av.label)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Frame picker
+            const unlocked = Array.isArray(data.unlockedFrames) ? data.unlockedFrames : ['frame-wood'];
+            const eqFrame = data.equippedFrame || 'frame-wood';
+            document.getElementById('frame-picker-grid').innerHTML = AVATAR_FRAMES.map(fr => {
+                const isUnlocked = unlocked.includes(fr.id) || fr.id === 'frame-wood';
+                const isEq = eqFrame === fr.id;
+                return `
+                    <div class="frame-card${isUnlocked ? '' : ' is-locked'}">
+                        <div class="avatar-wrapper ${fr.id}" style="width:48px; height:48px;">
+                            <img src="${escapeHtml(curAvatar)}" alt="preview">
+                        </div>
+                        <div class="frame-card-info">
+                            <h4>${escapeHtml(fr.name)}</h4>
+                            <p>${escapeHtml(fr.desc)}</p>
+                            ${isEq
+                        ? `<button class="btn-equip is-active" disabled>Đang trang bị</button>`
+                        : (isUnlocked
+                            ? `<button class="btn-equip" onclick="window.equipFrame('${fr.id}')">Trang bị</button>`
+                            : `<button class="btn-equip" disabled>🔒 Chưa mở khóa</button>`)
+                    }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 3. Titles & Badges
+            const specialTitles = Array.isArray(data.specialTitles) ? [...data.specialTitles] : [];
+            if (data.role === 'admin' && !specialTitles.includes('Quản Trị Viên')) specialTitles.push('Quản Trị Viên');
+            const eqTitle = data.equippedTitle || 'rank-auto';
+            const autoTitle = getAutoRankTitle(prog.level);
+
+            const titleItems = [
+                { id: 'rank-auto', label: `Tự động theo cấp (${autoTitle})`, desc: 'Thay đổi tự động khi lên cấp.' },
+                ...specialTitles.map(t => ({ id: t, label: t, desc: 'Danh hiệu đặc biệt đã mở khóa.' }))
+            ];
+            document.getElementById('title-picker-grid').innerHTML = titleItems.map(t => {
+                const isEq = eqTitle === t.id;
+                return `
+                    <div class="title-card">
+                        <strong>${escapeHtml(t.label)}</strong>
+                        <p style="font-size:12px; color:#777; margin:6px 0 10px;">${escapeHtml(t.desc)}</p>
+                        ${isEq
+                        ? `<button class="btn-equip is-active" disabled>Đang dùng</button>`
+                        : `<button class="btn-equip" onclick="window.equipTitle('${escapeHtml(t.id)}')">Sử dụng</button>`
+                    }
+                    </div>
+                `;
+            }).join('');
+
+            const ownedBadges = Array.isArray(data.badges) ? data.badges : [];
+            document.getElementById('badge-list-grid').innerHTML = Object.entries(BADGES_CONFIG).map(([id, cfg]) => {
+                const has = ownedBadges.includes(id);
+                return `
+                    <div class="badge-card" style="${has ? '' : 'opacity:0.45;'}">
+                        <strong>${cfg.icon} ${escapeHtml(cfg.name)}</strong>
+                        <p style="font-size:12px; color:#777; margin:4px 0 0;">${escapeHtml(cfg.desc)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. EXP History (20 latest)
+            const hist = (Array.isArray(data.expHistory) ? data.expHistory : []).slice(0, 20);
+            const histEl = document.getElementById('exp-history-container');
+            if (!hist.length) {
+                histEl.innerHTML = `<div class="no-orders">Chưa có lịch sử nhận EXP nào.</div>`;
+            } else {
+                histEl.innerHTML = hist.map(h => {
+                    const amt = Number(h.amount) || 0;
+                    const cls = amt >= 0 ? 'exp-plus' : 'exp-minus';
+                    const sign = amt >= 0 ? '+' : '';
+                    const timeStr = h.timestamp ? new Date(h.timestamp).toLocaleString('vi-VN') : '';
+                    return `
+                        <div class="exp-history-item">
+                            <div>
+                                <strong>${escapeHtml(h.action || 'Hoạt động')}</strong>
+                                <div style="font-size:11.5px; color:#888;">${timeStr}</div>
+                            </div>
+                            <span class="${cls}">${sign}${amt} EXP</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        async function loadUserProfile(user) {
+            const userRef = doc(db, "tai-khoan", user.uid);
+            await checkAndAutoCheckIn(user.uid, user.email || "");
+            const snap = await getDoc(userRef);
+            currentProfile = snap.exists() ? snap.data() : {
+                email: user.email,
+                level: 1,
+                exp: 0,
+                unlockedFrames: ['frame-wood'],
+                equippedFrame: 'frame-wood',
+                equippedTitle: 'rank-auto',
+                avatarUrl: DEFAULT_AVATAR,
+                totalSpent: 0
+            };
+            renderProfileUI();
+        }
+
+        window.saveUserProfile = async function () {
+            if (!currentUser) return;
+            const nickname = document.getElementById('prof-nickname').value.trim();
+            const favoriteFaction = document.getElementById('prof-faction').value;
+            const playRegion = document.getElementById('prof-region').value.trim();
+            const msgEl = document.getElementById('prof-save-msg');
+            try {
+                await setDoc(doc(db, "tai-khoan", currentUser.uid), {
+                    nickname, favoriteFaction, playRegion
+                }, { merge: true });
+                currentProfile = { ...currentProfile, nickname, favoriteFaction, playRegion };
+                renderProfileUI();
+                msgEl.style.color = '#27ae60';
+                msgEl.innerText = '✅ Đã lưu hồ sơ!';
+                setTimeout(() => { msgEl.innerText = ''; }, 2500);
+            } catch (e) {
+                msgEl.style.color = '#e74c3c';
+                msgEl.innerText = '❌ Lỗi lưu: ' + e.message;
+            }
+        };
+
+        window.equipAvatar = async function (url) {
+            if (!currentUser) return;
+            await setDoc(doc(db, "tai-khoan", currentUser.uid), { avatarUrl: url }, { merge: true });
+            currentProfile.avatarUrl = url;
+            renderProfileUI();
+            showGamificationToast('✅ Đã đổi ảnh đại diện!', 'exp');
+        };
+
+        window.equipFrame = async function (frameId) {
+            if (!currentUser) return;
+            await setDoc(doc(db, "tai-khoan", currentUser.uid), { equippedFrame: frameId }, { merge: true });
+            currentProfile.equippedFrame = frameId;
+            renderProfileUI();
+            showGamificationToast('✅ Đã trang bị khung ảnh mới!', 'exp');
+        };
+
+        window.equipTitle = async function (titleId) {
+            if (!currentUser) return;
+            await setDoc(doc(db, "tai-khoan", currentUser.uid), { equippedTitle: titleId }, { merge: true });
+            currentProfile.equippedTitle = titleId;
+            renderProfileUI();
+            showGamificationToast('✅ Đã đổi danh hiệu hiển thị!', 'exp');
+        };
+
         onAuthStateChanged(auth, async (user) => {
             if (user) {
+                currentUser = user;
                 document.getElementById('user-email').innerText = user.email;
                 let isAdmin = user.email === "cuong23022003@gmail.com";
 
@@ -115,6 +961,7 @@
                 if (isAdmin) {
                     document.getElementById('btn-admin').style.display = "block";
                 }
+                await loadUserProfile(user);
                 taiLichSuDonHang(user.uid);
             } else {
                 window.location.assign("dang-nhap.html");
@@ -273,4 +1120,5 @@
         }
     </script>
 </body>
+
 </html>

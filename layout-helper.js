@@ -57,6 +57,93 @@ function setupGlobalLayout() {
             }
             .settings-btn:hover { transform: rotate(45deg) scale(1.1); color: #d35400; }
 
+            /* --- HỆ THỐNG THÔNG BÁO (NOTIFICATION BELL & DROPDOWN) --- */
+            .notif-wrapper {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+            }
+            .notif-bell-btn {
+                background: none; border: none; cursor: pointer;
+                font-size: 18px; color: #4a6741;
+                padding: 5px 8px; position: relative;
+                display: inline-flex; align-items: center; justify-content: center;
+                transition: color 0.2s ease, transform 0.2s ease;
+            }
+            .notif-bell-btn:hover { color: #d35400; transform: scale(1.08); }
+            #notif-badge {
+                position: absolute; top: 0; right: 0;
+                min-width: 17px; height: 17px; padding: 0 4px;
+                background: #e74c3c; color: #fff;
+                font-size: 10px; font-weight: 800; line-height: 17px;
+                border-radius: 999px; border: 1.5px solid #fff;
+                display: none; align-items: center; justify-content: center;
+                box-sizing: border-box; pointer-events: none;
+            }
+            .notif-dropdown {
+                display: none;
+                position: absolute; top: calc(100% + 12px); right: -10px;
+                width: 340px; max-width: calc(100vw - 20px);
+                background: #ffffff; border: 1px solid #e0d9c5;
+                border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.16);
+                z-index: 10010; overflow: hidden;
+                text-align: left;
+            }
+            .notif-dropdown.open { display: block; }
+            .notif-header {
+                display: flex; align-items: center; justify-content: space-between;
+                padding: 12px 14px; background: #fdfaf3;
+                border-bottom: 1px solid #e0d9c5;
+            }
+            .notif-header-title {
+                font-size: 14px; font-weight: 800; color: #2c3e50;
+                display: flex; align-items: center; gap: 6px;
+            }
+            .notif-mark-all-btn {
+                background: none; border: none; color: #4a6741;
+                font-size: 12px; font-weight: 700; cursor: pointer;
+                padding: 4px 6px; border-radius: 6px;
+                display: none; align-items: center; gap: 4px;
+            }
+            .notif-mark-all-btn:hover { background: rgba(74, 103, 65, 0.12); color: #d35400; }
+            .notif-list {
+                max-height: 380px; overflow-y: auto;
+            }
+            .notif-item {
+                display: flex; align-items: flex-start; gap: 10px;
+                padding: 11px 14px; border-bottom: 1px dashed #ece6d8;
+                cursor: pointer; transition: background 0.2s ease;
+                position: relative;
+            }
+            .notif-item:last-child { border-bottom: none; }
+            .notif-item.is-unread { background: #fffaf0; }
+            .notif-item.is-read { opacity: 0.68; }
+            .notif-item:hover { background: #f4f1ea; opacity: 1; }
+            .notif-item-icon {
+                width: 34px; height: 34px; border-radius: 50%;
+                background: #f4f1ea; display: flex; align-items: center; justify-content: center;
+                font-size: 15px; flex-shrink: 0; margin-top: 2px;
+            }
+            .notif-item-body { flex: 1; min-width: 0; }
+            .notif-item-title {
+                font-size: 13px; font-weight: 700; color: #2c3e50;
+                margin-bottom: 2px; line-height: 1.35;
+            }
+            .notif-item-msg {
+                font-size: 12px; color: #555; line-height: 1.4;
+                word-break: break-word;
+            }
+            .notif-item-time { font-size: 11px; color: #888; margin-top: 4px; }
+            .notif-unread-dot {
+                width: 8px; height: 8px; border-radius: 50%;
+                background: #d35400; flex-shrink: 0; margin-top: 6px;
+            }
+            .notif-empty {
+                padding: 26px 16px; text-align: center;
+                font-size: 13px; color: #7f8c8d;
+            }
+            .notif-empty a { color: #d35400; font-weight: 700; text-decoration: none; }
+
             @media (max-width: 1050px) {
                 .header-nav .nav-item { display: none !important; }
             }
@@ -66,7 +153,11 @@ function setupGlobalLayout() {
                 .header-right { min-width: auto !important; width: auto !important; }
                 .header-nav { gap: 4px !important; margin-right: 0 !important; }
                 .header-center img { height: 34px !important; }
-                .search-btn, .settings-btn, .cart-icon-container { padding: 6px !important; margin-left: 2px !important; font-size: 17px !important; }
+                .search-btn, .settings-btn, .cart-icon-container, .notif-bell-btn { padding: 6px !important; margin-left: 2px !important; font-size: 17px !important; }
+                .notif-dropdown {
+                    position: fixed; top: 68px; left: 10px; right: 10px;
+                    width: auto; max-width: none;
+                }
             }
 
             body { padding-top: 70px; transition: background-color 0.3s ease, color 0.3s ease; }
@@ -220,11 +311,28 @@ function setupGlobalLayout() {
             body.dark-theme .header-nav .nav-item,
             body.dark-theme .cart-icon-container,
             body.dark-theme .search-btn,
-            body.dark-theme .settings-btn { color: #ecf0f1 !important; }
+            body.dark-theme .settings-btn,
+            body.dark-theme .notif-bell-btn { color: #ecf0f1 !important; }
             body.dark-theme .header-nav .nav-item:hover,
             body.dark-theme .cart-icon-container:hover,
             body.dark-theme .search-btn:hover,
-            body.dark-theme .settings-btn:hover { color: #f1c40f !important; }
+            body.dark-theme .settings-btn:hover,
+            body.dark-theme .notif-bell-btn:hover { color: #f1c40f !important; }
+            body.dark-theme #notif-badge { border-color: #121b16 !important; }
+            body.dark-theme .notif-dropdown {
+                background: #1a252f !important; border-color: #2c3e50 !important;
+                box-shadow: 0 12px 32px rgba(0,0,0,0.6) !important;
+            }
+            body.dark-theme .notif-header { background: #121b16 !important; border-bottom-color: #2c3e50 !important; }
+            body.dark-theme .notif-header-title, body.dark-theme .notif-item-title { color: #f1c40f !important; }
+            body.dark-theme .notif-mark-all-btn { color: #dce4ec !important; }
+            body.dark-theme .notif-mark-all-btn:hover { background: #23313d !important; color: #f1c40f !important; }
+            body.dark-theme .notif-item { border-bottom-color: #2c3e50 !important; }
+            body.dark-theme .notif-item.is-unread { background: #23313d !important; }
+            body.dark-theme .notif-item:hover { background: #2a3b49 !important; }
+            body.dark-theme .notif-item-icon { background: #121b16 !important; }
+            body.dark-theme .notif-item-msg { color: #dce4ec !important; }
+            body.dark-theme .notif-item-time, body.dark-theme .notif-empty { color: #95a5a6 !important; }
             body.dark-theme .menu-btn span { background-color: #ecf0f1 !important; }
 
             body.dark-theme .faction-frame, body.dark-theme .tasks-section, body.dark-theme .wheel-section,
@@ -347,6 +455,23 @@ function setupGlobalLayout() {
                     <a href="san-pham.html" class="nav-item">ShopNhaNhimm</a>
                     <a href="set-keo.html" class="nav-item" style="color:#d35400;"><i class="fas fa-handshake"></i> Set Kèo</a>
                     <a href="cai-dat.html" class="settings-btn" title="Cài đặt chung"><i class="fas fa-cog"></i></a>
+                    <div id="notif-wrapper" class="notif-wrapper">
+                        <button type="button" id="notif-bell-btn" class="notif-bell-btn" title="Thông báo" aria-label="Thông báo">
+                            <i class="fas fa-bell"></i>
+                            <span id="notif-badge">0</span>
+                        </button>
+                        <div id="notif-dropdown" class="notif-dropdown" role="menu">
+                            <div class="notif-header">
+                                <span class="notif-header-title"><i class="fas fa-bell"></i> Thông báo</span>
+                                <button type="button" id="notif-mark-all-btn" class="notif-mark-all-btn">
+                                    <i class="fas fa-check-double"></i> Đánh dấu tất cả đã đọc
+                                </button>
+                            </div>
+                            <div id="notif-list" class="notif-list">
+                                <div class="notif-empty">Đang tải thông báo...</div>
+                            </div>
+                        </div>
+                    </div>
                     <button class="search-btn" onclick="window.toggleSearch()" style="background:none; border:none; font-size:18px; color:#4a6741; cursor:pointer;" title="Tìm kiếm">
                         <i class="fas fa-search"></i>
                     </button>
@@ -604,6 +729,14 @@ function setupGlobalLayout() {
     // 8. THANH TÌM KIẾM GỢI Ý TOÀN CỤC & RƯƠNG KHO BÁU
     initGlobalSearchBar();
     initMysteryGiftChest();
+
+    // 9. TỰ ĐỘNG NẠP MODULE THÔNG BÁO NẾU TRANG CHƯA CÓ
+    if (!document.querySelector('script[src*="notification-helper.js"]')) {
+        const notifScript = document.createElement('script');
+        notifScript.type = 'module';
+        notifScript.src = 'notification-helper.js';
+        document.body.appendChild(notifScript);
+    }
 }
 
 function initGlobalSearchBar() {

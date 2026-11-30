@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "cuong23022003@gmail.com" ||
+        get(/databases/$(database)/documents/tai-khoan/$(request.auth.uid)).data.role == "admin"
+      );
+    }
+
+    // Hồ sơ tài khoản & Hệ thống Level / EXP
+    match /tai-khoan/{uid} {
+      allow read: if true;
+
+      // Tạo mới tài khoản: không cho phép tự gán role admin hoặc specialTitles
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && (!('role' in request.resource.data) || request.resource.data.role == 'user')
+        && (!('specialTitles' in request.resource.data) || request.resource.data.specialTitles.size() == 0);
+
+      // Cập nhật: Admin toàn quyền; chủ tài khoản chỉ được sửa các trường hồ sơ / EXP hợp lệ,
+      // không được tự đổi role, totalSpent hoặc tự gắn specialTitles
+      allow update: if isAdmin() || (
+        isSignedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'specialTitles', 'totalSpent'])
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Vòng quay may mắn & Kho quà / Voucher
+    match /users-vong-quay/{uid} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+
+    match /vong-quay-qua/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /vong-quay-nhiem-vu/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Bình luận & FAQ cộng đồng
+    match /binh-luan-phe/{id} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    match /faq-comments/{id} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Set kèo tìm người chơi
+    match /set-keo/{id} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Phe phái & Phe chờ duyệt
+    match /phe-phai/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /phe-cho-duyet/{id} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    // Sản phẩm & Đơn hàng
+    match /san-pham/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /don-hang/{id} {
+      allow create: if true;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uidKhachHang == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Hệ thống Thông báo (Notifications)
+    match /notifications/{docId} {
+      allow create: if isAuth();
+      allow read, update: if isAdmin() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+  }
+}

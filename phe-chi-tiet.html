@@ -238,6 +238,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { renderUserIdentity, grantDailyCommentExp } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -385,6 +386,15 @@
                 let html = "";
                 let totalScore = 0;
 
+                const uidList = [...new Set(reviews.map(r => r.uid).filter(Boolean))];
+                const userMap = new Map();
+                await Promise.all(uidList.map(async (uid) => {
+                    try {
+                        const uSnap = await getDoc(doc(db, "tai-khoan", uid));
+                        if (uSnap.exists()) userMap.set(uid, uSnap.data());
+                    } catch (e) {}
+                }));
+
                 reviews.forEach(data => {
                     totalScore += data.rating;
 
@@ -406,12 +416,19 @@
                         ? `<span style="background: #f1c40f; color: #d35400; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: bold; margin-left: 10px;" title="Bình luận xuất sắc đã được thưởng điểm!"><i class="fas fa-crown"></i> Top Comment</span>`
                         : '';
 
+                    const uData = (data.uid && userMap.get(data.uid)) || { nickname: displayName, level: 1 };
+                    const identityHtml = renderUserIdentity({ ...uData, nickname: uData.nickname || displayName }, { compact: true, showSubInfo: false });
+
                     html += `
-                        <div class="review-card">
-                            <div class="r-avatar">${displayName.charAt(0).toUpperCase()}</div>
-                            <div class="r-content">
-                                <div class="r-name">${displayName} ${rewardBadge}</div>
+                        <div class="review-card" style="flex-direction:column; align-items:stretch;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                                    ${identityHtml}
+                                    ${rewardBadge}
+                                </div>
                                 <div class="r-date">${dateStr}</div>
+                            </div>
+                            <div class="r-content">
                                 <div class="r-stars">${generateStarsHTML(data.rating)}</div>
                                 <p class="r-text">${data.noiDung}</p>
                                 <div class="r-actions" style="margin-top: 10px;">
@@ -465,6 +482,7 @@
 
             try {
                 await addDoc(collection(db, "binh-luan-phe"), reviewData);
+                await grantDailyCommentExp(currentUser.uid, `Đánh giá ${currentFactionName}`);
                 msg.style.color = "green";
                 msg.innerText = "Đã gửi đánh giá thành công!";
                 document.getElementById('rv-content').value = "";

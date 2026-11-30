@@ -8,17 +8,19 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
-        body {
+        html, body {
             background-color: #f4f1ea;
             margin: 0;
             padding: 0;
+            height: 100%;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         .tools-container {
-            height: calc(100vh - 70px);
-            height: calc(100dvh - 70px);
-            min-height: 360px;
+            flex: 1;
+            min-height: 0;
             display: flex;
             flex-direction: column;
             box-sizing: border-box;
@@ -90,32 +92,44 @@
             touch-action: none;
         }
 
-        /* Nút đổ xúc xắc */
-        .btn-roll {
+        /* Nút đổ xúc xắc dạng nút bấm 3D */
+        .roll-btn-wrap {
             position: absolute;
-            bottom: 15%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #d35400, #c0392b);
-            color: white;
+            bottom: 10%;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .btn-roll {
+            pointer-events: auto;
+            position: relative;
+            background: linear-gradient(180deg, #e66722 0%, #c0392b 100%);
+            color: #fff;
             border: 3px solid #f1c40f;
-            padding: 18px 50px;
-            border-radius: 40px;
-            font-size: 20px;
+            padding: 16px 46px;
+            border-radius: 18px;
+            font-size: 19px;
             font-family: 'Montserrat', sans-serif;
             font-weight: 900;
+            letter-spacing: 0.5px;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(211,84,0,0.4);
-            z-index: 100;
-            transition: 0.2s;
+            box-shadow: 0 8px 0 #8e271c, 0 14px 26px rgba(0, 0, 0, 0.32);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
             white-space: nowrap;
+            user-select: none;
         }
         .btn-roll:hover {
-            transform: translateX(-50%) scale(1.05);
-            box-shadow: 0 15px 35px rgba(211,84,0,0.5);
+            transform: translateY(2px);
+            box-shadow: 0 6px 0 #8e271c, 0 10px 20px rgba(0, 0, 0, 0.28);
+            filter: brightness(1.06);
         }
-        .btn-roll:active {
-            transform: translateX(-50%) scale(0.95);
+        .btn-roll:active,
+        .btn-roll.is-pressed {
+            transform: translateY(7px);
+            box-shadow: 0 1px 0 #8e271c, 0 4px 10px rgba(0, 0, 0, 0.25);
         }
 
         /* Popup kết quả đổ xúc xắc */
@@ -134,7 +148,8 @@
             .tabs-header { align-items: stretch; }
             .tab-btn { padding: 12px 6px; font-size: 12px; }
             .setup-link { padding: 10px 9px; margin: 0 6px 8px; font-size: 11px; gap: 5px; }
-            .btn-roll { bottom: 8%; padding: 14px 24px; font-size: 15px; max-width: calc(100% - 24px); }
+            .roll-btn-wrap { bottom: 6%; }
+            .btn-roll { padding: 13px 24px; font-size: 15px; max-width: calc(100% - 24px); }
             .alert-msg { font-size: 36px; }
             .custom-alert-box { padding: 28px 18px; }
         }
@@ -160,7 +175,9 @@
         <div class="tab-content">
             <div id="mode-dice" class="mode-panel active">
                 <canvas id="dice-canvas"></canvas>
-                <button class="btn-roll" onclick="doRoll()"><i class="fas fa-bolt"></i> ĐỔ XÚC XẮC LẦN NỮA</button>
+                <div class="roll-btn-wrap">
+                    <button id="btn-roll-dice" class="btn-roll" onclick="doRoll()"><i class="fas fa-bolt"></i> ĐỔ XÚC XẮC LẦN NỮA</button>
+                </div>
             </div>
 
             <div id="mode-touch" class="mode-panel">
@@ -319,7 +336,14 @@
             };
         }
 
+        let rollPressTimer = null;
         function doRoll() {
+            const btn = document.getElementById('btn-roll-dice');
+            if (btn) {
+                btn.classList.add('is-pressed');
+                clearTimeout(rollPressTimer);
+                rollPressTimer = setTimeout(() => btn.classList.remove('is-pressed'), 220);
+            }
             dice1 = createDice(width * 0.2, -100, 15, '#d35400');
             dice2 = createDice(width * 0.8, -100, -15, '#4a6741');
             resultShown = false;

@@ -212,6 +212,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { unlockUserFrame } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -578,9 +579,21 @@
 
                     showCustomAlert(false, "TRƯỢT RỒI!", "Rất tiếc! Chúc bạn may mắn lần sau. <br>Bạn được hoàn lại <b>1 Điểm may mắn</b> để phục thù!");
                 } else {
+                    let frameResult = null;
+                    if (wonSegment.type === 'frame' || wonSegment.frameId) {
+                        const targetFrameId = wonSegment.frameId || 'frame-event-fire';
+                        try {
+                            frameResult = await unlockUserFrame(currentUser.uid, targetFrameId, 50);
+                        } catch (err) {
+                            console.warn("Lỗi mở khóa khung ảnh:", err);
+                        }
+                    }
+
                     const d = new Date();
                     const dateStr = `${d.getDate()}/${d.getMonth() + 1}`;
-                    userData.wonPrizes.push(`${wonSegment.name} (${dateStr})`);
+                    if (!frameResult) {
+                        userData.wonPrizes.push(`${wonSegment.name} (${dateStr})`);
+                    }
 
                     const prizeId = wonSegment.id;
                     if (prizeId && userData.allocatedPoints[prizeId] > 0) {
@@ -592,12 +605,30 @@
                         allocatedPoints: userData.allocatedPoints
                     });
 
+                    if (typeof window.sendNotification === "function") {
+                        const prizeLabel = frameResult ? frameResult.frameName : wonSegment.name;
+                        await window.sendNotification({
+                            uid: currentUser.uid,
+                            type: "prize",
+                            title: "Trúng thưởng Vòng Quay May Mắn!",
+                            message: `Chúc mừng bạn đã nhận được: ${prizeLabel}.`,
+                            link: "gio-hang.html"
+                        });
+                    }
+
                     initAllocationUI();
                     drawWheel();
                     loadLiveTicker();
 
                     fireConfetti();
-                    showCustomAlert(true, "TRÚNG LỚN DÒ NHA!", `🎉 Bạn đã tuyệt vời quay trúng:<br><strong style="font-size:20px; color:#d35400;">${wonSegment.name}</strong><br><br><span style="font-size:13px;color:#888;">(Hệ thống đã tiêu hao một nửa số % mà bạn đã bơm thêm vào món quà này)</span><br><br>Hãy chụp màn hình lại và inbox Admin Fanpage để nhận quà nhé!`);
+                    if (frameResult) {
+                        const frameMsg = frameResult.alreadyOwned
+                            ? `Bạn đã sở hữu <strong>${frameResult.frameName}</strong> trước đó!<br>Hệ thống tự động quy đổi thành <strong style="color:#27ae60;">+${frameResult.expAdded} EXP</strong> vào tài khoản của bạn.`
+                            : `Chúc mừng! Bạn đã mở khóa vĩnh viễn <strong style="color:#d35400;">${frameResult.frameName}</strong> trong Tủ đồ!`;
+                        showCustomAlert(true, "TRÚNG KHUNG ẢNH HIẾM!", frameMsg);
+                    } else {
+                        showCustomAlert(true, "TRÚNG LỚN DÒ NHA!", `🎉 Bạn đã tuyệt vời quay trúng:<br><strong style="font-size:20px; color:#d35400;">${wonSegment.name}</strong><br><br><span style="font-size:13px;color:#888;">(Hệ thống đã tiêu hao một nửa số % mà bạn đã bơm thêm vào món quà này)</span><br><br>Hãy chụp màn hình lại và inbox Admin Fanpage để nhận quà nhé!`);
+                    }
                 }
 
                 updateSpinsUI();

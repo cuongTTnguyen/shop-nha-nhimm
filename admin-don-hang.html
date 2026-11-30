@@ -179,6 +179,8 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, query, where, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { addUserExp } from "./gamification-helper.js";
+        import "./notification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -438,9 +440,51 @@
                             console.log("Lỗi cộng điểm Vòng Quay:", e);
                         }
                     }
+
+                    if (order && !order.daCongExp && order.uidKhachHang && order.uidKhachHang !== "khach-vang-lai") {
+                        try {
+                            const orderTotal = Number(order.tongTien) || 0;
+                            const expEarned = Math.floor(orderTotal / 10000) * 10;
+                            const uRef = doc(db, "tai-khoan", order.uidKhachHang);
+                            const uSnap = await getDoc(uRef);
+                            const uData = uSnap.exists() ? uSnap.data() : {};
+                            const newTotalSpent = (Number(uData.totalSpent) || 0) + orderTotal;
+                            const badges = Array.isArray(uData.badges) ? [...uData.badges] : [];
+                            if (newTotalSpent >= 500000 && !badges.includes("big-spender")) {
+                                badges.push("big-spender");
+                            }
+                            await addUserExp(order.uidKhachHang, `Đơn hàng hoàn thành (#${id.substring(0, 6).toUpperCase()})`, expEarned, {
+                                silent: true,
+                                extraUpdates: { totalSpent: newTotalSpent, badges }
+                            });
+                            updateData.daCongExp = true;
+                        } catch (e) {
+                            console.log("Lỗi cộng EXP & totalSpent đơn hàng:", e);
+                        }
+                    }
                 }
 
                 await updateDoc(doc(db, "don-hang", id), updateData);
+
+                const targetOrder = window.allOrders.find(o => o.id === id);
+                if (targetOrder && targetOrder.uidKhachHang && targetOrder.uidKhachHang !== "khach-vang-lai" && typeof window.sendNotification === "function") {
+                    const shortCode = id.substring(0, 6).toUpperCase();
+                    const statusMessages = {
+                        "Đang chuẩn bị": `Đơn hàng #${shortCode} đã được duyệt và đang chuẩn bị hàng.`,
+                        "Đang giao": `Đơn hàng #${shortCode} đã được bàn giao cho đơn vị vận chuyển!`,
+                        "Hoàn thành": `Đơn hàng #${shortCode} đã giao hoàn thành. Cảm ơn bạn đã ủng hộ ROOT Việt Nam!`,
+                        "Đã hủy": `Đơn hàng #${shortCode} đã bị hủy. Vui lòng liên hệ Shop nếu cần hỗ trợ.`
+                    };
+                    if (statusMessages[status]) {
+                        await window.sendNotification({
+                            uid: targetOrder.uidKhachHang,
+                            type: "order",
+                            title: `Đơn hàng #${shortCode}: ${status}`,
+                            message: statusMessages[status],
+                            link: "tai-khoan.html"
+                        });
+                    }
+                }
 
                 const orderIndex = window.allOrders.findIndex(o => o.id === id);
                 if (orderIndex > -1) {

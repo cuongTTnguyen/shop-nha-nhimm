@@ -529,3 +529,216 @@ body.dark-theme .filter-btn:hover {
     .product-info h3 { font-size: 13px; }
     .btn-buy { padding: 8px; font-size: 12px; }
 }
+
+/* =====================================================================
+   HỆ THỐNG CẤP BẬC (LEVEL), DANH HIỆU & 7 KHUNG ẢNH ĐẠI DIỆN
+   ===================================================================== */
+.user-profile-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.user-profile-badge.is-compact { gap: 9px; }
+
+.avatar-wrapper {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    padding: 3px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: #8d6e63;
+}
+.user-profile-badge.is-compact .avatar-wrapper {
+    width: 42px;
+    height: 42px;
+}
+.avatar-wrapper img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #fff;
+    position: relative;
+    z-index: 2;
+}
+.level-pill {
+    position: absolute;
+    bottom: -5px;
+    right: -6px;
+    z-index: 4;
+    background: linear-gradient(135deg, #2c3e50, #1a252f);
+    color: #f1c40f;
+    border: 1.5px solid #f1c40f;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    line-height: 1.3;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    white-space: nowrap;
+}
+
+.user-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.user-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.rank-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef5ec;
+    color: #3d5a35;
+    border: 1px solid #c5dcc0;
+}
+.rank-tag.special-title {
+    background: linear-gradient(135deg, #fff3cd, #ffe082);
+    color: #8d4e00;
+    border-color: #f39c12;
+}
+.user-sub-info {
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+body.dark-theme .rank-tag {
+    background: #23382c;
+    color: #9be29b;
+    border-color: #3d634b;
+}
+body.dark-theme .rank-tag.special-title {
+    background: linear-gradient(135deg, #4a3500, #735100);
+    color: #ffd54f;
+    border-color: #f1c40f;
+}
+body.dark-theme .user-sub-info { color: #aab7c4; }
+
+/* 1. Khung Gỗ Mộc Mạc */
+.frame-wood {
+    background: linear-gradient(135deg, #8d6e63, #5d4037);
+    box-shadow: 0 2px 8px rgba(93, 64, 55, 0.35);
+}
+
+/* 2. Khung Lá Rừng */
+@keyframes pulseGlowLeaf {
+    0%, 100% { box-shadow: 0 0 6px rgba(46, 204, 113, 0.55), 0 0 12px rgba(46, 204, 113, 0.25); }
+    50% { box-shadow: 0 0 14px rgba(46, 204, 113, 0.9), 0 0 22px rgba(39, 174, 96, 0.45); }
+}
+.frame-leaf {
+    background: linear-gradient(135deg, #2ecc71, #1e8449);
+    animation: pulseGlowLeaf 2.4s ease-in-out infinite;
+}
+
+/* 3. Khung Đồng Cổ Điển */
+@keyframes shimmerBronze {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.frame-bronze {
+    background: linear-gradient(125deg, #cd7f32, #f5cba7, #a04000, #e59866);
+    background-size: 250% 250%;
+    animation: shimmerBronze 3s ease infinite;
+    box-shadow: 0 0 10px rgba(205, 127, 50, 0.55);
+}
+
+/* 4. Khung Vàng Hoàng Gia */
+@keyframes spinFrame {
+    to { transform: rotate(360deg); }
+}
+.frame-gold {
+    background: transparent;
+    box-shadow: 0 0 14px rgba(241, 196, 15, 0.65);
+}
+.frame-gold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(#f1c40f, #fff3b0, #e67e22, #f39c12, #f1c40f);
+    animation: spinFrame 3.2s linear infinite;
+    z-index: 1;
+}
+
+/* 5. Khung Kim Cương Woodland */
+@keyframes diamondShift {
+    0% { filter: hue-rotate(0deg); box-shadow: 0 0 14px rgba(0, 229, 255, 0.75); }
+    50% { filter: hue-rotate(35deg); box-shadow: 0 0 20px rgba(100, 255, 218, 0.95); }
+    100% { filter: hue-rotate(0deg); box-shadow: 0 0 14px rgba(0, 229, 255, 0.75); }
+}
+.frame-diamond {
+    background: conic-gradient(#00e5ff, #64ffda, #a7ffeb, #1de9b6, #00b0ff, #00e5ff);
+    animation: diamondShift 2.8s linear infinite;
+}
+
+/* 6. Khung Lửa Rừng Hiếm */
+@keyframes fireFlicker {
+    0%, 100% { box-shadow: 0 0 10px #ff5722, 0 0 20px rgba(255, 152, 0, 0.7); }
+    50% { box-shadow: 0 0 18px #ff3d00, 0 0 28px rgba(255, 193, 7, 0.9); }
+}
+.frame-event-fire {
+    background: conic-gradient(#ff3d00, #ff9100, #ffd600, #ff5722, #ff3d00);
+    animation: fireFlicker 1.4s ease-in-out infinite;
+}
+
+/* 7. Khung Mạnh Thường Quân VIP */
+.frame-vip-patron {
+    background: linear-gradient(135deg, #8e44ad, #e056fd, #6c3483);
+    box-shadow: 0 0 14px rgba(155, 89, 182, 0.75);
+}
+.frame-vip-patron::after {
+    content: "👑";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    z-index: 5;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+    pointer-events: none;
+}
+
+/* Toast thông báo EXP / Lên cấp */
+#gami-toast-container {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 12000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 340px;
+}
+.gami-toast {
+    background: #1e293b;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    border-left: 4px solid #2ecc71;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.gami-toast.is-visible { opacity: 1; transform: translateY(0); }
+.gami-toast-levelup { border-left-color: #f1c40f; background: linear-gradient(135deg, #2c3e50, #1a252f); }
