@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,90 +8,442 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        body { margin: 0; padding: 0; background-color: #f4f1ea; }
-        .admin-wrapper { display: flex; min-height: 100vh; }
-        .admin-main { flex: 1; margin-left: 250px; padding: 20px; }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f4f1ea;
+        }
+
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-main {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
 
         .admin-header {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
-            background: #fff; padding: 15px 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
-        .admin-header h1 { margin: 0; font-size: 20px; color: #333; }
+
+        .admin-header h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #333;
+        }
 
         /* Toolbar bộ lọc */
         .toolbar {
-            background: #fff; padding: 15px 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            margin-bottom: 20px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
         }
-        .search-wrapper { position: relative; flex: 1; min-width: 220px; }
-        .search-wrapper i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; }
-        .search-wrapper input { width: 100%; padding: 10px 15px 10px 40px; border-radius: 8px; border: 1px solid #ddd; outline: none; box-sizing: border-box; font-family: inherit; }
-        .filter-select { padding: 10px 15px; border-radius: 8px; border: 1px solid #ddd; outline: none; font-weight: bold; color: #4a6741; cursor: pointer; }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            outline: none;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            outline: none;
+            font-weight: bold;
+            color: #4a6741;
+            cursor: pointer;
+        }
 
         /* Bảng đơn hàng */
-        .data-table-container { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow-x: auto; }
-        .data-table { width: 100%; border-collapse: collapse; min-width: 980px; }
-        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: top; font-size: 14px; }
-        .data-table th { background: #fdfaf3; color: #4a6741; font-weight: bold; text-transform: uppercase; font-size: 13px; white-space: nowrap; }
-        .data-table tr:hover { background: #fdfdfd; }
-        .data-table tr:last-child td { border-bottom: none; }
+        .data-table-container {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
 
-        .col-id { width: 120px; font-size: 12px; color: #888; }
-        .col-customer { width: 250px; }
-        .col-products { width: 280px; }
-        .col-status { width: 250px; }
-        .col-actions { width: 120px; }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 980px;
+        }
 
-        .cus-name { font-weight: bold; color: #d35400; font-size: 15px; margin-bottom: 5px; }
-        .cus-info { font-size: 13px; color: #555; margin-bottom: 3px; line-height: 1.4; }
+        .data-table th,
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+            font-size: 14px;
+        }
 
-        .sp-line { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px dashed #eee; padding-bottom: 5px; margin-bottom: 5px; }
-        .sp-line:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .total-price { font-weight: bold; color: #ff4757; text-align: right; margin-top: 8px; font-size: 15px; }
+        .data-table th {
+            background: #fdfaf3;
+            color: #4a6741;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .data-table tr:hover {
+            background: #fdfdfd;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .col-id {
+            width: 120px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .col-customer {
+            width: 250px;
+        }
+
+        .col-products {
+            width: 280px;
+        }
+
+        .col-status {
+            width: 250px;
+        }
+
+        .col-actions {
+            width: 120px;
+        }
+
+        .cus-name {
+            font-weight: bold;
+            color: #d35400;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .cus-info {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 3px;
+            line-height: 1.4;
+        }
+
+        .sp-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+        }
+
+        .sp-line:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .total-price {
+            font-weight: bold;
+            color: #ff4757;
+            text-align: right;
+            margin-top: 8px;
+            font-size: 15px;
+        }
 
         /* Điều khiển trạng thái */
-        .status-select { width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; font-weight: bold; outline: none; cursor: pointer; margin-bottom: 5px; }
-        .tracking-box, .delivery-box { background: #f4f9fc; padding: 8px; border-radius: 5px; border: 1px dashed #3498db; margin-bottom: 5px; box-sizing: border-box; }
-        .delivery-box { border-color: #9b59b6; background: #faf4fc; }
-        .tracking-input, .delivery-input { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; box-sizing: border-box; margin-bottom: 5px; }
+        .status-select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+            margin-bottom: 5px;
+        }
 
-        .btn-update { background: #4a6741; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; font-size: 13px; }
-        .btn-update:hover { background: #2c3e50; }
+        .tracking-box,
+        .delivery-box {
+            background: #f4f9fc;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px dashed #3498db;
+            margin-bottom: 5px;
+            box-sizing: border-box;
+        }
+
+        .delivery-box {
+            border-color: #9b59b6;
+            background: #faf4fc;
+        }
+
+        .tracking-input,
+        .delivery-input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 12px;
+            box-sizing: border-box;
+            margin-bottom: 5px;
+        }
+
+        .btn-update {
+            background: #4a6741;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+            font-size: 13px;
+        }
+
+        .btn-update:hover {
+            background: #2c3e50;
+        }
 
         /* Thao tác */
-        .action-btns { display: flex; flex-direction: column; gap: 6px; }
-        .btn-copy { background: #3498db; color: white; border: none; padding: 7px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s; }
-        .btn-copy:hover { background: #2980b9; }
-        .btn-edit { background: #f39c12; color: white; border: none; padding: 7px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s; }
-        .btn-edit:hover { background: #e67e22; }
-        .btn-delete { background: #e74c3c; color: white; border: none; padding: 7px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.3s; }
-        .btn-delete:hover { background: #c0392b; }
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn-copy {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .btn-copy:hover {
+            background: #2980b9;
+        }
+
+        .btn-edit {
+            background: #f39c12;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .btn-edit:hover {
+            background: #e67e22;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
 
         /* Modal sửa đơn */
-        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
-        .modal-content { background: #fff; padding: 30px; border-radius: 15px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; position: relative; }
-        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #888; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; color: #333; font-size: 14px; }
-        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
-        .form-group textarea { height: 60px; resize: vertical; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+        }
 
-        .edit-product-list { margin-bottom: 15px; border: 1px solid #eee; padding: 15px; border-radius: 8px; background: #fdfaf3; }
-        .edit-product-item { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-        .edit-product-item input { padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
-        .btn-remove-sp { background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; }
-        .btn-add-sp { background: #27ae60; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 15px; }
-        .btn-save-modal { background: #4a6741; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        .modal-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            height: 60px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .edit-product-list {
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fdfaf3;
+        }
+
+        .edit-product-item {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .edit-product-item input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .btn-remove-sp {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-add-sp {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .btn-save-modal {
+            background: #4a6741;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
 
         @media (max-width: 768px) {
-            .toolbar { flex-direction: column; align-items: stretch; }
-            .form-row { grid-template-columns: 1fr; }
-            .edit-product-item { flex-direction: column; align-items: stretch; }
-            .edit-product-item input, .btn-remove-sp { width: 100% !important; margin-bottom: 5px; }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .edit-product-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .edit-product-item input,
+            .btn-remove-sp {
+                width: 100% !important;
+                margin-bottom: 5px;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="admin-wrapper">
         <div id="global-admin-sidebar"></div>
@@ -104,7 +457,8 @@
             <div class="toolbar">
                 <div class="search-wrapper">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="filter-search" placeholder="Tìm theo Tên, SĐT, Địa chỉ, Mã đơn..." oninput="window.applyFilters()">
+                    <input type="text" id="filter-search" placeholder="Tìm theo Tên, SĐT, Địa chỉ, Mã đơn..."
+                        oninput="window.applyFilters()">
                 </div>
                 <select id="filter-status" class="filter-select" onchange="window.applyFilters()">
                     <option value="all">Tất cả Trạng thái</option>
@@ -128,7 +482,10 @@
                         </tr>
                     </thead>
                     <tbody id="orders-container">
-                        <tr><td colspan="5" style="text-align:center; padding: 50px;"><i class="fas fa-spinner fa-spin" style="font-size: 30px; color:#4a6741;"></i><br><br>Đang tải dữ liệu...</td></tr>
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding: 50px;"><i class="fas fa-spinner fa-spin"
+                                    style="font-size: 30px; color:#4a6741;"></i><br><br>Đang tải dữ liệu...</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -139,7 +496,8 @@
     <div id="edit-order-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal" onclick="window.closeEditModal()">&times;</span>
-            <h2 style="color:#d35400; margin-top:0; border-bottom:2px solid #eee; padding-bottom:10px;"><i class="fas fa-edit"></i> SỬA THÔNG TIN ĐƠN HÀNG</h2>
+            <h2 style="color:#d35400; margin-top:0; border-bottom:2px solid #eee; padding-bottom:10px;"><i
+                    class="fas fa-edit"></i> SỬA THÔNG TIN ĐƠN HÀNG</h2>
 
             <div class="form-row">
                 <div class="form-group">
@@ -166,7 +524,8 @@
 
             <div class="form-group" style="text-align: right;">
                 <label style="display:inline-block; margin-right:10px; font-size:16px;">TỔNG TIỀN (VNĐ):</label>
-                <input type="number" id="edit-total-price" style="width: 200px; font-size:18px; font-weight:bold; color:#ff4757; text-align:right;">
+                <input type="number" id="edit-total-price"
+                    style="width: 200px; font-size:18px; font-weight:bold; color:#ff4757; text-align:right;">
             </div>
 
             <button class="btn-save-modal" id="btn-save-edit" onclick="window.saveOrderEdit()">LƯU LẠI THAY ĐỔI</button>
@@ -242,7 +601,7 @@
             }
         }
 
-        window.applyFilters = function() {
+        window.applyFilters = function () {
             const statusFilter = document.getElementById('filter-status').value;
             const searchStr = document.getElementById('filter-search').value.toLowerCase().trim();
 
@@ -357,7 +716,7 @@
             container.innerHTML = htmlContent;
         }
 
-        window.copyOrder = function(id) {
+        window.copyOrder = function (id) {
             const order = window.allOrders.find(o => o.id === id);
             if (!order) return;
             const kh = order.khachHang || {};
@@ -379,7 +738,7 @@
             }, 2000);
         };
 
-        window.toggleDynamicInputs = function(id) {
+        window.toggleDynamicInputs = function (id) {
             const selectEl = document.getElementById(`status-${id}`);
             const status = selectEl.value;
             document.getElementById(`tracking-box-${id}`).style.display = (status === "Đang giao") ? "block" : "none";
@@ -390,7 +749,7 @@
             selectEl.style.borderColor = selectColor;
         };
 
-        window.updateStatus = async function(id) {
+        window.updateStatus = async function (id) {
             const status = document.getElementById(`status-${id}`).value;
             const btn = document.getElementById(`btn-upd-${id}`);
 
@@ -441,7 +800,7 @@
                         }
                     }
 
-                    if (order && !order.daCongExp && order.uidKhachHang && order.uidKhachHang !== "khach-vang-lai") {
+                    if (order && order.isExpRewarded !== true && !order.daCongExp && order.uidKhachHang && order.uidKhachHang !== "khach-vang-lai") {
                         try {
                             const orderTotal = Number(order.tongTien) || 0;
                             const expEarned = Math.floor(orderTotal / 10000) * 10;
@@ -457,6 +816,7 @@
                                 silent: true,
                                 extraUpdates: { totalSpent: newTotalSpent, badges }
                             });
+                            updateData.isExpRewarded = true;
                             updateData.daCongExp = true;
                         } catch (e) {
                             console.log("Lỗi cộng EXP & totalSpent đơn hàng:", e);
@@ -508,7 +868,7 @@
             }
         };
 
-        window.confirmDeleteOrder = async function(btn, orderId) {
+        window.confirmDeleteOrder = async function (btn, orderId) {
             if (!btn.dataset.confirmed) {
                 btn.dataset.confirmed = "true";
                 btn.innerText = "Chắc chưa?";
@@ -535,7 +895,7 @@
         };
 
         // Xử lý sửa đơn hàng
-        window.openEditModal = function(orderId) {
+        window.openEditModal = function (orderId) {
             const order = window.allOrders.find(o => o.id === orderId);
             if (!order) return;
 
@@ -554,12 +914,12 @@
             document.getElementById('edit-order-modal').style.display = 'flex';
         };
 
-        window.closeEditModal = function() {
+        window.closeEditModal = function () {
             document.getElementById('edit-order-modal').style.display = 'none';
             currentEditId = null;
         };
 
-        window.renderEditProducts = function() {
+        window.renderEditProducts = function () {
             const container = document.getElementById('edit-products-container');
             if (currentEditProducts.length === 0) {
                 container.innerHTML = "<div style='color:#888; text-align:center;'>Đơn hàng hiện không có sản phẩm nào.</div>";
@@ -577,7 +937,7 @@
             `).join('');
         };
 
-        window.updateEditProduct = function(idx, field, value) {
+        window.updateEditProduct = function (idx, field, value) {
             if (field === 'soLuong' || field === 'gia') {
                 currentEditProducts[idx][field] = parseInt(value) || 0;
                 window.recalcTotal();
@@ -586,23 +946,23 @@
             }
         };
 
-        window.addEditProduct = function() {
+        window.addEditProduct = function () {
             currentEditProducts.push({ ten: "", loai: "Mặc định", soLuong: 1, gia: 0, anh: "" });
             window.renderEditProducts();
         };
 
-        window.removeEditProduct = function(idx) {
+        window.removeEditProduct = function (idx) {
             currentEditProducts.splice(idx, 1);
             window.renderEditProducts();
             window.recalcTotal();
         };
 
-        window.recalcTotal = function() {
+        window.recalcTotal = function () {
             const total = currentEditProducts.reduce((sum, sp) => sum + (sp.gia * sp.soLuong), 0);
             document.getElementById('edit-total-price').value = total;
         };
 
-        window.saveOrderEdit = async function() {
+        window.saveOrderEdit = async function () {
             if (!currentEditId) return;
             const btn = document.getElementById('btn-save-edit');
 
@@ -645,4 +1005,5 @@
         };
     </script>
 </body>
+
 </html>

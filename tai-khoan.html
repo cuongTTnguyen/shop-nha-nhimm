@@ -714,7 +714,7 @@
         import {
             AVATAR_FRAMES, FACTION_AVATARS, BADGES_CONFIG, DEFAULT_AVATAR,
             getLevelProgress, getAutoRankTitle, getSpendingDiscountRate,
-            renderUserIdentity, checkAndAutoCheckIn, getTodayDateStr, escapeHtml, showGamificationToast
+            renderUserIdentity, checkAndAutoCheckIn, syncLegacyOrderExp, getTodayDateStr, escapeHtml, showGamificationToast
         } from "./gamification-helper.js";
 
         const firebaseConfig = {
@@ -880,6 +880,7 @@
         async function loadUserProfile(user) {
             const userRef = doc(db, "tai-khoan", user.uid);
             await checkAndAutoCheckIn(user.uid, user.email || "");
+            await syncLegacyOrderExp(user.uid, user.email || "");
             const snap = await getDoc(userRef);
             currentProfile = snap.exists() ? snap.data() : {
                 email: user.email,
@@ -891,6 +892,26 @@
                 avatarUrl: DEFAULT_AVATAR,
                 totalSpent: 0
             };
+
+            // Tự động đồng bộ tên hiển thị theo Gmail nếu chưa có nickname hoặc đang trùng email
+            const curNick = (currentProfile.nickname || "").trim();
+            const userEmail = (user.email || "").trim();
+            if (!curNick || (userEmail && curNick.toLowerCase() === userEmail.toLowerCase())) {
+                const defaultName = user.displayName || (userEmail ? userEmail.split('@')[0] : "");
+                if (defaultName) {
+                    currentProfile.nickname = defaultName;
+                    currentProfile.displayName = defaultName;
+                    try {
+                        await setDoc(userRef, {
+                            nickname: defaultName,
+                            displayName: defaultName
+                        }, { merge: true });
+                    } catch (e) {
+                        console.warn("Lỗi đồng bộ tên hiển thị:", e);
+                    }
+                }
+            }
+
             renderProfileUI();
         }
 
@@ -902,9 +923,9 @@
             const msgEl = document.getElementById('prof-save-msg');
             try {
                 await setDoc(doc(db, "tai-khoan", currentUser.uid), {
-                    nickname, favoriteFaction, playRegion
+                    nickname, displayName: nickname, favoriteFaction, playRegion
                 }, { merge: true });
-                currentProfile = { ...currentProfile, nickname, favoriteFaction, playRegion };
+                currentProfile = { ...currentProfile, nickname, displayName: nickname, favoriteFaction, playRegion };
                 renderProfileUI();
                 msgEl.style.color = '#27ae60';
                 msgEl.innerText = '✅ Đã lưu hồ sơ!';

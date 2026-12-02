@@ -166,17 +166,30 @@
         async function syncUserProfile(user, defaultName, onlyIfMissing = false) {
             try {
                 const userRef = doc(db, "tai-khoan", user.uid);
+                const gmailName = user.displayName || (user.email ? user.email.split('@')[0] : "") || defaultName;
                 if (onlyIfMissing) {
                     const userSnap = await getDoc(userRef);
-                    if (userSnap.exists()) return;
+                    if (userSnap.exists()) {
+                        const existing = userSnap.data();
+                        const curNick = (existing.nickname || "").trim();
+                        if ((!curNick || curNick.toLowerCase() === (user.email || "").toLowerCase()) && gmailName) {
+                            await setDoc(userRef, {
+                                nickname: gmailName,
+                                displayName: gmailName
+                            }, { merge: true });
+                        }
+                        return;
+                    }
                 }
                 await setDoc(userRef, {
                     email: user.email,
                     ten: defaultName,
+                    nickname: gmailName,
+                    displayName: gmailName,
                     sdt: "",
                     role: "user",
                     ngayTao: serverTimestamp()
-                });
+                }, { merge: true });
             } catch (err) {
                 console.error("Lỗi đồng bộ hồ sơ tài khoản:", err);
             }

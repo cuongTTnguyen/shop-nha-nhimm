@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -397,4 +397,128 @@ export async function unlockUserFrame(uid, frameId, duplicateExp = 50) {
     await setDoc(userRef, { unlockedFrames }, { merge: true });
     showGamificationToast(`🖼️ Mở khóa vĩnh viễn: <strong>${escapeHtml(frameName)}</strong>!`, "levelup");
     return { alreadyOwned: false, frameName };
+}
+
+export async function syncLegacyOrderExp(uid, email = "") {
+    if (!uid) return { synced: false };
+    try {
+        const userRef = doc(db, "tai-khoan", uid);
+        const snap = await getDoc(userRef);
+        const data = snap.exists() ? snap.data() : {};
+
+        if (data.isLegacyExpSynced === true) {
+            return { synced: false, alreadySynced: true };
+        }
+
+        const matchedOrders = new Map();
+        const addOrderSnap = (qSnap) => {
+            qSnap.forEach(d => {
+                const od = d.data();
+                if (od && od.trangThai === "Hoàn thành") {
+                    matchedOrders.set(d.id, od);
+                }
+            });
+        };
+
+        try {
+            const qUid = query(collection(db, "don-hang"), where("uidKhachHang", "==", uid));
+            addOrderSnap(await getDocs(qUid));
+        } catch (e) {
+            console.warn("Lỗi truy vấn đơn cũ theo uid:", e);
+        }
+
+        if (email) {
+            for (const fieldPath of ["khachHang.email", "email"]) {
+                try {
+                    const qEmail = query(collection(db, "don-hang"), where(fieldPath, "==", email));
+                    addOrderSnap(await getDocs(qEmail));
+                } catch (_) {
+                    // Bỏ qua nếu Firestore rules chỉ cho đọc theo uidKhachHang
+                }
+            }
+        }
+
+        let totalOrderSpent = 0;
+        matchedOrders.forEach(od => {
+            totalOrderSpent += Number(od.tongTien) || 0;
+        });
+
+        const legacyExp = Math.floor(totalOrderSpent / 10000) * 10;
+        const oldLevel = Math.max(1, parseInt(data.level, 10) || 1);
+        let level = oldLevel;
+        let exp = Math.max(0, parseInt(data.exp, 10) || 0);
+
+        if (legacyExp > 0) {
+            exp += legacyExp;
+            while (exp >= getExpForNextLevel(level)) {
+                exp -= getExpForNextLevel(level);
+                level += 1;
+            }
+        }
+
+        const unlockedFrames = Array.isArray(data.unlockedFrames) ? [...data.unlockedFrames] : ["frame-wood"];
+        if (!unlockedFrames.includes("frame-wood")) unlockedFrames.push("frame-wood");
+        AVATAR_FRAMES.forEach(f => {
+            if (f.unlockLevel && level >= f.unlockLevel && !unlockedFrames.includes(f.id)) {
+                unlockedFrames.push(f.id);
+            }
+        });
+
+        const expHistory = Array.isArray(data.expHistory) ? [...data.expHistory] : [];
+        if (legacyExp > 0) {
+            expHistory.unshift({
+                action: "Truy lĩnh EXP từ lịch sử mua hàng cũ",
+                amount: legacyExp,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        const newTotalSpent = Math.max(Number(data.totalSpent) || 0, totalOrderSpent);
+        const badges = Array.isArray(data.badges) ? [...data.badges] : [];
+        if (newTotalSpent >= 500000 && !badges.includes("big-spender")) {
+            badges.push("big-spender");
+        }
+
+        const payload = {
+            level,
+            exp,
+            totalSpent: newTotalSpent,
+            unlockedFrames,
+            badges,
+            expHistory: expHistory.slice(0, 50),
+            isLegacyExpSynced: true
+        };
+
+        if (snap.exists()) {
+            await updateDoc(userRef, payload);
+        } else {
+            await setDoc(userRef, {
+                role: "user",
+                email: email || "",
+                equippedFrame: "frame-wood",
+                equippedTitle: "rank-auto",
+                avatarUrl: DEFAULT_AVATAR,
+                specialTitles: [],
+                ...payload
+            }, { merge: true });
+        }
+
+        if (level > oldLevel) {
+            try {
+                await grantLevelUpRewards(uid, oldLevel, level);
+            } catch (err) {
+                console.warn("Lỗi cộng lượt quay truy lĩnh:", err);
+            }
+        }
+
+        if (legacyExp > 0) {
+            const lvMsg = level > oldLevel ? ` (Lên Cấp ${level}, +${level - oldLevel} lượt quay!)` : "";
+            showGamificationToast(`🎁 Truy lĩnh <strong>+${legacyExp} EXP</strong> từ lịch sử mua hàng cũ${lvMsg}`, level > oldLevel ? "levelup" : "exp");
+        }
+
+        return { synced: true, legacyExp, totalOrderSpent, oldLevel, newLevel: level };
+    } catch (err) {
+        console.warn("Lỗi truy lĩnh EXP đơn hàng cũ:", err);
+        return { synced: false, error: err };
+    }
 }
