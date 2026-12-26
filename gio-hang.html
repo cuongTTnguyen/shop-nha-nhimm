@@ -934,7 +934,7 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-        import { getSpendingDiscountRate } from "./gamification-helper.js";
+        import { getLevelDiscountPercent } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -951,6 +951,7 @@
 
         let currentUserUid = "khach-vang-lai";
         let userWonPrizes = [];
+        let userLevel = 1;
         let userMemberDiscountRate = 0;
         let discountMode = 'auto'; // 'auto' | 'voucher' | 'rank'
         let pendingConflictVoucherIdx = null;
@@ -962,8 +963,8 @@
                 try {
                     const uSnap = await getDoc(doc(db, "tai-khoan", user.uid));
                     if (uSnap.exists()) {
-                        const spent = Number(uSnap.data().totalSpent) || 0;
-                        userMemberDiscountRate = getSpendingDiscountRate(spent);
+                        userLevel = Math.max(1, parseInt(uSnap.data().level, 10) || 1);
+                        userMemberDiscountRate = (getLevelDiscountPercent(userLevel) || 0) / 100;
                     }
                 } catch (e) { }
                 await loadUserVouchers(user.uid);
@@ -1345,7 +1346,7 @@
                 discountRow.style.display = "flex";
                 if (discountLabelEl) {
                     discountLabelEl.innerHTML = usedMemberDiscount
-                        ? `<i class="fas fa-crown"></i> Ưu đãi Hạng thành viên (-${Math.round(userMemberDiscountRate * 100)}%):`
+                        ? `<i class="fas fa-crown"></i> Ưu đãi Cấp độ (Lv.${userLevel} - ${Math.round(userMemberDiscountRate * 100)}%):`
                         : `<i class="fas fa-tags"></i> Giảm giá Voucher:`;
                 }
                 discountEl.innerText = `-${finalDiscount.toLocaleString('vi-VN')}đ`;
@@ -1534,7 +1535,7 @@
 
             const noteParts = [`Ngôn ngữ: ${ngonNgu}`];
             if (usedMemberDiscount && giamGia > 0) {
-                noteParts.push(`[ƯU ĐÃI HẠNG THÀNH VIÊN (-${Math.round(userMemberDiscountRate * 100)}%): -${giamGia.toLocaleString('vi-VN')}đ]`);
+                noteParts.push(`[ƯU ĐÃI CẤP ĐỘ (Lv.${userLevel} - ${Math.round(userMemberDiscountRate * 100)}%): -${giamGia.toLocaleString('vi-VN')}đ]`);
             }
             if (selectedVouchers.length > 0) {
                 noteParts.push(`[DÙNG QUÀ: ${selectedVouchers.join(' + ')}${(!usedMemberDiscount && giamGia > 0) ? ` (-${giamGia.toLocaleString('vi-VN')}đ)` : ''}]`);

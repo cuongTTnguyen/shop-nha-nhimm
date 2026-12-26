@@ -556,8 +556,95 @@
 
         body.dark-theme .spent-badge {
             background: #1a252f;
-            color: #f1c40f;
+            color: #f1c40f !important;
             border: 1px solid #f1c40f;
+        }
+
+        body.dark-theme .spent-badge strong {
+            color: #f9e79f !important;
+        }
+
+        .guide-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .guide-card {
+            background: #fdfaf3;
+            border: 1px solid #e0d9c5;
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .guide-card h3 {
+            margin: 0 0 10px;
+            font-size: 16px;
+            color: #4a6741;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guide-list {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 13.5px;
+            line-height: 1.7;
+            color: #333;
+        }
+
+        .guide-tier-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+            font-size: 13.5px;
+        }
+
+        .guide-tier-table th,
+        .guide-tier-table td {
+            padding: 8px 10px;
+            border-bottom: 1px dashed #e0d9c5;
+            text-align: left;
+        }
+
+        .guide-tier-table th {
+            color: #4a6741;
+            font-weight: 800;
+        }
+
+        .guide-note {
+            margin-top: 10px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: #fff3cd;
+            border: 1px solid #f1c40f;
+            color: #856404;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        body.dark-theme .guide-card {
+            background: #23313d;
+            border-color: #34495e;
+            color: #ecf0f1;
+        }
+
+        body.dark-theme .guide-card h3,
+        body.dark-theme .guide-tier-table th {
+            color: #f1c40f !important;
+        }
+
+        body.dark-theme .guide-list,
+        body.dark-theme .guide-tier-table td {
+            color: #dce4ec !important;
+            border-bottom-color: #34495e;
+        }
+
+        body.dark-theme .guide-note {
+            background: #2c2511;
+            border-color: #f1c40f;
+            color: #f9e79f;
         }
 
         body.dark-theme .w-sub-btn {
@@ -616,7 +703,7 @@
                 </div>
                 <div class="checkin-status" id="sidebar-checkin-status"><i class="fas fa-calendar-check"></i> Tự động
                     điểm danh mỗi ngày (+10 EXP)</div>
-                <div class="spent-badge" id="sidebar-spent-info">Tổng chi tiêu: <strong>0đ</strong> (Ưu đãi: 0%)</div>
+                <div class="spent-badge" id="sidebar-spent-info">Cấp độ hiện tại: <strong>Cấp 1</strong> · Ưu đãi giảm giá: <strong>0%</strong></div>
             </div>
 
             <button onclick="window.location.href='dang-ky-phe.html'"
@@ -639,6 +726,8 @@
                     Lịch sử đơn hàng</button>
                 <button class="acc-tab-btn" onclick="window.switchAccTab('exp', this)"><i class="fas fa-star"></i> Lịch
                     sử nhận EXP</button>
+                <button class="acc-tab-btn" onclick="window.switchAccTab('guide', this)"><i class="fas fa-book-open"></i>
+                    Nội dung Điểm &amp; Cấp độ</button>
             </div>
 
             <!-- TAB 1: HỒ SƠ & TỦ ĐỒ -->
@@ -698,6 +787,54 @@
                 <h2><i class="fas fa-star"></i> Lịch sử nhận EXP (20 giao dịch gần nhất)</h2>
                 <div class="exp-history-list" id="exp-history-container"></div>
             </div>
+
+            <!-- TAB 4: NỘI DUNG ĐIỂM & CẤP ĐỘ -->
+            <div id="acc-panel-guide" class="acc-panel">
+                <h2><i class="fas fa-book-open"></i> Nội dung Điểm &amp; Cấp độ</h2>
+                <div class="guide-cards-grid">
+                    <div class="guide-card">
+                        <h3><i class="fas fa-bolt"></i> Cách nhận EXP &amp; Lên cấp</h3>
+                        <ul class="guide-list">
+                            <li><strong>Điểm danh hằng ngày:</strong> Tự động nhận <strong>+10 EXP</strong> khi đăng nhập mỗi ngày.</li>
+                            <li><strong>Bình luận / Chia sẻ mẹo chơi:</strong> Nhận <strong>+25 EXP</strong> cho mỗi lượt bình luận hợp lệ (tối đa 3 lần/ngày).</li>
+                            <li><strong>Đăng tải phe Fanmade được Admin duyệt:</strong> Nhận ngay <strong>+100 EXP</strong>.</li>
+                            <li><strong>Mua hàng hoàn thành:</strong> Mỗi <strong>10.000đ</strong> giá trị đơn hàng = <strong>+10 EXP</strong>.</li>
+                            <li><strong>Thưởng lên cấp:</strong> Nhận ngay <strong>+1 lượt quay miễn phí</strong> tại Vòng Quay May Mắn cho mỗi cấp tăng thêm.</li>
+                        </ul>
+                    </div>
+
+                    <div class="guide-card">
+                        <h3><i class="fas fa-percent"></i> Bảng mức giảm giá theo Cấp độ</h3>
+                        <table class="guide-tier-table">
+                            <thead>
+                                <tr>
+                                    <th>Khoảng Cấp độ</th>
+                                    <th>Mức giảm giá đơn hàng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Cấp 1 – 4</td><td><strong>0%</strong></td></tr>
+                                <tr><td>Cấp 5 – 10</td><td><strong>3%</strong></td></tr>
+                                <tr><td>Cấp 11 – 15</td><td><strong>5%</strong></td></tr>
+                                <tr><td>Cấp 16 – 20</td><td><strong>7%</strong></td></tr>
+                                <tr><td>Cấp 21 trở lên</td><td><strong>10%</strong></td></tr>
+                            </tbody>
+                        </table>
+                        <div class="guide-note">
+                            <i class="fas fa-info-circle"></i> Lưu ý: Hệ thống chỉ áp dụng <strong>1 ưu đãi cao nhất</strong> (Giảm giá theo Cấp độ HOẶC Voucher giảm giá), không cộng dồn cả hai.
+                        </div>
+                    </div>
+
+                    <div class="guide-card">
+                        <h3><i class="fas fa-crown"></i> Cách mở khóa Khung ảnh &amp; Danh hiệu</h3>
+                        <ul class="guide-list">
+                            <li><strong>Khung ảnh theo cấp độ:</strong> Khung Gỗ (Cấp 1), Khung Lá (Cấp 5), Khung Đồng (Cấp 10), Khung Vàng (Cấp 20), Khung Kim Cương (Cấp 30).</li>
+                            <li><strong>Khung Sự kiện:</strong> Săn trực tiếp tại <strong>Vòng quay may mắn</strong>.</li>
+                            <li><strong>Khung &amp; Danh hiệu đặc biệt:</strong> Mở khóa qua đóng góp cộng đồng như <em>Nhà Thiết Kế Tài Ba</em> (duyệt phe Fanmade) hoặc <em>Mạnh Thường Quân</em> (ủng hộ cộng đồng).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -713,7 +850,7 @@
         import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import {
             AVATAR_FRAMES, FACTION_AVATARS, BADGES_CONFIG, DEFAULT_AVATAR,
-            getLevelProgress, getAutoRankTitle, getSpendingDiscountRate,
+            getLevelProgress, getAutoRankTitle, getLevelDiscountPercent,
             renderUserIdentity, checkAndAutoCheckIn, syncLegacyOrderExp, getTodayDateStr, escapeHtml, showGamificationToast
         } from "./gamification-helper.js";
 
@@ -772,10 +909,9 @@
                 checkinEl.innerHTML = `<i class="fas fa-calendar-check"></i> Tự động điểm danh khi đăng nhập (+10 EXP)`;
             }
 
-            const totalSpent = Number(data.totalSpent) || 0;
-            const rate = Math.round(getSpendingDiscountRate(totalSpent) * 100);
+            const levelRate = getLevelDiscountPercent(prog.level);
             document.getElementById('sidebar-spent-info').innerHTML =
-                `Tổng chi tiêu: <strong>${totalSpent.toLocaleString('vi-VN')}đ</strong> (Ưu đãi thành viên: <strong>${rate}%</strong>)`;
+                `Cấp độ hiện tại: <strong>Cấp ${prog.level}</strong> · Ưu đãi giảm giá: <strong>${levelRate}%</strong>`;
 
             document.getElementById('prof-nickname').value = data.nickname || data.ten || '';
             populateFactionSelect(data.favoriteFaction || '');

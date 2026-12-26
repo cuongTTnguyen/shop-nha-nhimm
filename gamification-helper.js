@@ -113,6 +113,19 @@ export function getSpendingDiscountRate(totalSpent) {
     return 0;
 }
 
+export function getLevelDiscountPercent(level) {
+    const lv = Math.max(1, parseInt(level, 10) || 1);
+    if (lv >= 21) return 10;
+    if (lv >= 16) return 7;
+    if (lv >= 11) return 5;
+    if (lv >= 5) return 3;
+    return 0;
+}
+
+if (typeof window !== "undefined") {
+    window.getLevelDiscountPercent = getLevelDiscountPercent;
+}
+
 export function escapeHtml(str) {
     return String(str || "")
         .replace(/&/g, "&amp;")
