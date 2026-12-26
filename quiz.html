@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Thử Thách Đúng/Sai - ROOT Việt Nam</title>
+    <script src="theme-init.js"></script>
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <!-- Thư viện SheetJS để đọc file Excel (.xlsx / .csv) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --qz-bg: #f4f1ea;
+            --qz-card: #ffffff;
+            --qz-card-alt: #fdfaf3;
+            --qz-primary: #4a6741;
+            --qz-accent: #e67e22;
+            --qz-text: #2c3e50;
+            --qz-muted: #666666;
+            --qz-border: #e0d9c5;
+            --qz-green: #27ae60;
+            --qz-red: #e74c3c;
+            --qz-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+        }
+
+        body.dark-theme {
+            --qz-bg: #121b16;
+            --qz-card: #1a252f;
+            --qz-card-alt: #23313d;
+            --qz-primary: #2d4430;
+            --qz-accent: #f1c40f;
+            --qz-text: #ecf0f1;
+            --qz-muted: #aab7b8;
+            --qz-border: #2c3e50;
+            --qz-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body.index-page {
+            background-color: var(--qz-bg);
+            color: var(--qz-text);
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 72px;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.25s, color 0.25s;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 760px;
+            margin: 20px auto 60px;
+            padding: 0 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* ===== CANVAS PHÁO HOA GIẤY ===== */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6000;
+        }
+
+        /* ===== MÀN HÌNH KHỞI ĐẦU MỚI ===== */
+        .home-hero {
+            background: var(--qz-card);
+            border: 1.5px solid var(--qz-border);
+            border-radius: 26px;
+            padding: 36px 24px 28px;
+            box-shadow: var(--qz-shadow);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            position: relative;
+        }
+
+        .score-label {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--qz-muted);
+            margin-bottom: -10px;
+        }
+
+        .score-hero-number {
+            font-size: clamp(58px, 13vw, 88px);
+            font-weight: 900;
+            line-height: 1;
+            color: var(--qz-primary);
+            text-shadow: 0 6px 18px rgba(74, 103, 65, 0.16);
+        }
+
+        body.dark-theme .score-hero-number {
+            color: var(--qz-accent);
+            text-shadow: 0 6px 24px rgba(241, 196, 15, 0.25);
+        }
+
+        /* Thanh bo tròn 3 chỉ số ngang */
+        .stats-pill-bar {
+            width: 100%;
+            max-width: 520px;
+            background: var(--qz-card-alt);
+            border: 1.5px solid var(--qz-border);
+            border-radius: 999px;
+            padding: 12px 16px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .pill-stat-val {
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--qz-accent);
+            line-height: 1.15;
+        }
+
+        .pill-stat-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--qz-muted);
+            white-space: nowrap;
+        }
+
+        .pill-divider {
+            width: 1.5px;
+            height: 28px;
+            background: var(--qz-border);
+        }
+
+        /* Dòng trạng thái file Excel nhỏ gọn */
+        .excel-status-line {
+            font-size: 12px;
+            color: var(--qz-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-upload-inline {
+            background: var(--qz-card-alt);
+            border: 1px dashed var(--qz-border);
+            color: var(--qz-text);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .btn-upload-inline:hover {
+            border-color: var(--qz-accent);
+            color: var(--qz-accent);
+        }
+
+        /* ===== HÀNG 3 NÚT Ở DƯỚI CÙNG ===== */
+        .bottom-controls-row {
+            width: 100%;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+        }
+
+        /* Nhóm Cài đặt (nút bánh răng + bảng trượt mở bên cạnh) */
+        .settings-slot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+            position: relative;
+        }
+
+        .btn-icon-circle {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-size: 20px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .btn-icon-circle:hover {
+            border-color: var(--qz-accent);
+            color: var(--qz-accent);
+        }
+
+        .btn-icon-circle.shrunk {
+            width: 42px;
+            height: 42px;
+            font-size: 16px;
+            background: var(--qz-primary);
+            color: #fff;
+            border-color: var(--qz-primary);
+            transform: rotate(90deg);
+        }
+
+        body.dark-theme .btn-icon-circle.shrunk {
+            background: var(--qz-accent);
+            color: #121b16;
+            border-color: var(--qz-accent);
+        }
+
+        /* Bảng tùy chọn trượt mở mượt ngay cạnh nút Cài đặt */
+        .settings-slide-panel {
+            position: absolute;
+            left: 50px;
+            bottom: 0;
+            z-index: 40;
+            background: var(--qz-card);
+            border: 1.5px solid var(--qz-border);
+            border-radius: 18px;
+            padding: 14px;
+            width: min(310px, calc(100vw - 104px));
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transform-origin: left bottom;
+            transform: translateX(-10px) scale(0.92);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+
+        .settings-slide-panel.open {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .opt-group-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--qz-muted);
+            margin-bottom: 4px;
+        }
+
+        .opt-toggle-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .opt-btn {
+            flex: 1;
+            padding: 7px 8px;
+            border-radius: 10px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .opt-btn.active {
+            background: var(--qz-primary);
+            color: #fff;
+            border-color: var(--qz-primary);
+        }
+
+        body.dark-theme .opt-btn.active {
+            background: var(--qz-accent);
+            color: #121b16;
+            border-color: var(--qz-accent);
+        }
+
+        .opt-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .opt-select {
+            width: 100%;
+            margin-top: 6px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-size: 12.5px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        /* Nút BẮT ĐẦU to nhất ở giữa */
+        .btn-start-main {
+            flex: 0 0 auto;
+            padding: 16px 38px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #4a6741 0%, #344c2d 100%);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(74, 103, 65, 0.34);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+
+        .btn-start-main:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .btn-start-main:active {
+            transform: scale(0.97);
+        }
+
+        body.dark-theme .btn-start-main {
+            background: linear-gradient(135deg, #f1c40f 0%, #d4ac0d 100%);
+            color: #121b16;
+            box-shadow: 0 10px 26px rgba(241, 196, 15, 0.32);
+        }
+
+        .lb-slot {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex: 1;
+        }
+
+        /* ===== POPUP NỘI BỘ (Dùng chung cho Thông báo, BXH, Tạm dừng) ===== */
+        .qz-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 18, 15, 0.62);
+            backdrop-filter: blur(4px);
+            z-index: 5500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .qz-modal-overlay.show {
+            display: flex;
+        }
+
+        .qz-modal-card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--qz-card);
+            border: 1.5px solid var(--qz-border);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+            position: relative;
+            animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .qz-modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .qz-modal-close:hover {
+            background: var(--qz-red);
+            color: #fff;
+            border-color: var(--qz-red);
+        }
+
+        /* Bảng xếp hạng xoay vòng 3 mục */
+        .lb-clickable-box {
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+
+        .lb-clickable-box.switching {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        .lb-mode-title {
+            margin: 0 36px 4px 0;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--qz-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        body.dark-theme .lb-mode-title {
+            color: var(--qz-accent);
+        }
+
+        .lb-mode-sub {
+            font-size: 12px;
+            color: var(--qz-muted);
+            margin-bottom: 14px;
+        }
+
+        .lb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 55vh;
+            overflow-y: auto;
+        }
+
+        .lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--qz-card-alt);
+            border: 1px solid var(--qz-border);
+        }
+
+        .lb-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 12px;
+            background: var(--qz-card);
+            border: 1px solid var(--qz-border);
+            flex-shrink: 0;
+        }
+
+        .lb-rank.top-1 {
+            background: #f1c40f;
+            color: #121b16;
+            border-color: #d4ac0d;
+        }
+
+        .lb-rank.top-2 {
+            background: #bdc3c7;
+            color: #121b16;
+        }
+
+        .lb-rank.top-3 {
+            background: #e67e22;
+            color: #fff;
+        }
+
+        .lb-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 14px;
+        }
+
+        .lb-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--qz-border);
+            transition: all 0.2s;
+        }
+
+        .lb-dot.active {
+            width: 22px;
+            border-radius: 999px;
+            background: var(--qz-accent);
+        }
+
+        /* ===== MÀN HÌNH CHƠI (GAME ARENA) ===== */
+        #quiz-arena {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 4000;
+            background: var(--qz-bg);
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            transition: background-color 0.25s ease;
+        }
+
+        #quiz-arena.active {
+            display: flex;
+        }
+
+        body:has(#quiz-arena.active) #global-header {
+            z-index: 1000 !important;
+        }
+
+        /* Overlay đếm ngược 3 - 2 - 1 - Bắt đầu! */
+        #countdown-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 4800;
+            background: rgba(18, 27, 22, 0.72);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #countdown-overlay.show {
+            display: flex;
+        }
+
+        #countdown-text {
+            font-size: clamp(54px, 16vw, 120px);
+            font-weight: 900;
+            color: #f1c40f;
+            text-shadow: 0 8px 32px rgba(241, 196, 15, 0.55);
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .cd-pop {
+            animation: cdZoomFade 0.85s ease forwards;
+        }
+
+        @keyframes cdZoomFade {
+            0% {
+                opacity: 0;
+                transform: scale(0.45);
+            }
+
+            35% {
+                opacity: 1;
+                transform: scale(1.15);
+            }
+
+            75% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.4);
+            }
+        }
+
+        /* Nền phản hồi màu khi vuốt trái / phải */
+        .swipe-bg-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(32px, 8vw, 64px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #fff;
+            transition: opacity 0.1s linear;
+            z-index: 1;
+        }
+
+        #swipe-bg-right {
+            background: linear-gradient(90deg, rgba(39, 174, 96, 0.15), rgba(39, 174, 96, 0.92));
+            justify-content: flex-end;
+            padding-right: 10vw;
+        }
+
+        #swipe-bg-left {
+            background: linear-gradient(270deg, rgba(231, 76, 60, 0.15), rgba(231, 76, 60, 0.92));
+            justify-content: flex-start;
+            padding-left: 10vw;
+        }
+
+        .arena-header {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px 8px;
+        }
+
+        .arena-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-pause-arena {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card);
+            color: var(--qz-text);
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-pause-arena:hover {
+            border-color: var(--qz-accent);
+            color: var(--qz-accent);
+        }
+
+        .arena-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--qz-card);
+            border: 1px solid var(--qz-border);
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== NGỌN LỬA STREAK 5 TRẠNG THÁI (HẠ THẤP XUỐNG + POP/GLOW KHI LÊN CẤP) ===== */
+        .streak-widget {
+            position: relative;
+            width: 74px;
+            height: 82px;
+            margin-top: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: filter 0.3s ease;
+        }
+
+        .streak-widget.tier-pop {
+            animation: streakTierPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .streak-count-overlay.count-pop {
+            animation: streakCountPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes streakTierPop {
+            0% {
+                transform: scale(1);
+            }
+
+            40% {
+                transform: scale(1.38);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes streakCountPop {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            45% {
+                transform: translate(-50%, -50%) scale(1.25);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .streak-lv2 {
+            filter: drop-shadow(0 0 8px rgba(230, 126, 34, 0.5));
+        }
+
+        .streak-lv3 {
+            filter: drop-shadow(0 0 12px rgba(231, 76, 60, 0.7));
+        }
+
+        .streak-lv4 {
+            filter: drop-shadow(0 0 16px rgba(241, 196, 15, 0.85));
+            animation: lv4Pulse 1.8s ease-in-out infinite;
+        }
+
+        .streak-lv5 {
+            filter: drop-shadow(0 0 20px rgba(41, 182, 246, 0.9));
+            animation: lv5RainbowGlow 2.4s linear infinite;
+        }
+
+        @keyframes lv4Pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.07);
+            }
+        }
+
+        @keyframes lv5RainbowGlow {
+            0% {
+                filter: drop-shadow(0 0 18px rgba(41, 182, 246, 0.95));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 24px rgba(155, 89, 182, 1));
+            }
+
+            100% {
+                filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.95));
+            }
+        }
+
+        .streak-lv2.tier-pop {
+            filter: drop-shadow(0 0 18px rgba(230, 126, 34, 0.95));
+        }
+
+        .streak-lv3.tier-pop {
+            filter: drop-shadow(0 0 22px rgba(231, 76, 60, 0.95));
+        }
+
+        .streak-lv4.tier-pop {
+            filter: drop-shadow(0 0 26px rgba(241, 196, 15, 1));
+        }
+
+        .streak-lv5.tier-pop {
+            filter: drop-shadow(0 0 30px rgba(41, 182, 246, 1));
+        }
+
+        /* Hiệu ứng rung nhẹ + nháy đỏ khi trả lời sai / hết giờ */
+        .flashcard.wrong-shake {
+            animation: wrongShake 0.35s ease;
+            border-color: #e74c3c !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.35), 0 14px 36px rgba(231, 76, 60, 0.32) !important;
+        }
+
+        @keyframes wrongShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-10px);
+            }
+
+            45% {
+                transform: translateX(10px);
+            }
+
+            70% {
+                transform: translateX(-6px);
+            }
+
+            90% {
+                transform: translateX(6px);
+            }
+        }
+
+        .wrong-feedback-badge {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #e74c3c;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.45);
+            pointer-events: none;
+            z-index: 20;
+            animation: wrongBadgeFade 0.55s ease forwards;
+        }
+
+        @keyframes wrongBadgeFade {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) scale(0.8);
+            }
+
+            25% {
+                opacity: 1;
+                transform: translateX(-50%) scale(1.05);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px) scale(0.95);
+            }
+        }
+
+        .streak-count-overlay {
+            position: absolute;
+            top: 62%;
+            bottom: auto;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transform-origin: center center;
+            margin: 0;
+            line-height: 1;
+            text-align: center;
+            z-index: 10;
+            font-size: 21px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .pine-tree {
+            position: relative;
+            width: 44px;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .pine-layer {
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-bottom: 20px solid #2e7d32;
+            margin-bottom: -10px;
+            transition: border-bottom-color 0.3s;
+        }
+
+        .pine-layer.l1 {
+            border-left-width: 12px;
+            border-right-width: 12px;
+            border-bottom-width: 18px;
+        }
+
+        .pine-layer.l2 {
+            border-left-width: 17px;
+            border-right-width: 17px;
+            border-bottom-width: 22px;
+        }
+
+        .pine-layer.l3 {
+            border-left-width: 22px;
+            border-right-width: 22px;
+            border-bottom-width: 24px;
+            margin-bottom: 0;
+        }
+
+        .pine-trunk {
+            width: 10px;
+            height: 12px;
+            background: #6d4c41;
+            border-radius: 2px;
+            transition: background 0.3s;
+        }
+
+        .streak-lv2 .pine-layer.l1 {
+            border-bottom-color: #e67e22;
+        }
+
+        .streak-lv2 .pine-layer.l2 {
+            border-bottom-color: #d35400;
+        }
+
+        .streak-lv3 .pine-trunk {
+            background: #1c1c1c;
+        }
+
+        .streak-lv3 .pine-layer.l1 {
+            border-bottom-color: #f39c12;
+        }
+
+        .streak-lv3 .pine-layer.l2 {
+            border-bottom-color: #e74c3c;
+        }
+
+        .streak-lv3 .pine-layer.l3 {
+            border-bottom-color: #5a1a1a;
+        }
+
+        .fire-wrap {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 64px;
+            display: none;
+            pointer-events: none;
+        }
+
+        .streak-lv2 .fire-wrap {
+            display: block;
+            opacity: 0.6;
+            transform: translateX(-50%) scale(0.62);
+        }
+
+        .streak-lv3 .fire-wrap {
+            display: block;
+            opacity: 0.88;
+            transform: translateX(-50%) scale(0.84);
+        }
+
+        .streak-lv4 .pine-tree,
+        .streak-lv5 .pine-tree {
+            display: none;
+        }
+
+        .streak-lv4 .fire-wrap,
+        .streak-lv5 .fire-wrap {
+            display: block;
+            transform: translateX(-50%) scale(1.06);
+        }
+
+        .fire-center {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 42px;
+            height: 42px;
+            transform: translateX(-50%) rotate(-45deg);
+            background: radial-gradient(circle at 30% 70%, #fff176, #ff9800 50%, #e53935 85%);
+            border-radius: 50% 0 50% 50%;
+            animation: scaleUpDown 1.2s ease-in-out infinite alternate;
+            box-shadow: 0 0 18px rgba(255, 87, 34, 0.8);
+        }
+
+        .fire-left {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(45deg, #ff5722, #ffb74d);
+            border-radius: 50% 0 50% 50%;
+            transform: rotate(-35deg);
+            animation: shake 0.9s ease-in-out infinite alternate;
+            opacity: 0.85;
+        }
+
+        .fire-right {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(45deg, #e53935, #ffd54f);
+            border-radius: 50% 0 50% 50%;
+            transform: rotate(-55deg);
+            animation: shake 1.1s ease-in-out infinite alternate-reverse;
+            opacity: 0.85;
+        }
+
+        .fire-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 12px;
+            background: rgba(255, 193, 7, 0.65);
+            border-radius: 50%;
+            filter: blur(5px);
+            animation: glow 1.2s ease-in-out infinite alternate;
+        }
+
+        .particle-fire {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffeb3b;
+            animation: particleUp 1.3s ease-out infinite;
+        }
+
+        .streak-lv5 .fire-center {
+            background: radial-gradient(circle at 30% 70%, #e0f7fa, #29b6f6 40%, #7c4dff 78%, #311b92 100%);
+            box-shadow: 0 0 24px rgba(124, 77, 255, 0.9), 0 0 40px rgba(41, 182, 246, 0.55);
+            transform-origin: 20% 80%;
+            animation: windFlame 1.4s ease-in-out infinite alternate;
+            height: 50px;
+        }
+
+        .streak-lv5 .fire-left {
+            background: linear-gradient(45deg, #651fff, #40c4ff);
+        }
+
+        .streak-lv5 .fire-right {
+            background: linear-gradient(45deg, #304ffe, #00e5ff);
+        }
+
+        .streak-lv5 .fire-bottom {
+            background: rgba(64, 196, 255, 0.75);
+        }
+
+        .streak-lv5 .particle-fire {
+            background: #80d8ff;
+        }
+
+        /* ===== CẤP STREAK 6 (25+): NGỌN LỬA HUYỀN THOẠI TÍM - HỒNG - XANH NGỌC ===== */
+        .streak-lv6,
+        .streak-level-6 {
+            animation: lv6MythicGlow 2.2s ease-in-out infinite alternate;
+        }
+
+        .streak-lv6.tier-pop,
+        .streak-level-6.tier-pop {
+            filter: drop-shadow(0 0 26px rgba(56, 189, 248, 1)) drop-shadow(0 0 42px rgba(168, 85, 247, 0.95));
+        }
+
+        .streak-lv6 .fire-wrap,
+        .streak-level-6 .fire-wrap {
+            display: block;
+            transform: scale(1.16);
+            transform-origin: bottom center;
+        }
+
+        .streak-lv6 .pine-tree,
+        .streak-level-6 .pine-tree {
+            opacity: 0;
+        }
+
+        .streak-lv6 .fire-center,
+        .streak-level-6 .fire-center {
+            height: 58px;
+            background: radial-gradient(circle at 30% 72%, #ffffff 0%, #67e8f9 18%, #22d3ee 34%, #ec4899 58%, #9333ea 82%, #6b21a8 100%);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 34px rgba(168, 85, 247, 0.85), 0 0 52px rgba(236, 72, 153, 0.55);
+            transform-origin: 25% 85%;
+            animation: mythicWindFlame 1.5s ease-in-out infinite alternate;
+        }
+
+        .streak-lv6 .fire-left,
+        .streak-level-6 .fire-left {
+            background: linear-gradient(45deg, #6b21a8, #ec4899 55%, #22d3ee);
+            box-shadow: 0 0 14px rgba(217, 70, 239, 0.75);
+        }
+
+        .streak-lv6 .fire-right,
+        .streak-level-6 .fire-right {
+            background: linear-gradient(45deg, #9333ea, #d946ef 55%, #67e8f9);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+        }
+
+        .streak-lv6 .fire-bottom,
+        .streak-level-6 .fire-bottom {
+            width: 44px;
+            height: 15px;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.9), rgba(236, 72, 153, 0.55) 55%, rgba(168, 85, 247, 0.1));
+        }
+
+        .streak-lv6 .particle-fire,
+        .streak-level-6 .particle-fire {
+            background: #67e8f9;
+            box-shadow: 0 0 10px #22d3ee, 0 0 16px #ec4899;
+        }
+
+        .mythic-ember-layer {
+            position: absolute;
+            inset: -24px -18px 6px;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        .mythic-ember {
+            position: absolute;
+            bottom: 12px;
+            width: 8px;
+            height: 8px;
+            opacity: 0;
+            pointer-events: none;
+            animation: mythicEmberFloat var(--dur, 1.8s) ease-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        .mythic-ember::before,
+        .mythic-ember::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            background: currentColor;
+            border-radius: 999px;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .mythic-ember::before {
+            width: 100%;
+            height: 28%;
+        }
+
+        .mythic-ember::after {
+            width: 28%;
+            height: 100%;
+        }
+
+        @keyframes lv6MythicGlow {
+            0% {
+                filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.9)) drop-shadow(0 0 26px rgba(168, 85, 247, 0.75));
+            }
+
+            100% {
+                filter: drop-shadow(0 0 22px rgba(236, 72, 153, 0.95)) drop-shadow(0 0 36px rgba(56, 189, 248, 0.9));
+            }
+        }
+
+        @keyframes mythicWindFlame {
+            0% {
+                transform: translateX(-50%) rotate(-46deg) skewX(-9deg) scaleY(1.04);
+            }
+
+            50% {
+                transform: translateX(-50%) rotate(-41deg) skewX(9deg) scaleY(1.16);
+            }
+
+            100% {
+                transform: translateX(-50%) rotate(-48deg) skewX(-11deg) scaleY(1.1);
+            }
+        }
+
+        @keyframes mythicEmberFloat {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.6) rotate(0deg);
+            }
+
+            18% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(var(--dx, 10px), -58px) scale(0.15) rotate(135deg);
+            }
+        }
+
+        @keyframes scaleUpDown {
+            0% {
+                transform: translateX(-50%) rotate(-45deg) scale(0.96);
+            }
+
+            100% {
+                transform: translateX(-50%) rotate(-45deg) scale(1.08);
+            }
+        }
+
+        @keyframes shake {
+            0% {
+                transform: rotate(-35deg) translateX(-2px);
+            }
+
+            100% {
+                transform: rotate(-42deg) translateX(2px);
+            }
+        }
+
+        @keyframes glow {
+            0% {
+                opacity: 0.5;
+                transform: translateX(-50%) scale(0.9);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateX(-50%) scale(1.15);
+            }
+        }
+
+        @keyframes particleUp {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-30%, -44px) scale(0.2);
+            }
+        }
+
+        @keyframes windFlame {
+            0% {
+                transform: translateX(-50%) rotate(-45deg) skewX(-10deg) scaleY(1.05);
+            }
+
+            50% {
+                transform: translateX(-50%) rotate(-41deg) skewX(8deg) scaleY(1.15);
+            }
+
+            100% {
+                transform: translateX(-50%) rotate(-48deg) skewX(-12deg) scaleY(1.08);
+            }
+        }
+
+        /* ===== KHU VỰC FLASHCARD ===== */
+        .arena-center {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 560px;
+            min-height: 290px;
+            background: var(--qz-card);
+            border: 2px solid var(--qz-border);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            user-select: none;
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+
+        .flashcard:active {
+            cursor: grabbing;
+        }
+
+        .flashcard.dragging {
+            transition: none;
+        }
+
+        .card-faction-badge {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: var(--qz-card-alt);
+            border: 1px solid var(--qz-border);
+            color: var(--qz-accent);
+            margin-bottom: 16px;
+        }
+
+        .card-question-text {
+            font-size: clamp(19px, 3.8vw, 25px);
+            font-weight: 800;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        .timer-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto 14px;
+            padding: 0 16px;
+        }
+
+        .timer-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: var(--qz-muted);
+        }
+
+        .timer-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: var(--qz-border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .timer-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #27ae60, #f1c40f, #e74c3c);
+            transition: width 0.1s linear;
+        }
+
+        .arena-footer {
+            position: relative;
+            z-index: 10;
+            padding: 0 16px 26px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .btn-choice {
+            flex: 1;
+            max-width: 240px;
+            padding: 15px 18px;
+            border-radius: 14px;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .btn-choice:active {
+            transform: scale(0.96);
+        }
+
+        .btn-choice.left {
+            background: var(--qz-red);
+        }
+
+        .btn-choice.right {
+            background: var(--qz-green);
+        }
+
+        /* Nút trong Popup Tạm dừng & Thông báo */
+        .modal-btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s, background-color 0.2s;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.97);
+        }
+
+        .modal-btn-primary {
+            background: var(--qz-primary);
+            color: #fff;
+        }
+
+        body.dark-theme .modal-btn-primary {
+            background: var(--qz-accent);
+            color: #121b16;
+        }
+
+        .modal-btn-secondary {
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            border: 1.5px solid var(--qz-border);
+        }
+
+        .modal-btn-danger {
+            background: var(--qz-red);
+            color: #fff;
+        }
+
+        @media (max-width: 520px) {
+            .stats-pill-bar {
+                padding: 10px 8px;
+            }
+
+            .pill-stat-val {
+                font-size: 16px;
+            }
+
+            .pill-stat-lbl {
+                font-size: 10px;
+            }
+
+            .btn-start-main {
+                padding: 14px 28px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body class="index-page">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <header id="global-header" class="index-header"></header>
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
+    <div id="left-sidebar" class="left-sidebar"></div>
+
+    <!-- ===== MÀN HÌNH KHỞI ĐẦU MỚI ===== -->
+    <main class="quiz-container">
+        <section class="home-hero">
+            <div class="score-label">Điểm số của bạn</div>
+            <div class="score-hero-number" id="stat-best-score">0</div>
+
+            <!-- Thanh bo tròn 3 chỉ số xếp ngang -->
+            <div class="stats-pill-bar">
+                <div class="pill-stat">
+                    <div class="pill-stat-val" id="stat-best-streak">0</div>
+                    <div class="pill-stat-lbl">Chuỗi cao nhất</div>
+                </div>
+                <div class="pill-divider"></div>
+                <div class="pill-stat">
+                    <div class="pill-stat-val" id="stat-correct-ratio">0 / 0</div>
+                    <div class="pill-stat-lbl">Số câu đúng</div>
+                </div>
+                <div class="pill-divider"></div>
+                <div class="pill-stat">
+                    <div class="pill-stat-val" id="stat-rank">#-</div>
+                    <div class="pill-stat-lbl">Thứ hạng</div>
+                </div>
+            </div>
+
+            <div class="excel-status-line" style="display:none;">
+                <span id="excel-status"><i class="fas fa-spinner fa-spin"></i> Đang tải cau-hoi.xlsx...</span>
+                <label class="btn-upload-inline" for="excel-file-input">
+                    <i class="fas fa-upload"></i> Nạp file Excel
+                </label>
+                <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="display:none;">
+            </div>
+
+            <!-- Hàng 3 nút dưới cùng -->
+            <div class="bottom-controls-row">
+                <!-- Trái: Nút Cài đặt + bảng trượt mở bên cạnh -->
+                <div class="settings-slot">
+                    <button type="button" class="btn-icon-circle" id="btn-toggle-settings" title="Cài đặt">
+                        <i class="fas fa-gear"></i>
+                    </button>
+
+                    <div class="settings-slide-panel" id="settings-slide-panel">
+                        <div>
+                            <div class="opt-group-label"><i class="fas fa-shuffle"></i> Thứ tự</div>
+                            <div class="opt-toggle-row" id="order-toggle">
+                                <button type="button" class="opt-btn active" data-order="random">Ngẫu nhiên</button>
+                                <button type="button" class="opt-btn" data-order="sequential">Theo thứ tự</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="opt-group-label"><i class="fas fa-layer-group"></i> Phạm vi</div>
+                            <div class="opt-toggle-row" id="scope-toggle">
+                                <button type="button" class="opt-btn active" data-scope="all">Toàn bộ</button>
+                                <button type="button" class="opt-btn" data-scope="faction" id="btn-scope-faction"
+                                    disabled>Chọn phe</button>
+                            </div>
+                            <select id="select-faction" class="opt-select" style="display:none;"></select>
+                        </div>
+
+                        <div>
+                            <div class="opt-group-label"><i class="fas fa-hand-pointer"></i> Thao tác</div>
+                            <div class="opt-toggle-row" id="mode-toggle">
+                                <button type="button" class="opt-btn active" data-mode="swipe">Vuốt</button>
+                                <button type="button" class="opt-btn" data-mode="button">Ấn nút</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Giữa: Nút Bắt đầu nổi bật -->
+                <button type="button" class="btn-start-main" id="btn-start-quiz">
+                    <i class="fas fa-play"></i> BẮT ĐẦU
+                </button>
+
+                <!-- Phải: Nút Bảng xếp hạng -->
+                <div class="lb-slot">
+                    <button type="button" class="btn-icon-circle" id="btn-open-lb" title="Bảng xếp hạng">
+                        <i class="fas fa-trophy"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== MÀN HÌNH CHƠI TOÀN MÀN HÌNH ===== -->
+    <div id="quiz-arena">
+        <div id="swipe-bg-left" class="swipe-bg-overlay">SAI</div>
+        <div id="swipe-bg-right" class="swipe-bg-overlay">ĐÚNG</div>
+
+        <div class="arena-header">
+            <div class="arena-meta">
+                <button type="button" class="btn-pause-arena" id="btn-pause-arena">
+                    <i class="fas fa-pause"></i> Dừng game
+                </button>
+                <span class="arena-pill"><i class="fas fa-star" style="color:var(--qz-accent);"></i> <span
+                        id="arena-score">0</span> đ</span>
+                <span class="arena-pill" id="arena-progress">1 / 10</span>
+            </div>
+
+            <!-- NGỌN LỬA STREAK 5 TRẠNG THÁI (HẠ THẤP XUỐNG DỄ NHÌN) -->
+            <div class="streak-widget streak-lv1" id="streak-widget" title="Chuỗi trả lời đúng liên tiếp">
+                <div class="pine-tree">
+                    <div class="pine-layer l1"></div>
+                    <div class="pine-layer l2"></div>
+                    <div class="pine-layer l3"></div>
+                    <div class="pine-trunk"></div>
+                </div>
+                <div class="fire-wrap">
+                    <div class="fire-bottom"></div>
+                    <div class="fire-left"></div>
+                    <div class="fire-center"></div>
+                    <div class="fire-right"></div>
+                    <div class="particle-fire"></div>
+                </div>
+                <div class="streak-count-overlay" id="streak-count">0</div>
+            </div>
+        </div>
+
+        <div class="arena-center">
+            <div class="flashcard" id="flashcard">
+                <div class="card-faction-badge" id="card-faction">Chung</div>
+                <p class="card-question-text" id="card-question">Đang tải câu hỏi...</p>
+            </div>
+        </div>
+
+        <div class="timer-wrapper">
+            <div class="timer-info">
+                <span id="timer-label">Thời gian: 30.0s</span>
+                <span id="potential-pts">Điểm hiện tại: +10 đ</span>
+            </div>
+            <div class="timer-bar-bg">
+                <div class="timer-bar-fill" id="timer-bar-fill"></div>
+            </div>
+        </div>
+
+        <div class="arena-footer" id="arena-footer"></div>
+    </div>
+
+    <!-- ===== OVERLAY ĐẾM NGƯỢC 3 - 2 - 1 - BẮT ĐẦU! ===== -->
+    <div id="countdown-overlay">
+        <div id="countdown-text">3</div>
+    </div>
+
+    <!-- ===== POPUP BẢNG XẾP HẠNG (3 MỤC, BẤM ĐỂ CHUYỂN) ===== -->
+    <div class="qz-modal-overlay" id="lb-modal">
+        <div class="qz-modal-card">
+            <button type="button" class="qz-modal-close" id="btn-close-lb" aria-label="Đóng">&times;</button>
+            <div class="lb-clickable-box" id="lb-clickable-box" title="Bấm vào bảng để chuyển mục">
+                <h2 class="lb-mode-title" id="lb-mode-title">
+                    <i class="fas fa-crown"></i> Điểm cao nhất
+                </h2>
+                <div class="lb-mode-sub" id="lb-mode-sub">Chỉ tính lượt chơi Ngẫu nhiên • Bấm vào bảng để xem mục tiếp
+                    theo</div>
+                <div class="lb-list" id="leaderboard-list">
+                    <div style="text-align:center; padding:24px; color:var(--qz-muted);">Đang tải bảng xếp hạng...</div>
+                </div>
+                <div class="lb-dots">
+                    <span class="lb-dot active" data-dot="0"></span>
+                    <span class="lb-dot" data-dot="1"></span>
+                    <span class="lb-dot" data-dot="2"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== POPUP TẠM DỪNG GAME ===== -->
+    <div class="qz-modal-overlay" id="pause-modal">
+        <div class="qz-modal-card" style="max-width: 360px; text-align:center;">
+            <h2 style="margin:0 0 8px; font-size:22px; color:var(--qz-primary);"><i class="fas fa-pause-circle"></i>
+                Đang tạm dừng</h2>
+            <p style="margin:0; font-size:13.5px; color:var(--qz-muted);">Bộ đếm thời gian 30s đã được tạm dừng.</p>
+            <div class="modal-btn-row">
+                <button type="button" class="modal-btn modal-btn-primary" id="btn-resume-game">Tiếp tục</button>
+                <button type="button" class="modal-btn modal-btn-secondary" id="btn-quit-game">Thoát ra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== POPUP THÔNG BÁO NỘI BỘ (Thay thế alert/confirm/prompt) ===== -->
+    <div class="qz-modal-overlay" id="notice-modal">
+        <div class="qz-modal-card" style="max-width: 380px; text-align:center;">
+            <button type="button" class="qz-modal-close" id="btn-close-notice" aria-label="Đóng">&times;</button>
+            <h3 id="notice-title" style="margin:0 0 8px; font-size:20px; color:var(--qz-primary);">Thông báo</h3>
+            <p id="notice-message" style="margin:0; font-size:14.5px; line-height:1.5; color:var(--qz-text);"></p>
+            <div class="modal-btn-row">
+                <button type="button" class="modal-btn modal-btn-primary" id="btn-ok-notice">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="global-footer" class="main-footer"></footer>
+
+    <script src="script.js"></script>
+    <script type="module" src="auth-helper.js"></script>
+    <script src="layout-helper.js"></script>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, getDoc, getDocs, setDoc, query, orderBy, limit, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
+            authDomain: "rootvn-3eeca.firebaseapp.com",
+            projectId: "rootvn-3eeca",
+            storageBucket: "rootvn-3eeca.firebasestorage.app",
+            messagingSenderId: "92355209659",
+            appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
+        };
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // ===== POPUP THÔNG BÁO NỘI BỘ =====
+        function showNotice(message, title = "Thông báo") {
+            document.getElementById('notice-title').textContent = title;
+            document.getElementById('notice-message').textContent = message;
+            document.getElementById('notice-modal').classList.add('show');
+        }
+        document.getElementById('btn-close-notice').onclick = () => document.getElementById('notice-modal').classList.remove('show');
+        document.getElementById('btn-ok-notice').onclick = () => document.getElementById('notice-modal').classList.remove('show');
+
+        // Bộ câu hỏi mẫu dự phòng nếu chưa có cau-hoi.xlsx
+        const DEFAULT_BANKS = {
+            "Luật chung": [
+                { question: "Người chơi có thể dùng thẻ Bird thay thế cho bất kỳ suit nào khi di chuyển không?", correct: "right", rightLabel: "Có", leftLabel: "Không", faction: "Luật chung" },
+                { question: "Khi di chuyển vào một khoảng rừng (clearing), bạn bắt buộc phải kiểm soát khoảng rừng ĐÍCH?", correct: "left", rightLabel: "Đúng", leftLabel: "Sai", faction: "Luật chung" }
+            ],
+            "Mèo (Marquise de Cat)": [
+                { question: "Nữ Bá Tước Mèo được khởi đầu ở cả 12 khoảng rừng trên bản đồ?", correct: "left", rightLabel: "Đúng", leftLabel: "Sai", faction: "Mèo (Marquise de Cat)" },
+                { question: "Thành (Keep) ngăn cản phe khác đặt linh kiện mới vào khoảng rừng chứa nó?", correct: "right", rightLabel: "Có", leftLabel: "Không", faction: "Mèo (Marquise de Cat)" }
+            ]
+        };
+
+        let questionBanks = { ...DEFAULT_BANKS };
+        let currentUser = null;
+        let userProfile = null;
+
+        // Cài đặt
+        let controlMode = 'swipe';   // 'swipe' | 'button'
+        let orderMode = 'random';    // 'random' | 'sequential'
+        let scopeMode = 'all';       // 'all' | 'faction'
+
+        // Trạng thái lượt chơi
+        let activeQuestions = [];
+        let qIndex = 0;
+        let sessionScore = 0;
+        let sessionCorrect = 0;
+        let streak = 0;
+        let lastStreakTier = 1;
+        let sessionBestStreak = 0;
+        let sessionAnswered = 0;
+        let timerInterval = null;
+        let timeLeft = 30;
+        let isPaused = false;
+        let isTransitioning = false;
+        let quitConfirmStep = 0;
+        const TOTAL_TIME = 30;
+
+        // Dữ liệu BXH & Thống kê cá nhân
+        let lbRowsCache = [];
+        let lbModeIndex = 0; // 0: bestScore, 1: totalAnswered, 2: bestStreak
+        const LB_MODES = [
+            { key: 'bestScore', title: 'Điểm cao nhất', icon: 'fa-crown', sub: 'Chỉ tính lượt chơi Ngẫu nhiên • Bấm vào bảng để chuyển mục' },
+            { key: 'totalAnswered', title: 'Trả lời nhiều câu nhất', icon: 'fa-list-check', sub: 'Tổng số câu đã trả lời • Bấm vào bảng để chuyển mục' },
+            { key: 'bestStreak', title: 'Chuỗi cao nhất', icon: 'fa-fire', sub: 'Chỉ tính lượt chơi Ngẫu nhiên • Bấm vào bảng để chuyển mục' }
+        ];
+
+        let myStats = { bestScore: 0, bestStreak: 0, totalCorrect: 0, totalAnswered: 0 };
+
+        function loadLocalStats() {
+            try {
+                const raw = localStorage.getItem('root_quiz_stats');
+                if (raw) myStats = { ...myStats, ...JSON.parse(raw) };
+            } catch (e) { }
+            renderMyStats();
+        }
+        function saveLocalStats() {
+            localStorage.setItem('root_quiz_stats', JSON.stringify(myStats));
+        }
+        function renderMyStats(rankText = null) {
+            document.getElementById('stat-best-score').textContent = Math.round(myStats.bestScore * 10) / 10;
+            document.getElementById('stat-best-streak').textContent = myStats.bestStreak;
+            document.getElementById('stat-correct-ratio').textContent = `${myStats.totalCorrect} / ${myStats.totalAnswered}`;
+            if (rankText !== null) document.getElementById('stat-rank').textContent = rankText;
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            loadLocalStats();
+            if (user) {
+                try {
+                    const uSnap = await getDoc(doc(db, "tai-khoan", user.uid));
+                    if (uSnap.exists()) userProfile = uSnap.data();
+                    const sSnap = await getDoc(doc(db, "quiz-scores", user.uid));
+                    if (sSnap.exists()) {
+                        const d = sSnap.data();
+                        myStats.bestScore = Math.max(myStats.bestScore, Number(d.bestScore || 0));
+                        myStats.bestStreak = Math.max(myStats.bestStreak, Number(d.bestStreak || 0));
+                        myStats.totalCorrect = Math.max(myStats.totalCorrect, Number(d.totalCorrect || 0));
+                        myStats.totalAnswered = Math.max(myStats.totalAnswered, Number(d.totalAnswered || 0));
+                        renderMyStats();
+                    }
+                } catch (e) { }
+            }
+            loadLeaderboard();
+        });
+
+        // ===== ĐỌC ĐÚNG 5 CỘT TỪ Sheet1 CỦA cau-hoi.xlsx =====
+        function parseWorkbook(wb, sourceLabel) {
+            const parsed = {};
+            const targetSheetName = wb.Sheets['Sheet1'] ? 'Sheet1' : wb.SheetNames[0];
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { header: 1, defval: "" });
+            rows.forEach((r, idx) => {
+                if (idx === 0) return; // Bỏ qua dòng tiêu đề
+                const factionName = (r[0] || "Chung").toString().trim();      // Cột A: Tên phe
+                const qText = (r[1] || "").toString().trim();                  // Cột B: Câu hỏi
+                if (!qText) return;
+                const rightLabel = (r[2] || "Đúng").toString().trim();         // Cột C: dạng trả lời (phải)
+                const leftLabel = (r[3] || "Sai").toString().trim();           // Cột D: Unnamed: 3 (trái)
+                const ansRaw = (r[4] || "").toString().trim().toLowerCase();   // Cột E: câu trả lời chính xác
+
+                const rightLow = rightLabel.toLowerCase();
+                const leftLow = leftLabel.toLowerCase();
+                let isRight = false;
+                if (ansRaw && ansRaw === rightLow) {
+                    isRight = true;
+                } else if (ansRaw && ansRaw === leftLow) {
+                    isRight = false;
+                } else {
+                    isRight = ["đúng", "dung", "có", "co", "true", "yes", "1"].includes(ansRaw);
+                }
+
+                if (!parsed[factionName]) parsed[factionName] = [];
+                parsed[factionName].push({
+                    question: qText,
+                    correct: isRight ? 'right' : 'left',
+                    rightLabel,
+                    leftLabel,
+                    faction: factionName
+                });
+            });
+
+            if (Object.keys(parsed).length > 0) {
+                questionBanks = parsed;
+                populateFactionSelect();
+                const totalQ = Object.values(parsed).reduce((s, a) => s + a.length, 0);
+                document.getElementById('excel-status').innerHTML = `<i class="fas fa-check-circle" style="color:var(--qz-green);"></i> Đã nạp <strong>${totalQ} câu</strong> (${Object.keys(parsed).length} phe) từ ${sourceLabel}.`;
+            } else {
+                document.getElementById('excel-status').innerHTML = `<i class="fas fa-triangle-exclamation" style="color:var(--qz-accent);"></i> File không có câu hỏi hợp lệ, đang dùng bộ mẫu.`;
+            }
+        }
+
+        function populateFactionSelect() {
+            const sel = document.getElementById('select-faction');
+            const names = Object.keys(questionBanks);
+            sel.innerHTML = names.map(n => `<option value="${n}">${n} (${questionBanks[n].length} câu)</option>`).join('');
+        }
+
+        async function tryLoadDefaultExcel() {
+            populateFactionSelect();
+            const candidates = ['cau-hoi.xlsx', 'data/cau-hoi.xlsx'];
+            for (const path of candidates) {
+                try {
+                    const res = await fetch(path);
+                    if (!res.ok) continue;
+                    const buf = await res.arrayBuffer();
+                    const wb = XLSX.read(buf, { type: 'array' });
+                    parseWorkbook(wb, path);
+                    return;
+                } catch (e) { }
+            }
+            document.getElementById('excel-status').innerHTML = `<i class="fas fa-info-circle" style="color:var(--qz-accent);"></i> Đang dùng bộ mẫu (chọn nút Nạp file Excel để tải cau-hoi.xlsx).`;
+        }
+
+        document.getElementById('excel-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const buf = await file.arrayBuffer();
+                const wb = XLSX.read(buf, { type: 'array' });
+                parseWorkbook(wb, file.name);
+            } catch (err) {
+                showNotice(`Không đọc được file Excel: ${err.message}`, "Lỗi nạp dữ liệu");
+            }
+        });
+
+        tryLoadDefaultExcel();
+
+        // ===== NÚT CÀI ĐẶT & BẢNG TRƯỢT MỞ =====
+        const settingsBtn = document.getElementById('btn-toggle-settings');
+        const settingsPanel = document.getElementById('settings-slide-panel');
+        settingsBtn.onclick = () => {
+            const isOpen = settingsPanel.classList.toggle('open');
+            settingsBtn.classList.toggle('shrunk', isOpen);
+        };
+
+        const btnScopeFaction = document.getElementById('btn-scope-faction');
+        const selectFaction = document.getElementById('select-faction');
+
+        function syncScopeUI() {
+            if (orderMode === 'random') {
+                scopeMode = 'all';
+                btnScopeFaction.disabled = true;
+                selectFaction.style.display = 'none';
+                document.querySelectorAll('#scope-toggle .opt-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.scope === 'all');
+                });
+            } else {
+                btnScopeFaction.disabled = false;
+                selectFaction.style.display = (scopeMode === 'faction') ? 'block' : 'none';
+            }
+        }
+
+        document.querySelectorAll('#order-toggle .opt-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('#order-toggle .opt-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                orderMode = btn.dataset.order;
+                syncScopeUI();
+            };
+        });
+
+        document.querySelectorAll('#scope-toggle .opt-btn').forEach(btn => {
+            btn.onclick = () => {
+                if (btn.disabled) return;
+                document.querySelectorAll('#scope-toggle .opt-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                scopeMode = btn.dataset.scope;
+                syncScopeUI();
+            };
+        });
+
+        document.querySelectorAll('#mode-toggle .opt-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('#mode-toggle .opt-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                controlMode = btn.dataset.mode;
+            };
+        });
+
+        // ===== POPUP BẢNG XẾP HẠNG (BẤM ĐỂ XOAY VÒNG 3 MỤC) =====
+        document.getElementById('btn-open-lb').onclick = () => {
+            document.getElementById('lb-modal').classList.add('show');
+            loadLeaderboard();
+        };
+        document.getElementById('btn-close-lb').onclick = () => {
+            document.getElementById('lb-modal').classList.remove('show');
+        };
+        document.getElementById('lb-clickable-box').onclick = () => {
+            const box = document.getElementById('lb-clickable-box');
+            box.classList.add('switching');
+            setTimeout(() => {
+                lbModeIndex = (lbModeIndex + 1) % LB_MODES.length;
+                renderLeaderboardUI();
+                box.classList.remove('switching');
+            }, 160);
+        };
+
+        // ===== NGỌN LỬA STREAK 6 TRẠNG THÁI =====
+        function getStreakTier(val) {
+            if (val >= 25) return 6;
+            if (val >= 15) return 5;
+            if (val >= 10) return 4;
+            if (val >= 7) return 3;
+            if (val >= 3) return 2;
+            return 1;
+        }
+        function ensureMythicEmbers(widgetEl, enabled) {
+            let layer = widgetEl.querySelector('.mythic-ember-layer');
+            if (!enabled) {
+                if (layer) layer.remove();
+                return;
+            }
+            if (layer) return;
+            layer = document.createElement('div');
+            layer.className = 'mythic-ember-layer';
+            const colors = ['#22d3ee', '#ec4899', '#a855f7', '#67e8f9', '#d946ef', '#ffffff'];
+            for (let i = 0; i < 9; i++) {
+                const ember = document.createElement('span');
+                ember.className = 'mythic-ember';
+                ember.style.left = `${14 + Math.random() * 72}%`;
+                ember.style.color = colors[i % colors.length];
+                ember.style.setProperty('--dx', `${(Math.random() - 0.5) * 34}px`);
+                ember.style.setProperty('--dur', `${(1.3 + Math.random() * 1.1).toFixed(2)}s`);
+                ember.style.setProperty('--delay', `${(Math.random() * 1.4).toFixed(2)}s`);
+                layer.appendChild(ember);
+            }
+            widgetEl.appendChild(layer);
+        }
+        function updateStreakUI() {
+            const w = document.getElementById('streak-widget');
+            const c = document.getElementById('streak-count');
+            const prevVal = parseInt(c.textContent, 10) || 0;
+            const tier = getStreakTier(streak);
+            c.textContent = streak;
+            w.classList.remove('streak-lv1', 'streak-lv2', 'streak-lv3', 'streak-lv4', 'streak-lv5', 'streak-lv6', 'streak-level-6');
+            w.classList.add(`streak-lv${tier}`);
+            if (tier === 6) w.classList.add('streak-level-6');
+            ensureMythicEmbers(w, tier === 6);
+            if (streak > prevVal || tier > lastStreakTier) {
+                w.classList.remove('tier-pop');
+                c.classList.remove('count-pop');
+                void w.offsetWidth; // trigger reflow
+                w.classList.add('tier-pop');
+                c.classList.add('count-pop');
+            }
+            lastStreakTier = tier;
+        }
+
+        // ===== PHÁO HOA GIẤY NHẸ =====
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#f1c40f', '#2ecc71', '#e67e22', '#3498db', '#9b59b6', '#ffffff'];
+            const pieces = Array.from({ length: 42 }, () => ({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+                y: canvas.height * 0.52,
+                vx: (Math.random() - 0.5) * 10,
+                vy: -(Math.random() * 11 + 5),
+                size: Math.random() * 7 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * 360
+            }));
+            let frames = 0;
+            function step() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += 6;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 70) requestAnimationFrame(step);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(step);
+        }
+
+        // ===== THỜI GIAN 30S & TÍNH ĐIỂM =====
+        function calcScoreForTime(secLeft) {
+            const elapsed = TOTAL_TIME - secLeft;
+            if (elapsed <= 5) return 10;
+            return Math.round(Math.max(0, secLeft / 25) * 10 * 10) / 10;
+        }
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = TOTAL_TIME;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                if (isPaused || isTransitioning) return;
+                timeLeft = Math.max(0, timeLeft - 0.1);
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitAnswer('timeout');
+                }
+            }, 100);
+        }
+        function updateTimerUI() {
+            document.getElementById('timer-label').textContent = `Thời gian: ${timeLeft.toFixed(1)}s`;
+            document.getElementById('potential-pts').textContent = `Điểm hiện tại: +${calcScoreForTime(timeLeft)} đ`;
+            document.getElementById('timer-bar-fill').style.width = `${(timeLeft / TOTAL_TIME) * 100}%`;
+        }
+
+        // ===== ĐẾM NGƯỢC 3 - 2 - 1 - BẮT ĐẦU! =====
+        function runCountdown(onDone) {
+            const overlay = document.getElementById('countdown-overlay');
+            const textEl = document.getElementById('countdown-text');
+            const steps = ['3', '2', '1', 'Bắt đầu!'];
+            let i = 0;
+            overlay.classList.add('show');
+
+            function showNext() {
+                if (i >= steps.length) {
+                    overlay.classList.remove('show');
+                    onDone();
+                    return;
+                }
+                textEl.textContent = steps[i];
+                textEl.classList.remove('cd-pop');
+                void textEl.offsetWidth;
+                textEl.classList.add('cd-pop');
+                i++;
+                setTimeout(showNext, 850);
+            }
+            showNext();
+        }
+
+        // ===== BẮT ĐẦU LƯỢT CHƠI =====
+        document.getElementById('btn-start-quiz').onclick = () => {
+            settingsPanel.classList.remove('open');
+            settingsBtn.classList.remove('shrunk');
+
+            let pool = [];
+            if (orderMode === 'sequential' && scopeMode === 'faction') {
+                const chosen = selectFaction.value;
+                pool = (questionBanks[chosen] || []).map(item => ({ ...item, faction: item.faction || chosen }));
+            } else {
+                Object.keys(questionBanks).forEach(k => {
+                    questionBanks[k].forEach(item => pool.push({ ...item, faction: item.faction || k }));
+                });
+            }
+            if (pool.length === 0) {
+                showNotice("Không có câu hỏi nào trong phạm vi đã chọn.", "Chưa có câu hỏi");
+                return;
+            }
+            if (orderMode === 'random') {
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+            }
+
+            activeQuestions = pool;
+            qIndex = 0;
+            sessionScore = 0;
+            sessionCorrect = 0;
+            streak = 0;
+            lastStreakTier = 1;
+            sessionBestStreak = 0;
+            sessionAnswered = 0;
+            isPaused = false;
+            isTransitioning = true;
+
+            document.getElementById('arena-score').textContent = '0';
+            updateStreakUI();
+            document.getElementById('quiz-arena').classList.add('active');
+            document.getElementById('card-question').textContent = 'Chuẩn bị...';
+            document.getElementById('card-faction').textContent = orderMode === 'random' ? 'Ngẫu nhiên' : (scopeMode === 'faction' ? selectFaction.value : 'Theo thứ tự');
+
+            runCountdown(() => {
+                isTransitioning = false;
+                renderCurrentQuestion();
+            });
+        };
+
+        // ===== POPUP TẠM DỪNG & XÁC NHẬN THOÁT 2 LẦN =====
+        const pauseModal = document.getElementById('pause-modal');
+        const btnQuitGame = document.getElementById('btn-quit-game');
+
+        function resetQuitButton() {
+            quitConfirmStep = 0;
+            btnQuitGame.textContent = 'Thoát ra';
+            btnQuitGame.classList.remove('modal-btn-danger');
+            btnQuitGame.classList.add('modal-btn-secondary');
+        }
+
+        document.getElementById('btn-pause-arena').onclick = () => {
+            if (isTransitioning) return;
+            isPaused = true;
+            resetQuitButton();
+            pauseModal.classList.add('show');
+        };
+        document.getElementById('btn-resume-game').onclick = () => {
+            isPaused = false;
+            pauseModal.classList.remove('show');
+            resetQuitButton();
+        };
+        btnQuitGame.onclick = async () => {
+            if (quitConfirmStep === 0) {
+                quitConfirmStep = 1;
+                btnQuitGame.textContent = 'Lưu & Thoát?';
+                btnQuitGame.classList.remove('modal-btn-secondary');
+                btnQuitGame.classList.add('modal-btn-danger');
+            } else {
+                clearInterval(timerInterval);
+                isPaused = false;
+                pauseModal.classList.remove('show');
+                document.getElementById('quiz-arena').classList.remove('active');
+                resetQuitButton();
+                if (orderMode === 'random') {
+                    myStats.bestScore = Math.max(myStats.bestScore, sessionScore);
+                    myStats.bestStreak = Math.max(myStats.bestStreak, sessionBestStreak, streak);
+                }
+                await persistScores();
+                renderMyStats();
+                await loadLeaderboard();
+            }
+        };
+
+        // ===== RENDER CÂU HỎI & CHUYỂN CÂU NGAY =====
+        function renderCurrentQuestion() {
+            const q = activeQuestions[qIndex];
+            const card = document.getElementById('flashcard');
+            card.style.opacity = '1';
+            card.style.transform = 'translateX(0) rotate(0deg)';
+            document.getElementById('swipe-bg-left').style.opacity = '0';
+            document.getElementById('swipe-bg-right').style.opacity = '0';
+            document.getElementById('swipe-bg-left').textContent = q.leftLabel || 'Sai';
+            document.getElementById('swipe-bg-right').textContent = q.rightLabel || 'Đúng';
+
+            document.getElementById('arena-progress').textContent = `${qIndex + 1} / ${activeQuestions.length}`;
+            document.getElementById('card-faction').textContent = q.faction || 'Chung';
+            document.getElementById('card-question').textContent = q.question;
+
+            const footer = document.getElementById('arena-footer');
+            if (controlMode === 'button') {
+                footer.innerHTML = `
+                    <button type="button" class="btn-choice left" id="btn-ans-left"><i class="fas fa-times"></i> ${q.leftLabel}</button>
+                    <button type="button" class="btn-choice right" id="btn-ans-right"><i class="fas fa-check"></i> ${q.rightLabel}</button>
+                `;
+                document.getElementById('btn-ans-left').onclick = () => submitAnswer('left');
+                document.getElementById('btn-ans-right').onclick = () => submitAnswer('right');
+            } else {
+                footer.innerHTML = `<div style="font-size:13px; color:var(--qz-muted); font-weight:700;">← Vuốt trái (${q.leftLabel}) &nbsp;|&nbsp; Vuốt phải (${q.rightLabel}) →</div>`;
+            }
+            startTimer();
+        }
+
+        async function submitAnswer(choice) {
+            if (isPaused || isTransitioning) return;
+            isTransitioning = true;
+            clearInterval(timerInterval);
+
+            const q = activeQuestions[qIndex];
+            const isCorrect = choice === q.correct;
+            sessionAnswered++;
+            myStats.totalAnswered++;
+
+            if (isCorrect) {
+                const earned = calcScoreForTime(timeLeft);
+                sessionScore = Math.round((sessionScore + earned) * 10) / 10;
+                sessionCorrect++;
+                myStats.totalCorrect++;
+                streak++;
+                sessionBestStreak = Math.max(sessionBestStreak, streak);
+                launchConfetti();
+            } else {
+                streak = 0;
+            }
+
+            if (orderMode === 'random') {
+                myStats.bestScore = Math.max(myStats.bestScore, sessionScore);
+                myStats.bestStreak = Math.max(myStats.bestStreak, streak);
+            }
+            saveLocalStats();
+            renderMyStats();
+
+            document.getElementById('arena-score').textContent = sessionScore;
+            updateStreakUI();
+
+            // Hiệu ứng khi trả lời sai / hết giờ
+            const card = document.getElementById('flashcard');
+            card.querySelectorAll('.wrong-feedback-badge').forEach(el => el.remove());
+            card.classList.remove('wrong-shake');
+            let delayMs = 220;
+
+            if (!isCorrect) {
+                const badge = document.createElement('div');
+                badge.className = 'wrong-feedback-badge';
+                badge.textContent = choice === 'timeout' ? '⏰ Hết giờ!' : '✗ Sai rồi!';
+                card.appendChild(badge);
+                void card.offsetWidth;
+                card.classList.add('wrong-shake');
+                delayMs = 420;
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = choice === 'right' ? 'translateX(120px) rotate(8deg)' : (choice === 'left' ? 'translateX(-120px) rotate(-8deg)' : 'scale(0.92)');
+            }
+
+            setTimeout(async () => {
+                card.classList.remove('wrong-shake');
+                card.querySelectorAll('.wrong-feedback-badge').forEach(el => el.remove());
+                if (qIndex + 1 < activeQuestions.length) {
+                    qIndex++;
+                    isTransitioning = false;
+                    renderCurrentQuestion();
+                } else {
+                    document.getElementById('quiz-arena').classList.remove('active');
+                    isTransitioning = false;
+                    await persistScores();
+                    await loadLeaderboard();
+                    showNotice(
+                        `Điểm lượt này: ${sessionScore} đ • Đúng: ${sessionCorrect} / ${sessionAnswered} • Chuỗi cao nhất: ${sessionBestStreak}`,
+                        "Hoàn thành thử thách!"
+                    );
+                }
+            }, delayMs);
+        }
+
+        // ===== XỬ LÝ VUỐT FLASHCARD (Pointer Events thống nhất) =====
+        const cardEl = document.getElementById('flashcard');
+        let isDragging = false;
+        let startX = 0;
+        let currentDX = 0;
+
+        function onDragStart(clientX) {
+            if (controlMode !== 'swipe' || isPaused || isTransitioning) return;
+            isDragging = true;
+            startX = clientX;
+            currentDX = 0;
+            cardEl.classList.add('dragging');
+        }
+        function onDragMove(clientX) {
+            if (!isDragging || controlMode !== 'swipe') return;
+            currentDX = clientX - startX;
+            cardEl.style.transform = `translateX(${currentDX}px) rotate(${currentDX * 0.04}deg)`;
+            const ratio = Math.min(1, Math.abs(currentDX) / 140);
+            document.getElementById('swipe-bg-right').style.opacity = currentDX > 0 ? ratio : 0;
+            document.getElementById('swipe-bg-left').style.opacity = currentDX < 0 ? ratio : 0;
+        }
+        function onDragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            cardEl.classList.remove('dragging');
+            const threshold = 90;
+            if (currentDX > threshold) submitAnswer('right');
+            else if (currentDX < -threshold) submitAnswer('left');
+            else {
+                cardEl.style.transform = 'translateX(0) rotate(0deg)';
+                document.getElementById('swipe-bg-left').style.opacity = '0';
+                document.getElementById('swipe-bg-right').style.opacity = '0';
+            }
+        }
+
+        cardEl.addEventListener('pointerdown', (e) => onDragStart(e.clientX));
+        window.addEventListener('pointermove', (e) => onDragMove(e.clientX));
+        window.addEventListener('pointerup', onDragEnd);
+        window.addEventListener('pointercancel', onDragEnd);
+
+        // ===== LƯU ĐIỂM & BẢNG XẾP HẠNG FIRESTORE =====
+        async function persistScores() {
+            saveLocalStats();
+            if (!currentUser) return;
+            try {
+                const name = userProfile?.nickname || userProfile?.displayName || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Người chơi');
+                await setDoc(doc(db, "quiz-scores", currentUser.uid), {
+                    uid: currentUser.uid,
+                    name,
+                    avatar: userProfile?.avatar || '',
+                    bestScore: myStats.bestScore,
+                    bestStreak: myStats.bestStreak,
+                    totalCorrect: myStats.totalCorrect,
+                    totalAnswered: myStats.totalAnswered,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (e) {
+                console.warn('Không lưu được lên quiz-scores:', e.message);
+            }
+        }
+
+        function renderLeaderboardUI() {
+            const mode = LB_MODES[lbModeIndex];
+            document.getElementById('lb-mode-title').innerHTML = `<i class="fas ${mode.icon}"></i> ${mode.title}`;
+            document.getElementById('lb-mode-sub').textContent = mode.sub;
+            document.querySelectorAll('.lb-dot').forEach((d, idx) => d.classList.toggle('active', idx === lbModeIndex));
+
+            const listEl = document.getElementById('leaderboard-list');
+            if (!lbRowsCache.length) {
+                listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--qz-muted);">Chưa có dữ liệu bảng xếp hạng.</div>`;
+                return;
+            }
+            const sorted = [...lbRowsCache].sort((a, b) => Number(b[mode.key] || 0) - Number(a[mode.key] || 0));
+            listEl.innerHTML = sorted.slice(0, 20).map((r, i) => {
+                const rankClass = i === 0 ? 'top-1' : (i === 1 ? 'top-2' : (i === 2 ? 'top-3' : ''));
+                const val = mode.key === 'bestScore'
+                    ? `${Math.round((r.bestScore || 0) * 10) / 10} đ`
+                    : (mode.key === 'totalAnswered' ? `${r.totalAnswered || 0} câu` : `${r.bestStreak || 0} chuỗi`);
+                return `
+                    <div class="lb-row">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="lb-rank ${rankClass}">${i + 1}</div>
+                            <div style="font-weight:800; font-size:14px;">${r.name || 'Người chơi'}</div>
+                        </div>
+                        <div style="font-size:16px; font-weight:900; color:var(--qz-accent);">${val}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const q = query(collection(db, "quiz-scores"), orderBy("bestScore", "desc"), limit(50));
+                const snap = await getDocs(q);
+                lbRowsCache = [];
+                snap.forEach(d => lbRowsCache.push(d.data()));
+                let myRank = '#-';
+                lbRowsCache.forEach((r, i) => {
+                    if (currentUser && r.uid === currentUser.uid) myRank = `#${i + 1}`;
+                });
+                renderMyStats(myRank);
+                renderLeaderboardUI();
+            } catch (e) {
+                document.getElementById('leaderboard-list').innerHTML = `<div style="text-align:center; padding:24px; color:var(--qz-muted);">Chưa tải được BXH (kiểm tra Rules cho quiz-scores).</div>`;
+            }
+        }
+    </script>
+</body>
+
+</html>
