@@ -1,135 +1,743 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập / Đăng ký - ROOT Việt Nam</title>
+    <script src="theme-init.js"></script>
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        .auth-container {
-            max-width: 400px;
-            margin: 100px auto 50px auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            border: 1px solid #e0d9c5;
+        /* Đăng ký biến góc xoay cho hiệu ứng viền sáng chạy quanh ô input */
+        @property --border-angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        @font-face {
+            font-family: 'Luminari';
+            src: url('fonts/Luminari.woff2') format('woff2'),
+                url('fonts/Luminari.woff') format('woff'),
+                url('fonts/Luminari.ttf') format('truetype'),
+                url('fonts/Luminari-Regular.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-page: #ffffff;
+            --card-bg: #f8f9f6;
+            --primary: #4a6741;
+            --primary-dark: #2f4529;
+            --accent: #e67e22;
+            --glow-green: #2ecc71;
+            --text-main: #1f2933;
+            --text-muted: #5c6670;
+            --border-color: #e0d9c5;
+            --input-bg: #ffffff;
+            --input-border: #d5d9d0;
+        }
+
+        body.dark-theme {
+            --bg-page: #0a0a0a;
+            --card-bg: #14191e;
+            --primary: #2d4430;
+            --primary-dark: #142216;
+            --accent: #f1c40f;
+            --glow-green: #4ade80;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #263238;
+            --input-bg: #0d1216;
+            --input-border: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        @font-face {
+            font-family: 'Luminari';
+            src: url('fonts/Luminari.woff2') format('woff2'),
+                url('fonts/Luminari.woff') format('woff'),
+                url('fonts/Luminari.ttf') format('truetype'),
+                url('fonts/Luminari-Regular.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* CHỈ áp dụng Luminari cho các tiêu đề:
+   "Bạn tôi đây rồi!", "Chào Lữ khách!", "Đăng nhập", "Đăng ký", "Quên mật khẩu?" */
+        .welcome-content h1,
+        .form-panel h2,
+        .forgot-overlay h3 {
+            font-family: 'Luminari', serif !important;
+            font-weight: normal;
+            letter-spacing: 0.6px;
+        }
+
+        .auth-page-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 110px 20px 60px;
+        }
+
+        /* KHUNG CHÍNH */
+        .auth-split-card {
+            position: relative;
+            width: 100%;
+            max-width: 860px;
+            min-height: 500px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.14);
+            overflow: hidden;
+        }
+
+        body.dark-theme .auth-split-card {
+            box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75);
+        }
+
+        /* CÁC FORM */
+        .form-panel {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            padding: 44px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             text-align: center;
+            transition: transform 0.7s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.45s ease;
+            z-index: 2;
         }
-        .auth-container h2 {
-            color: #4a6741;
-            margin-bottom: 20px;
+
+        .form-panel form-inner,
+        .form-inner {
+            width: 100%;
+            max-width: 310px;
         }
+
+        /* Form Đăng nhập bên phải (mặc định) */
+        .login-panel {
+            right: 0;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        /* Form Đăng ký bên trái (ẩn mặc định) */
+        .register-panel {
+            left: 0;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-16%);
+        }
+
+        .auth-split-card.is-register .login-panel {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(16%);
+        }
+
+        .auth-split-card.is-register .register-panel {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        .form-panel h2 {
+            margin: 0 0 22px 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            color: var(--primary);
+        }
+
+        body.dark-theme .form-panel h2 {
+            color: #ffffff;
+        }
+
+        /* Ô NHẬP + HIỆU ỨNG VIỀN XANH LÁ CHẠY QUANH KHI FOCUS */
         .input-group {
-            margin-bottom: 15px;
+            width: 100%;
+            margin-bottom: 16px;
             text-align: left;
         }
-        .input-group label {
-            display: block;
+
+        .input-glow-wrap {
+            position: relative;
+            border-radius: 10px;
+            padding: 2px;
+            background: var(--input-border);
+            transition: background 0.25s ease;
+        }
+
+        .input-glow-wrap:focus-within {
+            background: conic-gradient(from var(--border-angle),
+                    transparent 0deg,
+                    transparent 230deg,
+                    #2ecc71 300deg,
+                    #86efac 335deg,
+                    #2ecc71 360deg);
+            animation: spinBorderGlow 5.5s linear infinite;
+            box-shadow: 0 0 12px rgba(46, 204, 113, 0.32);
+        }
+
+        @keyframes spinBorderGlow {
+            to {
+                --border-angle: 360deg;
+            }
+        }
+
+        .auth-toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-18px);
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #1e293b;
+            border: 1.5px solid #2ecc71;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
             font-size: 14px;
-            font-weight: bold;
-            color: #555;
-            margin-bottom: 5px;
+            font-weight: 700;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            text-align: center;
+            max-width: calc(100vw - 32px);
         }
-        .input-group input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
+
+        .auth-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        body.dark-theme .auth-toast {
+            background: #1a252f;
+            color: #f1c40f;
+            border-color: #f1c40f;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        .input-field-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
             border-radius: 8px;
-            outline: none;
-            transition: border 0.3s;
+            overflow: hidden;
         }
-        .input-group input:focus {
-            border-color: #4a6741;
+
+        .input-field-box i {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            font-size: 14px;
+            pointer-events: none;
+            transition: color 0.25s ease;
+        }
+
+        .input-glow-wrap:focus-within .input-field-box i {
+            color: var(--glow-green);
+        }
+
+        .input-field-box input {
+            width: 100%;
+            padding: 13px 14px 13px 40px;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-field-box input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.78;
         }
 
         .forgot-pw {
-            text-align: right;
+            width: 100%;
+            text-align: center;
             font-size: 13px;
-            margin-top: -5px;
-            margin-bottom: 15px;
+            margin: 12px 0 0;
         }
+
         .forgot-pw span {
-            color: #4a6741;
-            font-weight: bold;
+            color: var(--text-muted);
+            font-weight: 600;
             cursor: pointer;
-            transition: color 0.3s;
+            transition: color 0.25s;
         }
+
         .forgot-pw span:hover {
-            color: #ff4757;
+            color: var(--accent);
+            text-decoration: underline;
         }
 
         .btn-auth {
             width: 100%;
-            padding: 12px;
-            background: #4a6741;
-            color: white;
+            padding: 13px;
+            background: linear-gradient(135deg, #4a6741 0%, #31472b 100%);
+            color: #fff;
             border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 16px;
+            border-radius: 10px;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
             cursor: pointer;
-            transition: background 0.3s;
-            margin-top: 5px;
+            transition: transform 0.2s, box-shadow 0.25s, background 0.25s;
+            margin-top: 6px;
+            box-shadow: 0 6px 16px rgba(74, 103, 65, 0.28);
         }
+
         .btn-auth:hover {
-            background: #ff4757;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(230, 126, 34, 0.35);
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
         }
+
+        body.dark-theme .btn-auth {
+            background: linear-gradient(135deg, #f1c40f 0%, #d4ac0d 100%);
+            color: #0a0a0a;
+            box-shadow: 0 6px 18px rgba(241, 196, 15, 0.24);
+        }
+
+        body.dark-theme .btn-auth:hover {
+            background: linear-gradient(135deg, #f7d348 0%, #f1c40f 100%);
+        }
+
         .toggle-text {
-            margin-top: 15px;
-            font-size: 14px;
-            color: #666;
-        }
-        .toggle-text span {
-            color: #4a6741;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        #error-message {
+            margin: 16px 0 0;
             font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .toggle-link {
+            color: var(--accent);
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .toggle-link:hover {
+            text-decoration: underline;
+            opacity: 0.85;
+        }
+
+        .status-msg {
+            font-size: 12.5px;
+            margin: 4px 0 6px;
+            min-height: 18px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        /* KHUNG LỜI CHÀO TRƯỢT CẮT CHÉO (SLIDING PANEL) */
+        .welcome-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 54%;
+            height: 100%;
+            background: linear-gradient(145deg, #4a6741 0%, #24361f 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 46px 68px 46px 40px;
+            z-index: 5;
+            clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+            transform: translateX(0);
+            transition: transform 0.72s cubic-bezier(0.77, 0, 0.175, 1),
+                clip-path 0.72s cubic-bezier(0.77, 0, 0.175, 1),
+                padding 0.72s ease;
+            overflow: hidden;
+        }
+
+        body.dark-theme .welcome-slider {
+            background: linear-gradient(145deg, #213524 0%, #0d160f 100%);
+        }
+
+        .welcome-slider::before,
+        .welcome-slider::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            pointer-events: none;
+        }
+
+        .welcome-slider::before {
+            width: 240px;
+            height: 240px;
+            top: -80px;
+            left: -70px;
+        }
+
+        .welcome-slider::after {
+            width: 190px;
+            height: 190px;
+            bottom: -60px;
+            right: 10px;
+            background: rgba(46, 204, 113, 0.16);
+        }
+
+        .auth-split-card.is-register .welcome-slider {
+            transform: translateX(85.2%);
+            padding: 46px 40px 46px 68px;
+            clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        /* CHỮ Ở PANEL LỜI CHÀO: XUẤT HIỆN MUỘN HƠN & MƯỢT HƠN */
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+            max-width: 270px;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition: opacity 0.4s ease 0.36s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.36s;
+        }
+
+        .welcome-content.switching {
+            opacity: 0;
+            transform: translateY(16px) scale(0.96);
+            transition: opacity 0.18s ease 0s, transform 0.18s ease 0s;
+        }
+
+        .welcome-content h1 {
+            font-size: 32px;
+            line-height: 1.22;
+            margin: 0 0 14px;
+            font-weight: 800;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .welcome-content p {
+            font-size: 14px;
+            line-height: 1.65;
+            color: rgba(255, 255, 255, 0.86);
+            margin: 0;
+        }
+
+        /* BẢNG QUÊN MẬT KHẨU (Overlay nổi bên trên khung trái) */
+        .forgot-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 54%;
+            height: 100%;
+            background: var(--card-bg);
+            border-right: 2px solid var(--accent);
+            box-shadow: 14px 0 40px rgba(0, 0, 0, 0.25);
+            padding: 44px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 20;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-20px) scale(0.97);
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s;
+        }
+
+        .forgot-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .forgot-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .forgot-close-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .forgot-overlay h3 {
+            margin: 0 0 10px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        body.dark-theme .forgot-overlay h3 {
+            color: var(--accent);
+        }
+
+        .forgot-overlay p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin: 0 0 22px;
+            max-width: 300px;
+        }
+
+        .btn-back-forgot {
+            width: 100%;
             margin-top: 10px;
-            min-height: 20px;
-            font-weight: bold;
+            padding: 11px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-back-forgot:hover {
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        /* RESPONSIVE CHO ĐIỆN THOẠI (<= 768px) */
+        @media (max-width: 768px) {
+            .auth-page-wrapper {
+                padding: 90px 14px 40px;
+            }
+
+            .auth-split-card {
+                min-height: auto;
+                display: flex;
+                flex-direction: column;
+                border-radius: 16px;
+            }
+
+            .welcome-slider,
+            .auth-split-card.is-register .welcome-slider {
+                position: relative;
+                width: 100%;
+                height: auto;
+                transform: none !important;
+                clip-path: none !important;
+                padding: 30px 22px;
+                order: 1;
+            }
+
+            .welcome-content h1 {
+                font-size: 26px;
+                margin-bottom: 8px;
+            }
+
+            .form-panel {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 30px 22px 34px;
+                transform: none !important;
+                order: 2;
+            }
+
+            .login-panel {
+                display: flex;
+            }
+
+            .register-panel {
+                display: none;
+            }
+
+            .auth-split-card.is-register .login-panel {
+                display: none;
+            }
+
+            .auth-split-card.is-register .register-panel {
+                display: flex;
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .forgot-overlay {
+                width: 100%;
+                height: 100%;
+                border-right: none;
+                padding: 36px 22px;
+            }
         }
     </style>
 </head>
+
 <body class="index-page">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
 
-    <header class="index-header">
-        <div class="header-center" style="justify-content: center; width: 100%;">
-            <a href="index.html" class="logo-link">
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUasrlZDK2aoQln8Y41Occ8yWOU5hq39ciRQ&s" alt="ROOT Logo" class="root-logo">
-            </a>
+    <!-- Layout Helper (Header + Sidebar + Footer đồng bộ toàn web) -->
+    <header id="global-header" class="index-header"></header>
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
+    <div id="left-sidebar" class="left-sidebar"></div>
+
+    <main class="auth-page-wrapper">
+        <div class="auth-split-card" id="auth-card">
+
+            <!-- 1. PANEL LỜI CHÀO TRƯỢT CẮT CHÉO -->
+            <div class="welcome-slider">
+                <div class="welcome-content" id="welcome-content">
+                    <h1 id="welcome-title">Bạn tôi đây rồi!</h1>
+                    <p id="welcome-desc">Nhanh tay đăng nhập để trải nghiệm trọn vẹn web thôi nào!</p>
+                </div>
+            </div>
+
+            <!-- 2. FORM ĐĂNG NHẬP (Bên phải - Mặc định) -->
+            <div class="form-panel login-panel">
+                <div class="form-inner">
+                    <h2>Đăng nhập</h2>
+
+                    <div class="input-group">
+                        <div class="input-glow-wrap">
+                            <div class="input-field-box">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="login-email" placeholder="Email của bạn">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-glow-wrap">
+                            <div class="input-field-box">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="login-password" placeholder="Mật khẩu">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="status-msg" id="login-error-message"></div>
+
+                    <button class="btn-auth" id="btn-login-submit">Đăng nhập</button>
+
+                    <p class="toggle-text">
+                        Bạn chưa có tài khoản sao?
+                        <span class="toggle-link" id="go-to-register">Đăng ký thôi</span>
+                    </p>
+
+                    <div class="forgot-pw">
+                        <span id="btn-open-forgot">Quên mật khẩu?</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. FORM ĐĂNG KÝ (Bên trái - Hiện khi trượt) -->
+            <div class="form-panel register-panel">
+                <div class="form-inner">
+                    <h2>Đăng ký</h2>
+
+                    <div class="input-group">
+                        <div class="input-glow-wrap">
+                            <div class="input-field-box">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="reg-email" placeholder="Email của bạn">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-glow-wrap">
+                            <div class="input-field-box">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="reg-password" placeholder="Mật khẩu (từ 6 ký tự)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="status-msg" id="reg-error-message"></div>
+
+                    <button class="btn-auth" id="btn-reg-submit">Đăng ký</button>
+
+                    <p class="toggle-text">
+                        Đã có tài khoản?
+                        <span class="toggle-link" id="go-to-login">Đăng nhập</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. BẢNG QUÊN MẬT KHẨU (Overlay nổi bên trên khung trái) -->
+            <div class="forgot-overlay" id="forgot-overlay">
+                <button class="forgot-close-btn" id="btn-close-forgot" aria-label="Đóng">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="form-inner">
+                    <h3>Quên mật khẩu?</h3>
+                    <p>Nhập địa chỉ Email bạn đã đăng ký. Hệ thống sẽ gửi đường dẫn để bạn đặt lại mật khẩu mới.</p>
+
+                    <div class="input-group">
+                        <div class="input-glow-wrap">
+                            <div class="input-field-box">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="forgot-email" placeholder="Email khôi phục">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="status-msg" id="forgot-status-message"></div>
+
+                    <button class="btn-auth" id="btn-send-reset">
+                        Gửi link đặt lại mật khẩu
+                    </button>
+                    <button class="btn-back-forgot" id="btn-back-forgot">
+                        <i class="fas fa-arrow-left"></i> Quay lại / Đóng
+                    </button>
+                </div>
+            </div>
+
         </div>
-    </header>
+    </main>
 
-    <div class="auth-container">
-        <h2 id="auth-title">ĐĂNG NHẬP</h2>
+    <footer id="global-footer" class="main-footer"></footer>
 
-        <div class="input-group">
-            <label>Email của bạn</label>
-            <input type="email" id="email" placeholder="ví dụ: meomun@gmail.com">
-        </div>
-
-        <div class="input-group">
-            <label>Mật khẩu</label>
-            <input type="password" id="password" placeholder="Từ 6 ký tự trở lên">
-        </div>
-
-        <div class="forgot-pw" id="forgot-pw-container">
-            <span id="btn-forgot-pw">Quên mật khẩu?</span>
-        </div>
-
-        <div id="error-message"></div>
-
-        <button class="btn-auth" id="btn-submit">Đăng nhập ngay</button>
-
-        <p class="toggle-text">
-            <span id="toggle-prompt" style="color: #666; font-weight: normal;">Chưa có tài khoản? </span>
-            <span id="toggle-action">Đăng ký ngay</span>
-        </p>
-    </div>
+    <script src="script.js"></script>
+    <script type="module" src="auth-helper.js"></script>
+    <script src="layout-helper.js"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
@@ -155,12 +763,40 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let isLoginMode = true;
-        const errorDiv = document.getElementById('error-message');
+        // DOM Elements
+        const authCard = document.getElementById('auth-card');
+        const welcomeContent = document.getElementById('welcome-content');
+        const welcomeTitle = document.getElementById('welcome-title');
+        const welcomeDesc = document.getElementById('welcome-desc');
+        const forgotOverlay = document.getElementById('forgot-overlay');
 
-        function showMessage(msg, isSuccess = false) {
-            errorDiv.innerText = msg;
-            errorDiv.style.color = isSuccess ? "#27ae60" : "#ff4757";
+        const loginMsg = document.getElementById('login-error-message');
+        const regMsg = document.getElementById('reg-error-message');
+        const forgotMsg = document.getElementById('forgot-status-message');
+
+        function showMessage(el, msg, isSuccess = false) {
+            el.innerText = msg;
+            el.style.color = isSuccess ? "#27ae60" : "#e74c3c";
+        }
+
+        function setAuthMode(toRegister) {
+            forgotOverlay.classList.remove('active');
+            welcomeContent.classList.add('switching');
+            authCard.classList.toggle('is-register', toRegister);
+
+            setTimeout(() => {
+                if (toRegister) {
+                    welcomeTitle.innerText = "Chào Lữ khách!";
+                    welcomeDesc.innerText = "Đăng ký và đừng quên ghi nhớ thông tin đó nghen!";
+                } else {
+                    welcomeTitle.innerText = "Bạn tôi đây rồi!";
+                    welcomeDesc.innerText = "Nhanh tay đăng nhập để trải nghiệm trọn vẹn web thôi nào!";
+                }
+                welcomeContent.classList.remove('switching');
+            }, 240);
+
+            showMessage(loginMsg, "");
+            showMessage(regMsg, "");
         }
 
         async function syncUserProfile(user, defaultName, onlyIfMissing = false) {
@@ -195,81 +831,116 @@
             }
         }
 
-        // 1. Chuyển đổi giao diện Đăng nhập / Đăng ký
-        document.getElementById('toggle-action').addEventListener('click', () => {
-            isLoginMode = !isLoginMode;
-            document.getElementById('auth-title').innerText = isLoginMode ? "ĐĂNG NHẬP" : "ĐĂNG KÝ TÀI KHOẢN MỚI";
-            document.getElementById('btn-submit').innerText = isLoginMode ? "Đăng nhập ngay" : "Tạo tài khoản";
-            document.getElementById('forgot-pw-container').style.display = isLoginMode ? "block" : "none";
-            document.getElementById('toggle-prompt').innerText = isLoginMode ? "Chưa có tài khoản? " : "Đã có tài khoản? ";
-            document.getElementById('toggle-action').innerText = isLoginMode ? "Đăng ký ngay" : "Đăng nhập";
-            showMessage("");
+        // 1. Chuyển đổi Đăng nhập <-> Đăng ký (Sliding Panel)
+        document.getElementById('go-to-register').addEventListener('click', () => setAuthMode(true));
+        document.getElementById('go-to-login').addEventListener('click', () => setAuthMode(false));
+
+        // 2. Mở / Đóng bảng Quên mật khẩu nổi bên trên
+        document.getElementById('btn-open-forgot').addEventListener('click', () => {
+            const currentLoginEmail = document.getElementById('login-email').value.trim();
+            if (currentLoginEmail) {
+                document.getElementById('forgot-email').value = currentLoginEmail;
+            }
+            showMessage(forgotMsg, "");
+            forgotOverlay.classList.add('active');
         });
 
-        // 2. Xử lý Quên mật khẩu
-        document.getElementById('btn-forgot-pw').addEventListener('click', () => {
-            const email = document.getElementById('email').value.trim();
+        const closeForgot = () => forgotOverlay.classList.remove('active');
+        document.getElementById('btn-close-forgot').addEventListener('click', closeForgot);
+        document.getElementById('btn-back-forgot').addEventListener('click', closeForgot);
+
+        // 3. Xử lý gửi Email đặt lại mật khẩu
+        document.getElementById('btn-send-reset').addEventListener('click', () => {
+            const email = document.getElementById('forgot-email').value.trim();
 
             if (!email) {
-                showMessage("Vui lòng nhập Email của bạn vào ô trên để đặt lại mật khẩu!");
+                showMessage(forgotMsg, "Vui lòng nhập Email của bạn để đặt lại mật khẩu!");
                 return;
             }
 
-            showMessage("Đang gửi email đặt lại mật khẩu...", true);
+            showMessage(forgotMsg, "Đang gửi email đặt lại mật khẩu...", true);
 
             sendPasswordResetEmail(auth, email)
                 .then(() => {
-                    showMessage("Đã gửi link đặt lại mật khẩu! Vui lòng kiểm tra email của bạn (kể cả mục Thư rác).", true);
+                    showMessage(forgotMsg, "Đã gửi link đặt lại mật khẩu! Vui lòng kiểm tra email của bạn (kể cả mục Thư rác).", true);
                 })
                 .catch((error) => {
                     if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
-                        showMessage("Không tìm thấy tài khoản nào được đăng ký với email này!");
+                        showMessage(forgotMsg, "Không tìm thấy tài khoản nào được đăng ký với email này!");
                     } else {
-                        showMessage("Lỗi: " + error.message);
+                        showMessage(forgotMsg, "Lỗi: " + error.message);
                     }
                 });
         });
 
-        // 3. Xử lý khi bấm nút Đăng nhập / Đăng ký
-        document.getElementById('btn-submit').addEventListener('click', () => {
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
+        // 4. Xử lý Đăng nhập
+        document.getElementById('btn-login-submit').addEventListener('click', () => {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
 
             if (!email || !password) {
-                showMessage("Vui lòng nhập đủ Email và Mật khẩu!");
+                showMessage(loginMsg, "Vui lòng nhập đủ Email và Mật khẩu!");
                 return;
             }
 
-            showMessage("Đang xử lý...", true);
+            showMessage(loginMsg, "Đang xử lý...", true);
 
-            if (isLoginMode) {
-                signInWithEmailAndPassword(auth, email, password)
-                    .then(async (userCredential) => {
-                        await syncUserProfile(userCredential.user, "Khách hàng cũ (Tự đồng bộ)", true);
-                        alert("Đăng nhập thành công! Chào mừng trở lại Woodland.");
-                        window.location.href = "index.html";
-                    })
-                    .catch(() => {
-                        showMessage("Lỗi: Sai email hoặc mật khẩu!");
-                    });
-            } else {
-                createUserWithEmailAndPassword(auth, email, password)
-                    .then(async (userCredential) => {
-                        await syncUserProfile(userCredential.user, "Khách hàng mới", false);
-                        alert("Đăng ký thành công! Bạn có thể bắt đầu mua sắm.");
-                        window.location.href = "index.html";
-                    })
-                    .catch((error) => {
-                        if (error.code === 'auth/email-already-in-use') {
-                            showMessage("Email này đã được sử dụng!");
-                        } else if (error.code === 'auth/weak-password') {
-                            showMessage("Mật khẩu quá yếu, ít nhất phải 6 ký tự!");
-                        } else {
-                            showMessage("Lỗi đăng ký: " + error.message);
-                        }
-                    });
+            signInWithEmailAndPassword(auth, email, password)
+                .then(async (userCredential) => {
+                    await syncUserProfile(userCredential.user, "Khách hàng cũ (Tự đồng bộ)", true);
+                    showAuthToast("Đăng nhập thành công! Chào mừng trở lại Woodland.");
+                    setTimeout(() => { window.location.href = "index.html"; }, 2500);
+                })
+                .catch(() => {
+                    showMessage(loginMsg, "Lỗi: Sai email hoặc mật khẩu!");
+                });
+        });
+
+        function showAuthToast(msg, duration = 2600) {
+            let toast = document.getElementById('auth-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'auth-toast';
+                toast.className = 'auth-toast';
+                document.body.appendChild(toast);
             }
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(window._authToastTimer);
+            window._authToastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // 5. Xử lý Đăng ký
+        document.getElementById('btn-reg-submit').addEventListener('click', () => {
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            if (!email || !password) {
+                showMessage(regMsg, "Vui lòng nhập đủ Email và Mật khẩu!");
+                return;
+            }
+
+            showMessage(regMsg, "Đang xử lý...", true);
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then(async (userCredential) => {
+                    await syncUserProfile(userCredential.user, "Khách hàng mới", false);
+                    showAuthToast("Đăng ký thành công! Bạn có thể bắt đầu mua sắm.");
+                    setTimeout(() => { window.location.href = "index.html"; }, 2500);
+                })
+                .catch((error) => {
+                    if (error.code === 'auth/email-already-in-use') {
+                        showMessage(regMsg, "Email này đã được sử dụng!");
+                    } else if (error.code === 'auth/weak-password') {
+                        showMessage(regMsg, "Mật khẩu quá yếu, ít nhất phải 6 ký tự!");
+                    } else {
+                        showMessage(regMsg, "Lỗi đăng ký: " + error.message);
+                    }
+                });
         });
     </script>
 </body>
+
 </html>

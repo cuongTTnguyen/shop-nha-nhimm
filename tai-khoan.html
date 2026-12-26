@@ -884,11 +884,41 @@
             document.getElementById('w-panel-' + tab)?.classList.add('active');
         };
 
-        function populateFactionSelect(selected) {
+        let loadedFactionsList = null;
+
+        async function populateFactionSelect(selected) {
             const sel = document.getElementById('prof-faction');
             if (!sel) return;
+
+            if (!loadedFactionsList) {
+                try {
+                    const snap = await getDocs(collection(db, "phe-phai"));
+                    const items = [];
+                    snap.forEach(d => {
+                        const data = d.data() || {};
+                        const name = (data.ten || "").trim();
+                        if (name) {
+                            items.push({
+                                ten: name,
+                                thuTu: Number(data.thuTu) || 999
+                            });
+                        }
+                    });
+                    items.sort((a, b) => (a.thuTu - b.thuTu) || a.ten.localeCompare(b.ten, 'vi'));
+                    loadedFactionsList = items.map(x => x.ten);
+                } catch (e) {
+                    console.warn("Lỗi tải danh sách phe-phai:", e);
+                    loadedFactionsList = FACTION_AVATARS.map(f => f.label);
+                }
+            }
+
+            const options = [...loadedFactionsList];
+            if (selected && !options.includes(selected)) {
+                options.push(selected);
+            }
+
             sel.innerHTML = `<option value="">-- Chọn phe yêu thích --</option>` +
-                FACTION_AVATARS.map(f => `<option value="${escapeHtml(f.label)}">${escapeHtml(f.label)}</option>`).join('');
+                options.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
             sel.value = selected || '';
         }
 

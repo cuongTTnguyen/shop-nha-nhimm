@@ -38,25 +38,37 @@ export const BADGES_CONFIG = {
 };
 
 export const FACTION_AVATARS = [
-    { label: "Nữ Bá Tước Mèo", url: "images/factionImage/nu-ba-tuoc-meo.png" },
-    { label: "Vương Triều Tổ Chim", url: "images/factionImage/vuong-trieu-to-chim.png" },
-    { label: "Liên Minh Khu Rừng", url: "images/factionImage/lien-minh-khu-rung.png" },
-    { label: "Vagabond", url: "images/factionImage/vagabond.png" },
-    { label: "Giáo Phái Thằn Lằn", url: "images/factionImage/giao-phai-than-lan.png" },
-    { label: "Thương Hội Hải Ly", url: "images/factionImage/thuong-hoi-hai-ly.png" },
-    { label: "Công Quốc Chuột Chũi", url: "images/factionImage/cong-quoc-chuot-chui.png" },
     { label: "Âm Mưu Bầy Quạ", url: "images/factionImage/am-muu-bay-qua.png" },
-    { label: "Chúa Tể Tộc Chuột", url: "images/factionImage/chua-te-toc-chuot.png" },
+    { label: "Bá Tước Bình Minh", url: "images/factionImage/ba-tuoc-binh-minh.png" },
+    { label: "Bác Sĩ Nhện Nhện", url: "images/factionImage/bac-si-nhen-nhen.png" },
+    { label: "Băng Cướp Chuột Lemmut", url: "images/factionImage/bang-cuop-chuot-lemmut.png" },
+    { label: "Bang Hội Ẩn Dật", url: "images/factionImage/bang-hoi-an-dat.png" },
+    { label: "Bầy Nhện Khát Máu", url: "images/factionImage/bay-nhen-khat-mau-1.png" },
     { label: "Binh Đoàn Lửng Sắt", url: "images/factionImage/binh-doan-lung-sat.png" },
-    { label: "Ếch Béo Hải Ngoại", url: "images/factionImage/ech-beo-hai-ngoai.png" },
-    { label: "Hội Dơi Chạng Vạng", url: "images/factionImage/hoi-doi-chang-vang.png" },
+    { label: "Bồ Câu Thống Nhất", url: "images/factionImage/bo-cau-thong-nhat.png" },
+    { label: "Chồn Pháo Xung Kích", url: "images/factionImage/chon-phao-xung-kich.png" },
     { label: "Chồn Sóc Bất Lương", url: "images/factionImage/chon-soc-bat-luong.png" },
+    { label: "Chúa Tể Tộc Chuột", url: "images/factionImage/chua-te-toc-chuot.png" },
+    { label: "Công Quốc Chuột Chũi", url: "images/factionImage/cong-quoc-chuot-chui.png" },
     { label: "Đảng Phái Nhím Bờm", url: "images/factionImage/dang-phai-nhim-bom.png" },
+    { label: "Đạo Quân Ánh Sáng", url: "images/factionImage/dao-quan-anh-sang.png" },
     { label: "Đấu Trường Chân Lý", url: "images/factionImage/dau-truong-chan-ly.png" },
+    { label: "Đế Chế Ong Mật", url: "images/factionImage/de-che-ong-mat.png" },
     { label: "Đội Tuần Tra Xuống", url: "images/factionImage/doi-tuan-tra-xuong.png" },
+    { label: "Ếch Béo Hải Ngoại", url: "images/factionImage/ech-beo-hai-ngoai.png" },
+    { label: "Giáo Phái Thằn Lằn", url: "images/factionImage/giao-phai-than-lan.png" },
+    { label: "Hội Dơi Chạng Vạng", url: "images/factionImage/hoi-doi-chang-vang.png" },
+    { label: "Kẻ Xâm Lược Rana", url: "images/factionImage/ke-xam-luoc-rana.png" },
+    { label: "Kiện Tướng Cờ Vua", url: "images/factionImage/kien-tuong-co-vua.png" },
+    { label: "Liên Minh Khu Rừng", url: "images/factionImage/lien-minh-khu-rung.png" },
     { label: "Nam Tước Cá Sấu", url: "images/factionImage/nam-tuoc-ca-sau.png" },
+    { label: "Nữ Bá Tước Mèo", url: "images/factionImage/nu-ba-tuoc-meo.png" },
     { label: "Sứ Đồ Axolotl", url: "images/factionImage/su-do-axolotl.png" },
-    { label: "Tiên Tri Gật Gù", url: "images/factionImage/tien-tri-gat-gu.png" }
+    { label: "Thương Hội Hải Ly", url: "images/factionImage/thuong-hoi-hai-ly.png" },
+    { label: "Tiên Tri Gật Gù", url: "images/factionImage/tien-tri-gat-gu.png" },
+    { label: "Tiên Tri Tham Vọng", url: "images/factionImage/tien-tri-tham-vong.png" },
+    { label: "Vagabond", url: "images/factionImage/vagabond.png" },
+    { label: "Vương Triều Tổ Chim", url: "images/factionImage/vuong-trieu-to-chim.png" }
 ];
 
 export const DEFAULT_AVATAR = "images/factionImage/nu-ba-tuoc-meo.png";

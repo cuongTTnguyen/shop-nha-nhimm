@@ -1,100 +1,934 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang Chủ</title>
+    <title>FAQ & Hỏi Đáp Cộng Đồng - ROOT Việt Nam</title>
+    <script src="theme-init.js"></script>
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <style>
+        @font-face {
+            font-family: 'Luminari';
+            src: url('fonts/Luminari.woff2') format('woff2'),
+                url('fonts/Luminari.woff') format('woff'),
+                url('fonts/Luminari.ttf') format('truetype'),
+                url('fonts/Luminari-Regular.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        .faq-hero h1,
+        .faq-row-title,
+        #post-form-heading,
+        #detail-content-area h2 {
+            font-family: 'Luminari', serif !important;
+        }
+
+        :root {
+            --bg-page: #f4f1ea;
+            --card-bg: #ffffff;
+            --card-alt: #fdfaf3;
+            --panel-bg: #ffffff;
+            --primary: #4a6741;
+            --accent: #e67e22;
+            --text-main: #2c3e50;
+            --text-muted: #666666;
+            --border-color: #e0d9c5;
+            --input-bg: #f4f1ea;
+            --input-border: #d5d0be;
+            --tag-bg: #ece8dc;
+            --tag-text: #4a6741;
+            --badge-official-bg: #e8f5e9;
+            --badge-official-text: #2e7d32;
+            --badge-free-bg: #fff3e0;
+            --badge-free-text: #d35400;
+            --badge-solved-bg: #e0f2f1;
+            --badge-solved-text: #00695c;
+        }
+
+        body.dark-theme {
+            --bg-page: #121b16;
+            --card-bg: #1a252f;
+            --card-alt: #141c24;
+            --panel-bg: #11181f;
+            --primary: #2d4430;
+            --accent: #f1c40f;
+            --text-main: #ecf0f1;
+            --text-muted: #9aa5b1;
+            --border-color: #263544;
+            --input-bg: #1c2833;
+            --input-border: #34495e;
+            --tag-bg: #23313d;
+            --tag-text: #f1c40f;
+            --badge-official-bg: rgba(46, 204, 113, 0.18);
+            --badge-official-text: #58d68d;
+            --badge-free-bg: rgba(241, 196, 15, 0.18);
+            --badge-free-text: #f1c40f;
+            --badge-solved-bg: rgba(26, 188, 156, 0.22);
+            --badge-solved-text: #48c9b0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.index-page {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 70px;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        /* ===== BỐ CỤC CHIA ĐÔI KIỂU DISCORD (SPLIT VIEW) ===== */
+        .forum-workspace {
+            display: flex;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 16px;
+            gap: 16px;
+            flex: 1;
+            align-items: flex-start;
+        }
+
+        .forum-left-pane {
+            flex: 1;
+            min-width: 0;
+            transition: flex 0.25s ease;
+        }
+
+        /* Khi ở chế độ mở rộng bên phải (Split) */
+        .forum-workspace.has-side-panel .forum-left-pane {
+            flex: 0 0 44%;
+            max-width: 520px;
+        }
+
+        /* Khi mở trực tiếp ở trang mới (?id=...&view=full) */
+        .forum-workspace.full-page-mode .forum-left-pane {
+            display: none;
+        }
+
+        .forum-workspace.full-page-mode .forum-side-panel {
+            flex: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            height: calc(100vh - 105px);
+            position: static;
+        }
+
+        /* ===== CỘT TRÁI: TÌM KIẾM, TABS, TAGS, DANH SÁCH ===== */
+        .forum-controls {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .forum-search-row {
+            position: relative;
+            width: 100%;
+        }
+
+        .forum-search-row i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .forum-search-row input {
+            width: 100%;
+            padding: 10px 14px 10px 40px;
+            border-radius: 10px;
+            border: 1.5px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .forum-search-row input:focus {
+            border-color: var(--accent);
+        }
+
+        .forum-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .forum-tab-btn {
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--card-alt);
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .forum-tab-btn.active,
+        .forum-tab-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        body.dark-theme .forum-tab-btn.active,
+        body.dark-theme .forum-tab-btn:hover {
+            background: var(--accent);
+            color: #121b16;
+            border-color: var(--accent);
+        }
+
+        .forum-tag-filters {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tag-chip {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--tag-bg);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .tag-chip.active,
+        .tag-chip:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        body.dark-theme .tag-chip.active,
+        body.dark-theme .tag-chip:hover {
+            color: #121b16;
+        }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .faq-row-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary);
+            border-radius: 12px;
+            padding: 13px 15px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.2s, background 0.2s;
+        }
+
+        .faq-row-card.type-free {
+            border-left-color: var(--accent);
+        }
+
+        .faq-row-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .faq-row-card.selected {
+            border-color: var(--accent);
+            background: var(--card-alt);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .faq-row-badges {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+
+        .badge-sm {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-official {
+            background: var(--badge-official-bg);
+            color: var(--badge-official-text);
+        }
+
+        .badge-free {
+            background: var(--badge-free-bg);
+            color: var(--badge-free-text);
+        }
+
+        .badge-solved {
+            background: var(--badge-solved-bg);
+            color: var(--badge-solved-text);
+        }
+
+        .badge-pin {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .badge-tag {
+            background: var(--tag-bg);
+            color: var(--tag-text);
+        }
+
+        .faq-row-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0 0 4px;
+            line-height: 1.35;
+        }
+
+        .faq-row-snippet {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .faq-row-footer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        /* ===== CỘT PHẢI: SIDE PANEL / POPUP ===== */
+        .forum-side-panel {
+            display: none;
+            flex: 1;
+            min-width: 0;
+            height: calc(100vh - 104px);
+            position: sticky;
+            top: 86px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+        }
+
+        .forum-workspace.has-side-panel .forum-side-panel,
+        .forum-workspace.full-page-mode .forum-side-panel {
+            display: flex;
+        }
+
+        /* Chế độ chuyển thành POPUP */
+        .panel-popup-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 2500;
+        }
+
+        .panel-popup-backdrop.active {
+            display: block;
+        }
+
+        .forum-side-panel.is-popup {
+            display: flex !important;
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            width: min(860px, 94vw) !important;
+            height: 88vh !important;
+            z-index: 2600 !important;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        /* Thanh tiêu đề trên cùng của Panel với 3 nút */
+        .panel-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--card-bg);
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .panel-topbar-title {
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .panel-icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.18s;
+        }
+
+        .panel-icon-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        body.dark-theme .panel-icon-btn:hover {
+            color: #121b16;
+        }
+
+        /* Nội dung cuộn bên trong Panel (Giống ảnh 2) */
+        .panel-scroll-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 22px;
+        }
+
+        .thread-hero-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: var(--card-alt);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--accent);
+            margin-bottom: 14px;
+        }
+
+        .thread-big-title {
+            margin: 0 0 10px;
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.25;
+            color: var(--text-main);
+        }
+
+        .thread-tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .thread-date-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0 16px;
+            color: var(--text-muted);
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .thread-date-divider::before,
+        .thread-date-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .thread-post-body {
+            font-size: 14.5px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            margin-bottom: 14px;
+        }
+
+        .thread-answer-box {
+            background: var(--card-alt);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid #27ae60;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin: 12px 0 14px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .thread-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+
+        .btn-outline-faq {
+            background: var(--card-alt);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.18s;
+        }
+
+        .btn-outline-faq:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-outline-faq.liked {
+            background: rgba(231, 76, 60, 0.14);
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .btn-outline-faq.danger:hover {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .btn-primary-faq {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        body.dark-theme .btn-primary-faq {
+            background: var(--accent);
+            color: #121b16;
+        }
+
+        /* Bình luận kiểu Discord */
+        .comment-msg {
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: background 0.15s;
+            border: 1px solid transparent;
+        }
+
+        .comment-msg:hover {
+            background: var(--card-alt);
+            border-color: var(--border-color);
+        }
+
+        .comment-msg-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+        }
+
+        .comment-msg-text {
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            margin-bottom: 7px;
+        }
+
+        /* Thanh nhập bình luận ghim đáy Panel */
+        .panel-composer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--card-bg);
+            flex-shrink: 0;
+        }
+
+        .composer-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--input-border);
+            border-radius: 10px;
+            padding: 6px 8px 6px 12px;
+        }
+
+        .composer-box:focus-within {
+            border-color: var(--accent);
+        }
+
+        .composer-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            padding: 6px 0;
+        }
+
+        /* Form tạo / sửa bài trong Side Panel */
+        .form-field {
+            margin-bottom: 14px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1.5px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .selectable-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .select-tag-btn {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border-color);
+            background: var(--card-alt);
+            color: var(--text-main);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .select-tag-btn.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        body.dark-theme .select-tag-btn.selected {
+            color: #121b16;
+        }
+
+        /* NÚT FAB (+) GÓC DƯỚI PHẢI */
+        .fab-add-faq {
+            position: fixed !important;
+            left: auto !important;
+            right: 24px !important;
+            bottom: 26px !important;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #4a6741 0%, #385031 100%);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 950;
+            transition: transform 0.2s;
+        }
+
+        @media (max-width: 640px) {
+            .fab-add-faq {
+                left: auto !important;
+                right: 16px !important;
+                bottom: 18px !important;
+            }
+        }
+
+        .fab-add-faq:hover {
+            transform: scale(1.08) rotate(90deg);
+        }
+
+        body.dark-theme .fab-add-faq {
+            background: linear-gradient(135deg, #f1c40f 0%, #d4ac0d 100%);
+            color: #121b16;
+        }
+
+        /* Toast */
+        .faq-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #2c3e50;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s;
+            z-index: 4000;
+        }
+
+        .faq-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Modal popup thông báo / xác nhận đồng bộ Sáng & Dark Mode */
+        .faq-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 5000;
+        }
+
+        .faq-modal-overlay.show {
+            display: flex;
+        }
+
+        .faq-modal-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--panel-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .faq-modal-title {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        body.dark-theme .faq-modal-title {
+            color: #f1c40f;
+        }
+
+        .faq-modal-msg {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            word-break: break-word;
+        }
+
+        .faq-modal-copy-box {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+            margin-bottom: 14px;
+            box-sizing: border-box;
+        }
+
+        .faq-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .forum-workspace.has-side-panel .forum-left-pane {
+                display: none;
+            }
+
+            .forum-side-panel {
+                position: fixed;
+                inset: 70px 0 0 0;
+                height: auto;
+                border-radius: 0;
+                z-index: 2000;
+            }
+        }
+    </style>
 </head>
+
 <body class="index-page">
-    <header class="index-header">
-        <div class="header-left">
-            <button class="menu-btn" onclick="toggleSidebarMenu()">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
 
-        <div class="header-center">
-            <a href="index.html" class="logo-link">
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUasrlZDK2aoQln8Y41Occ8yWOU5hq39ciRQ&s" alt="ROOT Logo" class="root-logo">
-            </a>
-        </div>
-
-        <div class="header-right">
-            <div class="header-icon-placeholder"></div>
-        </div>
-    </header>
-
+    <header id="global-header" class="index-header"></header>
     <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
-    <div id="left-sidebar" class="left-sidebar">
-        <div class="sidebar-header">
-            <span class="sidebar-title">MENU</span>
-            <button class="close-sidebar" onclick="toggleSidebarMenu()">&times;</button>
-        </div>
+    <div id="left-sidebar" class="left-sidebar"></div>
 
-        <ul class="sidebar-nav">
-            <li><a href="index.html">🏠 Menu chính</a></li>
-            <li class="has-submenu">
-                <div class="submenu-header" onclick="toggleSubmenu(this)">
-                    📜 Luật chơi <span class="arrow">▼</span>
+    <div id="panel-popup-backdrop" class="panel-popup-backdrop"></div>
+
+    <main class="forum-workspace" id="forum-workspace">
+        <!-- CỘT TRÁI: DANH SÁCH FAQ -->
+        <section class="forum-left-pane">
+            <div class="forum-controls">
+                <div class="forum-search-row">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="faq-search-input">
                 </div>
-                <ul class="submenu">
-                    <li><a href="luat-choi-root.html">· Luật chơi ROOT</a></li>
-                    <li><a href="luat-choi-fort.html">· Luật chơi Fort</a></li>
-                    <li><a href="luat-choi-arcs.html">· Luật chơi Arcs</a></li>
-                </ul>
-            </li>
-            <li><a href="san-pham.html">🛒 Mua sắm</a></li>
-            <li><a href="thong-tin.html">ℹ️ Thông tin bổ sung</a></li>
-        </ul>
+                <div class="forum-tabs">
+                    <button class="forum-tab-btn active" data-tab="all">Tất cả</button>
+                    <button class="forum-tab-btn" data-tab="official"><i class="fas fa-shield-halved"></i> FAQ chính
+                        thức</button>
+                    <button class="forum-tab-btn" data-tab="free"><i class="fas fa-comments"></i> Câu hỏi tự do</button>
+                </div>
+                <div class="forum-tag-filters" id="tag-filters-bar">
+                    <button class="tag-chip active" data-tag="">Tất cả #</button>
+                </div>
+            </div>
+
+            <div id="faq-posts-list" class="faq-list">
+                <div style="text-align:center; padding:36px; color:var(--text-muted);">
+                    <i class="fas fa-spinner fa-spin fa-lg"></i> Đang tải dữ liệu...
+                </div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI: PANEL CHI TIẾT / TẠO BÀI (Có 3 nút góc trên phải) -->
+        <aside class="forum-side-panel" id="forum-side-panel">
+            <div class="panel-topbar">
+                <div class="panel-topbar-title" id="panel-topbar-title">
+                    <i class="fas fa-comments"></i> Chi tiết bài viết
+                </div>
+                <div class="panel-topbar-actions">
+                    <button class="panel-icon-btn" id="btn-panel-newtab" title="Mở ở trang mới">
+                        <i class="fas fa-up-right-from-square"></i>
+                    </button>
+                    <button class="panel-icon-btn" id="btn-panel-popup" title="Chuyển dạng Popup">
+                        <i class="fas fa-window-restore"></i>
+                    </button>
+                    <button class="panel-icon-btn" id="btn-panel-close" title="Đóng">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel-scroll-body" id="panel-scroll-body"></div>
+            <div class="panel-composer" id="panel-composer" style="display:none;"></div>
+        </aside>
+    </main>
+
+    <!-- Nút dấu + tròn nổi góc dưới phải -->
+    <button class="fab-add-faq" id="btn-fab-add" title="Tạo FAQ / Câu hỏi mới">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <div id="faq-toast" class="faq-toast"></div>
+
+    <div id="faq-modal-overlay" class="faq-modal-overlay" role="dialog" aria-modal="true">
+        <div class="faq-modal-box">
+            <h3 id="faq-modal-title" class="faq-modal-title">Thông báo</h3>
+            <div id="faq-modal-msg" class="faq-modal-msg"></div>
+            <input type="text" id="faq-modal-copy" class="faq-modal-copy-box" readonly style="display:none;">
+            <div id="faq-modal-actions" class="faq-modal-actions"></div>
+        </div>
     </div>
 
-    <footer class="main-footer">
-        <div class="footer-container">
-            <div class="footer-column">
-                <h3>THÔNG TIN LIÊN HỆ</h3>
-                <ul class="footer-links">
-                    <li>
-                        <a href="https://www.facebook.com/cuong.nguyen.687207" target="_blank">
-                            🔵 Facebook: Cường Nguyễn
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://zalo.me/0375772302" target="_blank">
-                            🟢 Zalo: 0375772302
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.youtube.com/@Meo_Munn" target="_blank">
-                            🔴 Youtube: Bá Tước Mèo Mun
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="footer-column">
-                <h3>HỖ TRỢ KHÁCH HÀNG</h3>
-                <ul class="footer-links">
-                    <li><a href="huong-dan-mua-hang.html">📋 Hướng dẫn mua hàng</a></li>
-                    <li><a href="huong-dan-thanh-toan.html">💳 Hướng dẫn thanh toán</a></li>
-                    <li><a href="dieu-khoan-dich-vu.html">⚖️ Điều khoản dịch vụ</a></li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Shop Nhà Nhimm - Thế giới Woodland trong tay bạn.</p>
-        </div>
-    </footer>
+    <footer id="global-footer" class="main-footer"></footer>
 
     <script src="script.js"></script>
+    <script type="module" src="auth-helper.js"></script>
+    <script type="module" src="notification-helper.js"></script>
+    <script src="layout-helper.js"></script>
+
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-        import { renderUserIdentity, grantDailyCommentExp, escapeHtml } from "./gamification-helper.js";
+        import {
+            getFirestore, collection, addDoc, getDocs, doc, getDoc, updateDoc, deleteDoc,
+            query, where, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, increment
+        } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { renderUserIdentity, escapeHtml, grantDailyCommentExp } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -104,111 +938,704 @@
             messagingSenderId: "92355209659",
             appId: "1:92355209659:web:0ed0e8a38118e86ea63c9e"
         };
+
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        const mainFooter = document.querySelector('footer');
-        if (mainFooter) {
-            const sec = document.createElement('section');
-            sec.id = 'faq-comments-section';
-            sec.style.cssText = 'max-width:960px; margin:40px auto; padding:24px; background:#fff; border-radius:14px; border:1px solid #e0d9c5; box-shadow:0 4px 16px rgba(0,0,0,0.05);';
-            sec.innerHTML = `
-                <h2 style="margin-top:0; color:#4a6741;"><i class="fas fa-comments"></i> Hỏi Đáp & Mẹo Chơi Cộng Đồng (+25 EXP/bình luận)</h2>
-                <div id="faq-login-note" style="margin-bottom:14px; font-size:13px; color:#666;"></div>
-                <div id="faq-comment-form" style="display:none; margin-bottom:20px;">
-                    <textarea id="faq-comment-input" rows="3" placeholder="Chia sẻ mẹo chơi hoặc đặt câu hỏi về luật chơi ROOT..." style="width:100%; box-sizing:border-box; padding:12px; border:1px solid #ccc; border-radius:8px; font-family:inherit; margin-bottom:10px;"></textarea>
-                    <button id="btn-submit-faq" style="background:#4a6741; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:bold; cursor:pointer;">Gửi Bình Luận</button>
-                    <span id="faq-submit-msg" style="margin-left:10px; font-size:13px; font-weight:bold;"></span>
-                </div>
-                <div id="faq-comments-list" style="display:flex; flex-direction:column; gap:12px;">Đang tải bình luận...</div>
-            `;
-            mainFooter.parentNode.insertBefore(sec, mainFooter);
+        // Danh sách 7 thẻ #tag cố định
+        const ALLOWED_TAGS = ['fanmade', 'phát-hành', 'câu-hỏi', 'FAQ', 'vui-vẻ', 'meme', 'luật'];
+
+        let currentUser = null;
+        let isAdmin = false;
+        let allPosts = [];
+        let activeTab = 'all';
+        let activeTag = '';
+        let panelMode = null; // 'detail' | 'form' | null
+        let activePostId = null;
+        let editingPostId = null;
+        let isPopupMode = false;
+        let unsubComments = null;
+
+        const workspaceEl = document.getElementById('forum-workspace');
+        const sidePanelEl = document.getElementById('forum-side-panel');
+        const backdropEl = document.getElementById('panel-popup-backdrop');
+        const scrollBodyEl = document.getElementById('panel-scroll-body');
+        const composerEl = document.getElementById('panel-composer');
+        const toastEl = document.getElementById('faq-toast');
+
+        // Render bộ lọc 7 thẻ #
+        const tagFiltersBar = document.getElementById('tag-filters-bar');
+        ALLOWED_TAGS.forEach(tag => {
+            const btn = document.createElement('button');
+            btn.className = 'tag-chip';
+            btn.dataset.tag = tag;
+            btn.textContent = `#${tag}`;
+            btn.addEventListener('click', () => {
+                tagFiltersBar.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                activeTag = tag;
+                renderPosts();
+            });
+            tagFiltersBar.appendChild(btn);
+        });
+        tagFiltersBar.querySelector('[data-tag=""]').addEventListener('click', (e) => {
+            tagFiltersBar.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            activeTag = '';
+            renderPosts();
+        });
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 2600);
         }
 
-        let faqUser = null;
-        onAuthStateChanged(auth, (user) => {
-            faqUser = user;
-            const form = document.getElementById('faq-comment-form');
-            const note = document.getElementById('faq-login-note');
-            if (user) {
-                if (form) form.style.display = 'block';
-                if (note) note.innerHTML = `Đang đăng nhập: <strong>${escapeHtml(user.email)}</strong> (Tối đa 3 lần nhận +25 EXP/ngày)`;
-            } else {
-                if (form) form.style.display = 'none';
-                if (note) note.innerHTML = `<a href="dang-nhap.html" style="color:#d35400; font-weight:bold;">Đăng nhập</a> để bình luận và nhận +25 EXP mỗi lượt!`;
+        function setPopupState(enable) {
+            isPopupMode = enable;
+            sidePanelEl.classList.toggle('is-popup', enable);
+            backdropEl.classList.toggle('active', enable);
+        }
+
+        function closeSidePanel() {
+            panelMode = null;
+            activePostId = null;
+            editingPostId = null;
+            setPopupState(false);
+            workspaceEl.classList.remove('has-side-panel');
+            if (unsubComments) { unsubComments(); unsubComments = null; }
+            composerEl.style.display = 'none';
+            renderPosts();
+        }
+
+        // 3 nút điều khiển trên cùng của Panel
+        document.getElementById('btn-panel-close').addEventListener('click', closeSidePanel);
+        backdropEl.addEventListener('click', () => setPopupState(false));
+
+        document.getElementById('btn-panel-popup').addEventListener('click', () => {
+            setPopupState(!isPopupMode);
+        });
+
+        document.getElementById('btn-panel-newtab').addEventListener('click', () => {
+            if (panelMode === 'detail' && activePostId) {
+                window.open(`thong-tin.html?id=${encodeURIComponent(activePostId)}&view=full`, '_blank');
+            } else if (panelMode === 'form') {
+                window.open(`thong-tin.html?mode=create&view=full`, '_blank');
             }
         });
 
-        async function loadFaqComments() {
-            const listEl = document.getElementById('faq-comments-list');
-            if (!listEl) return;
+        // Kiểm tra đăng nhập & quyền Admin
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            isAdmin = false;
+            if (user) {
+                if (user.email === "cuong23022003@gmail.com") isAdmin = true;
+                else {
+                    try {
+                        const s = await getDoc(doc(db, "tai-khoan", user.uid));
+                        if (s.exists() && s.data().role === "admin") isAdmin = true;
+                    } catch (e) { }
+                }
+            }
+            if (panelMode === 'detail' && activePostId) {
+                const post = allPosts.find(p => p.id === activePostId);
+                if (post) renderDetailComposer(post);
+            }
+        });
+
+        function notifyUser(uid, title, message, link) {
+            if (!uid || (currentUser && uid === currentUser.uid)) return;
+            if (typeof window.sendNotification === 'function') {
+                window.sendNotification({ uid, type: 'faq', title, message, link });
+            }
+        }
+
+        // Kiểm tra query URL (?id=...&view=full hoặc ?mode=create&view=full)
+        const urlParams = new URLSearchParams(window.location.search);
+        const isFullPage = urlParams.get('view') === 'full';
+        if (isFullPage) workspaceEl.classList.add('full-page-mode');
+
+        // Lắng nghe realtime danh sách bài viết faq-posts
+        onSnapshot(collection(db, "faq-posts"), (snap) => {
+            allPosts = [];
+            snap.forEach(d => allPosts.push({ id: d.id, ...d.data() }));
+            allPosts.sort((a, b) => {
+                if ((a.pinned ? 1 : 0) !== (b.pinned ? 1 : 0)) return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+                const tA = a.ngayTao?.toDate ? a.ngayTao.toDate().getTime() : 0;
+                const tB = b.ngayTao?.toDate ? b.ngayTao.toDate().getTime() : 0;
+                return tB - tA;
+            });
+            renderPosts();
+
+            const urlId = urlParams.get('id');
+            if (urlId && !activePostId && panelMode !== 'form') {
+                openDetailPanel(urlId);
+            } else if (urlParams.get('mode') === 'create' && panelMode !== 'form') {
+                openFormPanel(null);
+            }
+        });
+
+        const userProfileCache = new Map();
+
+        async function getCachedUserProfile(uid) {
+            if (!uid) return null;
+            if (userProfileCache.has(uid)) return userProfileCache.get(uid);
             try {
-                const q = query(collection(db, "faq-comments"), orderBy("ngayTao", "desc"));
-                const snap = await getDocs(q);
-                if (snap.empty) {
-                    listEl.innerHTML = `<div style="color:#888; font-style:italic;">Chưa có bình luận nào. Hãy là người đầu tiên!</div>`;
+                const s = await getDoc(doc(db, "tai-khoan", uid));
+                const data = s.exists() ? s.data() : null;
+                userProfileCache.set(uid, data);
+                return data;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function buildAuthorIdentityObj(uid, fallbackEmail) {
+            const cached = uid ? userProfileCache.get(uid) : null;
+            if (cached) return cached;
+            return { nickname: fallbackEmail || 'Người chơi', level: 1 };
+        }
+
+        function openFaqModal({ title = 'Thông báo', message = '', confirmMode = false, copyText = '' }) {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('faq-modal-overlay');
+                const titleEl = document.getElementById('faq-modal-title');
+                const msgEl = document.getElementById('faq-modal-msg');
+                const copyEl = document.getElementById('faq-modal-copy');
+                const actionsEl = document.getElementById('faq-modal-actions');
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+
+                if (copyText) {
+                    copyEl.style.display = 'block';
+                    copyEl.value = copyText;
+                } else {
+                    copyEl.style.display = 'none';
+                    copyEl.value = '';
+                }
+
+                const close = (result) => {
+                    overlay.classList.remove('show');
+                    overlay.onclick = null;
+                    resolve(result);
+                };
+
+                actionsEl.innerHTML = '';
+                if (confirmMode) {
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.className = 'btn-outline-faq';
+                    cancelBtn.textContent = 'Hủy';
+                    cancelBtn.onclick = () => close(false);
+
+                    const okBtn = document.createElement('button');
+                    okBtn.className = 'btn-primary-faq';
+                    okBtn.textContent = 'Xác nhận';
+                    okBtn.onclick = () => close(true);
+
+                    actionsEl.appendChild(cancelBtn);
+                    actionsEl.appendChild(okBtn);
+                } else {
+                    const closeBtn = document.createElement('button');
+                    closeBtn.className = 'btn-primary-faq';
+                    closeBtn.textContent = 'Đóng';
+                    closeBtn.onclick = () => close(true);
+                    actionsEl.appendChild(closeBtn);
+                }
+
+                overlay.onclick = (e) => {
+                    if (e.target === overlay) close(false);
+                };
+                overlay.classList.add('show');
+                if (copyText) {
+                    copyEl.focus();
+                    copyEl.select();
+                }
+            });
+        }
+
+        const showFaqAlert = (title, message, options = {}) =>
+            openFaqModal({ title, message, confirmMode: false, copyText: options.copyText || '' });
+        const showFaqConfirm = (title, message) =>
+            openFaqModal({ title, message, confirmMode: true });
+
+        async function renderPosts() {
+            const listEl = document.getElementById('faq-posts-list');
+            const keyword = document.getElementById('faq-search-input').value.trim().toLowerCase();
+
+            const filtered = allPosts.filter(p => {
+                if (activeTab !== 'all' && (p.type || 'free') !== activeTab) return false;
+                if (activeTag) {
+                    const tags = Array.isArray(p.tags) ? p.tags : [];
+                    if (!tags.some(t => t.replace(/^#/, '').toLowerCase() === activeTag.toLowerCase())) return false;
+                }
+                if (keyword) {
+                    const hay = `${p.ten || ''} ${p.tieuDe || ''} ${p.noiDung || ''} ${(p.tags || []).join(' ')}`.toLowerCase();
+                    if (!hay.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:36px; color:var(--text-muted); background:var(--card-bg); border-radius:12px; border:1px dashed var(--border-color);">Chưa có bài viết nào phù hợp.</div>`;
+                return;
+            }
+
+            const missingUids = [...new Set(filtered.map(p => p.uid).filter(uid => uid && !userProfileCache.has(uid)))];
+            if (missingUids.length > 0) {
+                await Promise.all(missingUids.map(uid => getCachedUserProfile(uid)));
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                const isOfficial = p.type === 'official';
+                const isSolved = p.solved || (p.cauTraLoi && p.cauTraLoi.trim().length > 0);
+                const likesCount = Array.isArray(p.likes) ? p.likes.length : 0;
+                const cmtCount = p.commentCount || 0;
+                const tags = Array.isArray(p.tags) ? p.tags : [];
+                const author = buildAuthorIdentityObj(p.uid, p.authorEmail || p.userEmail);
+                return `
+                    <article class="faq-row-card ${isOfficial ? 'type-official' : 'type-free'} ${activePostId === p.id ? 'selected' : ''}" data-open-post="${p.id}">
+                        <div class="faq-row-badges">
+                            ${p.pinned ? `<span class="badge-sm badge-pin"><i class="fas fa-thumbtack"></i> Ghim</span>` : ''}
+                            <span class="badge-sm ${isOfficial ? 'badge-official' : 'badge-free'}">${isOfficial ? 'FAQ chính thức' : 'Câu hỏi tự do'}</span>
+                            ${(!isOfficial && isSolved) ? `<span class="badge-sm badge-solved"><i class="fas fa-check-circle"></i> Đã giải đáp</span>` : ''}
+                            ${tags.map(t => `<span class="badge-sm badge-tag">#${escapeHtml(t.replace(/^#/, ''))}</span>`).join('')}
+                        </div>
+                        <h3 class="faq-row-title">${escapeHtml(p.tieuDe || p.ten || '')}</h3>
+                        <div class="faq-row-snippet">${escapeHtml(p.noiDung || '')}</div>
+                        <div class="faq-row-footer" style="justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                                ${renderUserIdentity(author, { compact: true, showSubInfo: false })}
+                            </div>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <span><i class="fas fa-heart" style="color:#e74c3c;"></i> ${likesCount}</span>
+                                <span><i class="fas fa-comment"></i> ${cmtCount}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-open-post]').forEach(el => {
+                el.addEventListener('click', () => openDetailPanel(el.dataset.openPost));
+            });
+        }
+
+        // Sự kiện Tabs & Search
+        document.querySelectorAll('.forum-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.forum-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeTab = btn.dataset.tab;
+                renderPosts();
+            });
+        });
+        document.getElementById('faq-search-input').addEventListener('input', renderPosts);
+
+        // Nút FAB (+) mở giao diện tạo FAQ bên phải
+        document.getElementById('btn-fab-add').addEventListener('click', () => {
+            if (!currentUser) {
+                showToast('Vui lòng đăng nhập để tạo bài viết!');
+                setTimeout(() => { window.location.href = 'dang-nhap.html'; }, 700);
+                return;
+            }
+            openFormPanel(null);
+        });
+
+        // ===== MỞ FORM TẠO / SỬA TRONG SIDE PANEL BÊN PHẢI =====
+        function openFormPanel(post) {
+            panelMode = 'form';
+            activePostId = null;
+            editingPostId = post ? post.id : null;
+            if (unsubComments) { unsubComments(); unsubComments = null; }
+            workspaceEl.classList.add('has-side-panel');
+            composerEl.style.display = 'none';
+
+            document.getElementById('panel-topbar-title').innerHTML = post
+                ? `<i class="fas fa-edit"></i> Chỉnh sửa bài viết`
+                : `<i class="fas fa-plus-circle"></i> Tạo FAQ / Câu hỏi mới`;
+
+            const selectedTags = new Set(post && Array.isArray(post.tags) ? post.tags.map(t => t.replace(/^#/, '')) : []);
+
+            scrollBodyEl.innerHTML = `
+                <div class="thread-hero-icon"><i class="fas fa-pen-nib"></i></div>
+                <h1 class="thread-big-title">${post ? 'Sửa bài viết' : 'Tạo bài viết mới'}</h1>
+
+                ${isAdmin ? `
+                    <div class="form-field">
+                        <label>Danh mục (Admin)</label>
+                        <select id="fp-type">
+                            <option value="free" ${(!post || post.type !== 'official') ? 'selected' : ''}>Câu hỏi tự do</option>
+                            <option value="official" ${(post && post.type === 'official') ? 'selected' : ''}>FAQ chính thức</option>
+                        </select>
+                    </div>
+                ` : ''}
+
+                <div class="form-field">
+                    <label>Chọn thẻ #</label>
+                    <div class="selectable-tags" id="fp-tags-selector">
+                        ${ALLOWED_TAGS.map(t => `<button type="button" class="select-tag-btn ${selectedTags.has(t) ? 'selected' : ''}" data-sel-tag="${t}">#${t}</button>`).join('')}
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="fp-title">Tiêu đề *</label>
+                    <input type="text" id="fp-title" value="${escapeHtml(post ? (post.tieuDe || '') : '')}">
+                </div>
+
+                <div class="form-field">
+                    <label for="fp-name">Tên FAQ / Tên ngắn</label>
+                    <input type="text" id="fp-name" value="${escapeHtml(post ? (post.ten || '') : '')}">
+                </div>
+
+                <div class="form-field">
+                    <label for="fp-content">Nội dung *</label>
+                    <textarea id="fp-content">${escapeHtml(post ? (post.noiDung || '') : '')}</textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="fp-answer">Câu trả lời (nếu có)</label>
+                    <textarea id="fp-answer">${escapeHtml(post ? (post.cauTraLoi || '') : '')}</textarea>
+                </div>
+
+                <div id="fp-msg" style="font-size:13px; font-weight:700; margin-bottom:10px;"></div>
+
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button class="btn-outline-faq" id="btn-fp-cancel">Hủy</button>
+                    <button class="btn-primary-faq" id="btn-fp-save"><i class="fas fa-paper-plane"></i> ${post ? 'Lưu thay đổi' : 'Đăng bài'}</button>
+                </div>
+            `;
+
+            scrollBodyEl.querySelectorAll('[data-sel-tag]').forEach(btn => {
+                btn.addEventListener('click', () => btn.classList.toggle('selected'));
+            });
+            document.getElementById('btn-fp-cancel').onclick = closeSidePanel;
+            document.getElementById('btn-fp-save').onclick = async (e) => {
+                const tieuDe = document.getElementById('fp-title').value.trim();
+                const ten = document.getElementById('fp-name').value.trim() || tieuDe;
+                const noiDung = document.getElementById('fp-content').value.trim();
+                const cauTraLoi = document.getElementById('fp-answer').value.trim();
+                const tags = [...scrollBodyEl.querySelectorAll('.select-tag-btn.selected')].map(b => b.dataset.selTag);
+                const type = isAdmin ? (document.getElementById('fp-type')?.value || 'free') : 'free';
+                const msg = document.getElementById('fp-msg');
+
+                if (tags.length === 0) {
+                    msg.style.color = '#e74c3c';
+                    msg.textContent = 'Vui lòng chọn ít nhất 1 thẻ #tag!';
                     return;
                 }
-                const items = [];
-                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-                const uids = [...new Set(items.map(i => i.uid).filter(Boolean))];
-                const uMap = new Map();
-                await Promise.all(uids.map(async uid => {
-                    try {
-                        const uSnap = await getDoc(doc(db, "tai-khoan", uid));
-                        if (uSnap.exists()) uMap.set(uid, uSnap.data());
-                    } catch (e) {}
-                }));
-                listEl.innerHTML = items.map(it => {
-                    const u = (it.uid && uMap.get(it.uid)) || { nickname: it.userEmail || 'Người chơi', level: 1 };
-                    const timeStr = it.ngayTao?.toDate ? it.ngayTao.toDate().toLocaleString('vi-VN') : '';
-                    return `
-                        <div style="padding:14px; border:1px solid #eee; border-radius:10px; background:#fdfaf3;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                                ${renderUserIdentity(u, { compact: true, showSubInfo: false })}
-                                <span style="font-size:11.5px; color:#888;">${timeStr}</span>
-                            </div>
-                            <div style="font-size:14px; line-height:1.5;">${escapeHtml(it.noiDung)}</div>
-                        </div>
-                    `;
-                }).join('');
-            } catch (e) {
-                listEl.innerHTML = `<div style="color:#e74c3c;">Không thể tải bình luận FAQ: ${escapeHtml(e.message)}</div>`;
-            }
+
+                if (!tieuDe || !noiDung) {
+                    msg.style.color = '#e74c3c';
+                    msg.textContent = 'Vui lòng nhập Tiêu đề và Nội dung!';
+                    return;
+                }
+
+                e.currentTarget.disabled = true;
+                try {
+                    if (editingPostId) {
+                        const data = { ten, tieuDe, noiDung, cauTraLoi, tags };
+                        if (isAdmin) data.type = type;
+                        if (cauTraLoi) data.solved = true;
+                        await updateDoc(doc(db, "faq-posts", editingPostId), data);
+                        showToast('Đã cập nhật bài viết!');
+                        openDetailPanel(editingPostId);
+                    } else {
+                        const ref = await addDoc(collection(db, "faq-posts"), {
+                            ten, tieuDe, noiDung, cauTraLoi, tags, type,
+                            solved: Boolean(cauTraLoi),
+                            pinned: false,
+                            likes: [],
+                            commentCount: 0,
+                            commentedUids: [],
+                            uid: currentUser.uid,
+                            authorEmail: currentUser.email || '',
+                            ngayTao: serverTimestamp()
+                        });
+                        const expRes = await grantDailyCommentExp(currentUser.uid, "Đăng bài FAQ");
+                        if (expRes && expRes.granted) {
+                            showToast('Đã đăng bài viết mới! Bạn nhận được +25 EXP');
+                        } else if (expRes && expRes.reason === 'daily-limit') {
+                            showToast('Đã đăng bài viết mới! (Đã đạt giới hạn 3 lần +25 EXP/ngày)');
+                        } else {
+                            showToast('Đã đăng bài viết mới!');
+                        }
+                        openDetailPanel(ref.id);
+                    }
+                } catch (err) {
+                    msg.style.color = '#e74c3c';
+                    msg.textContent = 'Lỗi: ' + err.message;
+                } finally {
+                    e.currentTarget.disabled = false;
+                }
+            };
         }
 
-        document.addEventListener('click', async (e) => {
-            if (e.target && e.target.id === 'btn-submit-faq') {
-                if (!faqUser) return;
-                const input = document.getElementById('faq-comment-input');
-                const msg = document.getElementById('faq-submit-msg');
-                const text = (input?.value || '').trim();
-                if (!text) { msg.style.color = 'red'; msg.innerText = 'Vui lòng nhập nội dung!'; return; }
-                e.target.disabled = true;
+        // ===== MỞ CHI TIẾT FAQ TRONG SIDE PANEL BÊN PHẢI (GIỐNG ẢNH 2) =====
+        function openDetailPanel(postId) {
+            if (activePostId === postId && panelMode === 'detail' && workspaceEl.classList.contains('has-side-panel')) {
+                workspaceEl.classList.remove('has-side-panel');
+                panelMode = null;
+                activePostId = null;
+                if (unsubComments) {
+                    unsubComments();
+                    unsubComments = null;
+                }
+                renderPosts();
+                return;
+            }
+
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+
+            panelMode = 'detail';
+            activePostId = postId;
+            editingPostId = null;
+            workspaceEl.classList.add('has-side-panel');
+            renderPosts();
+
+            document.getElementById('panel-topbar-title').innerHTML =
+                `<i class="fas fa-comments"></i> ${escapeHtml(post.tieuDe || post.ten || '')}`;
+
+            renderDetailContent(post, []);
+            renderDetailComposer(post);
+
+            if (unsubComments) unsubComments();
+            const q = query(collection(db, "faq-comments"), where("postId", "==", postId));
+            unsubComments = onSnapshot(q, async (snap) => {
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => {
+                    const tA = a.ngayTao?.toDate ? a.ngayTao.toDate().getTime() : 0;
+                    const tB = b.ngayTao?.toDate ? b.ngayTao.toDate().getTime() : 0;
+                    return tA - tB;
+                });
+                const latestPost = allPosts.find(p => p.id === postId) || post;
+                await renderDetailContent(latestPost, items);
+            });
+        }
+
+        async function renderDetailContent(post, comments) {
+            const isOfficial = post.type === 'official';
+            const isSolved = post.solved || (post.cauTraLoi && post.cauTraLoi.trim().length > 0);
+            const likes = Array.isArray(post.likes) ? post.likes : [];
+            const isLiked = currentUser && likes.includes(currentUser.uid);
+            const isOwner = currentUser && post.uid === currentUser.uid;
+            const dateStr = post.ngayTao?.toDate ? post.ngayTao.toDate().toLocaleDateString('vi-VN') : '';
+            const tags = Array.isArray(post.tags) ? post.tags : [];
+
+            const uids = [...new Set([post.uid, ...comments.map(c => c.uid)].filter(Boolean))];
+            await Promise.all(uids.map(uid => getCachedUserProfile(uid)));
+            const postAuthor = buildAuthorIdentityObj(post.uid, post.authorEmail || post.userEmail);
+
+            scrollBodyEl.innerHTML = `
+                <div class="thread-hero-icon"><i class="fas fa-comment-dots"></i></div>
+                <h1 class="thread-big-title">${escapeHtml(post.tieuDe || post.ten || '')}</h1>
+
+                <div class="thread-tags-row">
+                    <span class="badge-sm ${isOfficial ? 'badge-official' : 'badge-free'}">${isOfficial ? 'FAQ chính thức' : 'Câu hỏi tự do'}</span>
+                    ${(!isOfficial && isSolved) ? `<span class="badge-sm badge-solved"><i class="fas fa-check-circle"></i> Đã giải đáp</span>` : ''}
+                    ${tags.map(t => `<span class="badge-sm badge-tag">#${escapeHtml(t.replace(/^#/, ''))}</span>`).join('')}
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin:10px 0 6px; font-size:12.5px; color:var(--text-muted); flex-wrap:wrap;">
+                    <span>Người đăng:</span>
+                    ${renderUserIdentity(postAuthor, { compact: true, showSubInfo: false })}
+                </div>
+
+                <div class="thread-date-divider">${dateStr || 'Bài viết'}</div>
+
+                <div class="thread-post-body">${escapeHtml(post.noiDung || '')}</div>
+
+                ${post.cauTraLoi ? `
+                    <div class="thread-answer-box">
+                        <div style="font-size:11.5px; font-weight:800; color:#27ae60; text-transform:uppercase; margin-bottom:4px;"><i class="fas fa-check-circle"></i> Câu trả lời</div>
+                        ${escapeHtml(post.cauTraLoi)}
+                    </div>
+                ` : ''}
+
+                <div class="thread-actions-row">
+                    <button class="btn-outline-faq ${isLiked ? 'liked' : ''}" id="btn-dp-like">
+                        <i class="fas fa-heart"></i> Hữu ích (${likes.length})
+                    </button>
+                    <button class="btn-outline-faq" id="btn-dp-share">
+                        <i class="fas fa-link"></i> Sao chép link
+                    </button>
+                    ${isAdmin ? `
+                        <button class="btn-outline-faq" id="btn-dp-pin"><i class="fas fa-thumbtack"></i> ${post.pinned ? 'Bỏ ghim' : 'Ghim'}</button>
+                        <button class="btn-outline-faq" id="btn-dp-convert"><i class="fas fa-repeat"></i> ${isOfficial ? 'Về Tự do' : 'Lên Chính thức'}</button>
+                    ` : ''}
+                    ${(isOwner || isAdmin) ? `
+                        <button class="btn-outline-faq" id="btn-dp-edit"><i class="fas fa-edit"></i> Sửa</button>
+                        <button class="btn-outline-faq danger" id="btn-dp-del"><i class="fas fa-trash"></i> Xóa</button>
+                    ` : ''}
+                </div>
+
+                <div class="thread-date-divider">Bình luận (${comments.length})</div>
+
+                <div id="dp-comments-list">
+                    ${comments.length === 0
+                    ? `<div style="color:var(--text-muted); font-size:13.5px; font-style:italic;">Chưa có bình luận nào.</div>`
+                    : comments.map(c => {
+                        const u = buildAuthorIdentityObj(c.uid, c.userEmail);
+                        const cLikes = Array.isArray(c.likes) ? c.likes : [];
+                        const cLiked = currentUser && cLikes.includes(currentUser.uid);
+                        const tStr = c.ngayTao?.toDate ? c.ngayTao.toDate().toLocaleString('vi-VN') : '';
+                        const canDel = isAdmin || (currentUser && c.uid === currentUser.uid);
+                        return `
+                                <div class="comment-msg">
+                                    <div class="comment-msg-head">
+                                        ${renderUserIdentity(u, { compact: true, showSubInfo: false })}
+                                        <span style="font-size:11.5px; color:var(--text-muted);">${tStr}</span>
+                                    </div>
+                                    <div class="comment-msg-text">${escapeHtml(c.noiDung)}</div>
+                                    <div style="display:flex; gap:6px;">
+                                        <button class="btn-outline-faq ${cLiked ? 'liked' : ''}" data-like-cmt="${c.id}">
+                                            <i class="fas fa-heart"></i> ${cLikes.length}
+                                        </button>
+                                        ${canDel ? `<button class="btn-outline-faq danger" data-del-cmt="${c.id}"><i class="fas fa-trash"></i></button>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                    }).join('')
+                }
+                </div>
+            `;
+
+            // Gắn sự kiện nút thao tác
+            document.getElementById('btn-dp-like').onclick = async () => {
+                if (!currentUser) { showToast('Vui lòng đăng nhập!'); return; }
+                await updateDoc(doc(db, "faq-posts", post.id), {
+                    likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+                });
+            };
+            document.getElementById('btn-dp-share').onclick = async () => {
+                const url = `${window.location.origin}${window.location.pathname}?id=${post.id}&view=full`;
+                try { await navigator.clipboard.writeText(url); showToast('Đã sao chép link bài viết!'); }
+                catch (e) { await showFaqAlert('Sao chép link', 'Hãy sao chép đường dẫn bài viết bên dưới:', { copyText: url }); }
+            };
+            const pinBtn = document.getElementById('btn-dp-pin');
+            if (pinBtn) pinBtn.onclick = () => updateDoc(doc(db, "faq-posts", post.id), { pinned: !post.pinned });
+
+            const convBtn = document.getElementById('btn-dp-convert');
+            if (convBtn) convBtn.onclick = async () => {
+                const nextType = isOfficial ? 'free' : 'official';
+                await updateDoc(doc(db, "faq-posts", post.id), { type: nextType });
+                showToast(nextType === 'official' ? 'Đã chuyển lên FAQ chính thức!' : 'Đã chuyển về Câu hỏi tự do!');
+                if (nextType === 'official') {
+                    notifyUser(post.uid, 'Câu hỏi của bạn đã lên FAQ chính thức!', `Bài "${post.tieuDe}" đã được duyệt.`, `thong-tin.html?id=${post.id}&view=full`);
+                }
+            };
+
+            const editBtn = document.getElementById('btn-dp-edit');
+            if (editBtn) editBtn.onclick = () => openFormPanel(post);
+
+            const delBtn = document.getElementById('btn-dp-del');
+            if (delBtn) delBtn.onclick = async () => {
+                const confirmed = await showFaqConfirm('Xóa bài viết', 'Bạn có chắc chắn muốn xóa bài viết này?');
+                if (!confirmed) return;
+                await deleteDoc(doc(db, "faq-posts", post.id));
+                closeSidePanel();
+                showToast('Đã xóa bài viết!');
+            };
+
+            scrollBodyEl.querySelectorAll('[data-like-cmt]').forEach(btn => {
+                btn.onclick = async () => {
+                    if (!currentUser) { showToast('Vui lòng đăng nhập!'); return; }
+                    const c = comments.find(x => x.id === btn.dataset.likeCmt);
+                    if (!c) return;
+                    const liked = Array.isArray(c.likes) && c.likes.includes(currentUser.uid);
+                    await updateDoc(doc(db, "faq-comments", c.id), {
+                        likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+                    });
+                };
+            });
+
+            scrollBodyEl.querySelectorAll('[data-del-cmt]').forEach(btn => {
+                btn.onclick = async () => {
+                    const confirmed = await showFaqConfirm('Xóa bình luận', 'Bạn có chắc chắn muốn xóa bình luận này?');
+                    if (!confirmed) return;
+                    await deleteDoc(doc(db, "faq-comments", btn.dataset.delCmt));
+                    await updateDoc(doc(db, "faq-posts", post.id), {
+                        commentCount: Math.max(0, (post.commentCount || 1) - 1)
+                    });
+                };
+            });
+        }
+
+        // ===== THANH NHẬP BÌNH LUẬN + CỘNG +25 EXP DUY NHẤT 1 LẦN MỖI BÀI =====
+        function renderDetailComposer(post) {
+            composerEl.style.display = 'block';
+            if (!currentUser) {
+                composerEl.innerHTML = `<div style="font-size:13px; color:var(--text-muted); text-align:center;">
+                    <a href="dang-nhap.html" style="color:var(--accent); font-weight:700;">Đăng nhập</a> để bình luận (+25 EXP cho lần đầu bình luận bài này).
+                </div>`;
+                return;
+            }
+
+            composerEl.innerHTML = `
+                <div class="composer-box">
+                    <input type="text" id="composer-input">
+                    <button class="btn-primary-faq" id="btn-composer-send" style="padding:8px 14px;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            `;
+
+            const sendComment = async () => {
+                const input = document.getElementById('composer-input');
+                const text = (input.value || '').trim();
+                if (!text) return;
+                const btn = document.getElementById('btn-composer-send');
+                btn.disabled = true;
+
                 try {
+                    const postSnap = await getDoc(doc(db, "faq-posts", post.id));
+                    const postData = postSnap.exists() ? postSnap.data() : post;
+
                     await addDoc(collection(db, "faq-comments"), {
-                        uid: faqUser.uid,
-                        userEmail: faqUser.email || '',
+                        postId: post.id,
+                        uid: currentUser.uid,
+                        userEmail: currentUser.email || '',
                         noiDung: text,
+                        likes: [],
                         ngayTao: serverTimestamp()
                     });
-                    await grantDailyCommentExp(faqUser.uid, "Hỏi đáp FAQ");
-                    input.value = '';
-                    msg.style.color = '#27ae60';
-                    msg.innerText = 'Đã đăng bình luận!';
-                    await loadFaqComments();
-                    setTimeout(() => { msg.innerText = ''; }, 2000);
-                } catch (err) {
-                    msg.style.color = 'red';
-                    msg.innerText = 'Lỗi: ' + err.message;
-                } finally {
-                    e.target.disabled = false;
-                }
-            }
-        });
 
-        loadFaqComments();
+                    await updateDoc(doc(db, "faq-posts", post.id), {
+                        commentCount: (postData.commentCount || 0) + 1
+                    });
+
+                    const expRes = await grantDailyCommentExp(currentUser.uid, "Hỏi đáp FAQ");
+                    if (expRes && expRes.granted) {
+                        showToast('Đã gửi bình luận! Bạn nhận được +25 EXP');
+                    } else if (expRes && expRes.reason === 'daily-limit') {
+                        showToast('Đã gửi bình luận! (Đã đạt giới hạn 3 lần +25 EXP/ngày)');
+                    } else {
+                        showToast('Đã gửi bình luận!');
+                    }
+
+                    notifyUser(
+                        post.uid,
+                        'Có bình luận mới trên bài FAQ của bạn',
+                        `Ai đó vừa bình luận vào "${post.tieuDe}".`,
+                        `thong-tin.html?id=${post.id}&view=full`
+                    );
+                    input.value = '';
+                } catch (err) {
+                    showToast('Lỗi: ' + err.message);
+                } finally {
+                    btn.disabled = false;
+                }
+            };
+
+            document.getElementById('btn-composer-send').onclick = sendComment;
+            document.getElementById('composer-input').onkeydown = (e) => {
+                if (e.key === 'Enter') sendComment();
+            };
+        }
     </script>
 </body>
+
 </html>

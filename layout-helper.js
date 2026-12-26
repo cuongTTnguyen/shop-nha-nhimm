@@ -504,6 +504,7 @@ function setupGlobalLayout() {
                         <li><a href="setup.html">· Setup bàn chơi</a></li>
                     </ul>
                 </li>
+                <li><a href="quiz.html">Câu hói</a></li>
                 <li class="has-submenu">
                     <div class="submenu-header" onclick="window.toggleSubmenu(this)">📜 Luật chơi <span class="arrow">▼</span></div>
                     <ul class="submenu">
@@ -562,16 +563,16 @@ function setupGlobalLayout() {
         const cart = JSON.parse(localStorage.getItem('cart')) || [];
         const countEl = document.getElementById('cart-count');
         if (countEl) countEl.innerText = cart.reduce((sum, item) => sum + (item.soLuong || 0), 0);
-    } catch (e) {}
+    } catch (e) { }
 
     if (typeof window.toggleSidebarMenu !== 'function') {
-        window.toggleSidebarMenu = function() {
+        window.toggleSidebarMenu = function () {
             document.getElementById('left-sidebar')?.classList.toggle('open');
             document.getElementById('sidebar-overlay')?.classList.toggle('active');
         };
     }
     if (typeof window.toggleSubmenu !== 'function') {
-        window.toggleSubmenu = function(el) {
+        window.toggleSubmenu = function (el) {
             el?.parentElement?.classList.toggle('open');
         };
     }
@@ -590,7 +591,7 @@ function setupGlobalLayout() {
 
     // 5. ÂM THANH GÕ GỖ & HIỆU ỨNG GỢN SÓNG KHI BẤM NÚT
     let audioCtx = null;
-    window.playWoodClickSfx = function() {
+    window.playWoodClickSfx = function () {
         try {
             const Ctx = window.AudioContext || window.webkitAudioContext;
             if (!Ctx) return;
@@ -607,7 +608,7 @@ function setupGlobalLayout() {
             gain.connect(audioCtx.destination);
             osc.start();
             osc.stop(audioCtx.currentTime + 0.055);
-        } catch (e) {}
+        } catch (e) { }
     };
 
     if (!window._woodRippleBound) {
@@ -634,7 +635,7 @@ function setupGlobalLayout() {
 
     // 6. TRÌNH PHÁT NHẠC NỀN TỪ THƯ MỤC audio/
     let bgmAudio = null;
-    window.syncWoodlandBgm = function(tryPlayNow = false, onErrorCallback = null) {
+    window.syncWoodlandBgm = function (tryPlayNow = false, onErrorCallback = null) {
         const isOn = localStorage.getItem('rootvn_bgm') === 'on';
         const track = localStorage.getItem('rootvn_bgm_track') || 'audio/woodland.mp3';
         const vol = Math.min(1, Math.max(0, (parseInt(localStorage.getItem('rootvn_bgm_vol') || '40', 10)) / 100));
@@ -671,7 +672,7 @@ function setupGlobalLayout() {
     }
 
     // 7. HIỆU ỨNG LÁ RƠI NÉ CHUỘT
-    window.applyWoodlandLeaves = function(enabled) {
+    window.applyWoodlandLeaves = function (enabled) {
         const existing = document.getElementById('woodland-env-container');
         if (!enabled) {
             if (existing) existing.remove();
@@ -765,7 +766,7 @@ function initGlobalSearchBar() {
     const btn = document.getElementById('global-search-btn');
     const resultsBox = document.getElementById('global-search-results');
 
-    window.toggleSearch = function() {
+    window.toggleSearch = function () {
         searchContainer.classList.toggle('search-bar-hidden');
         if (!searchContainer.classList.contains('search-bar-hidden')) input.focus();
     };
@@ -798,7 +799,7 @@ function initGlobalSearchBar() {
                     </a>
                 `).join('');
             }
-        } catch (e) {}
+        } catch (e) { }
 
         // 2. Gợi ý từ cache Sản Phẩm
         try {
@@ -819,7 +820,7 @@ function initGlobalSearchBar() {
                     </a>
                 `).join('');
             }
-        } catch (e) {}
+        } catch (e) { }
 
         // 3. Lối tắt nhanh
         const quickLinks = [
@@ -958,7 +959,8 @@ async function initMysteryGiftChest() {
             btn.innerHTML = '<i class="fas fa-check"></i> Đã sao chép!';
             setTimeout(() => { btn.innerHTML = '<i class="far fa-copy"></i> Sao chép mã'; }, 2000);
         });
-    } catch (err) {}
+    } catch (err) { }
 }
 
 document.addEventListener('DOMContentLoaded', setupGlobalLayout);
+
