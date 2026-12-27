@@ -1,0 +1,337 @@
+/* ===== TÔNG XANH LÁ CHỦ ĐẠO CHO NHIỆM VỤ & HIỆU ỨNG ===== */
+:root {
+    --qt-green: #2e7d32;
+    --qt-green-light: #4caf50;
+    --qt-green-soft: #e8f5e9;
+    --qt-green-border: #81c784;
+}
+
+body.dark-theme {
+    --qt-green: #4ade80;
+    --qt-green-light: #22c55e;
+    --qt-green-soft: rgba(34, 197, 94, 0.14);
+    --qt-green-border: rgba(74, 222, 128, 0.45);
+}
+
+/* Nút nổi bên phải */
+.quest-floating-btn {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4200;
+    background: var(--qz-card);
+    color: var(--qt-green);
+    border: 1.5px solid var(--qt-green-border);
+    border-right: none;
+    border-radius: 16px 0 0 16px;
+    padding: 14px 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: -6px 6px 22px rgba(46, 125, 50, 0.18);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+body:has(#quiz-arena.active) .quest-floating-btn {
+    display: none !important;
+}
+
+.quest-floating-btn:hover {
+    transform: translateY(-50%) translateX(-4px);
+}
+
+.quest-floating-btn i {
+    font-size: 20px;
+    color: var(--qt-green);
+}
+
+.quest-floating-btn span {
+    font-size: 11px;
+    font-weight: 800;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.quest-badge-dot {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ff3b30;
+    border: 2px solid var(--qz-card);
+    display: none;
+    animation: questDotPulse 1.6s infinite;
+}
+
+.quest-badge-dot.show {
+    display: block;
+}
+
+@keyframes questDotPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.25);
+    }
+}
+
+/* Drawer bên phải */
+.quest-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 16, 13, 0.5);
+    backdrop-filter: blur(3px);
+    z-index: 5000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.quest-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.quest-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(390px, 92vw);
+    background: var(--qz-card);
+    border-left: 2px solid var(--qt-green-border);
+    box-shadow: -14px 0 40px rgba(0, 0, 0, 0.28);
+    z-index: 5100;
+    transform: translateX(102%);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.quest-drawer.open {
+    transform: translateX(0);
+}
+
+.quest-drawer-header {
+    padding: 18px 20px;
+    border-bottom: 1.5px solid var(--qt-green-border);
+    background: var(--qt-green-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.quest-drawer-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--qt-green);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quest-drawer-body {
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+/* Thẻ nhiệm vụ */
+.quest-card {
+    position: relative;
+    background: var(--qz-card-alt);
+    border: 1.5px solid var(--qz-border);
+    border-radius: 16px;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s, opacity 0.28s, transform 0.28s;
+}
+
+.quest-card.claimable {
+    border-color: var(--qt-green-light);
+    background: var(--qt-green-soft);
+    box-shadow: 0 4px 16px rgba(46, 125, 50, 0.22);
+}
+
+.quest-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.quest-card-name {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--qz-text);
+}
+
+.quest-reward-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2e7d32, #0d9488);
+    color: #fff;
+    white-space: nowrap;
+}
+
+.quest-card-desc {
+    font-size: 13px;
+    color: var(--qz-muted);
+    line-height: 1.4;
+}
+
+.quest-progress-bar {
+    width: 100%;
+    height: 7px;
+    background: var(--qz-border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.quest-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #2e7d32);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.quest-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.quest-progress-text {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--qz-muted);
+}
+
+.btn-claim-quest {
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(135deg, #4caf50, #2e7d32);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+    transition: transform 0.15s, opacity 0.2s, filter 0.2s;
+}
+
+.btn-claim-quest:hover:not(:disabled) {
+    transform: scale(1.05);
+}
+
+.btn-claim-quest:disabled {
+    opacity: 0.38;
+    filter: grayscale(0.75);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Animation xóa nguyên thẻ nhiệm vụ rồi lấp lánh hiện mốc mới */
+.quest-card.clearing {
+    opacity: 0;
+    transform: translateX(36px) scale(0.92);
+}
+
+.quest-card.sparkle-in {
+    animation: questSparkleAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes questSparkleAppear {
+    0% {
+        opacity: 0;
+        transform: scale(0.86);
+        box-shadow: 0 0 0 rgba(74, 222, 128, 0);
+    }
+
+    45% {
+        opacity: 1;
+        transform: scale(1.03);
+        box-shadow: 0 0 28px rgba(74, 222, 128, 0.9), inset 0 0 20px rgba(255, 255, 255, 0.65);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 4px 16px rgba(46, 125, 50, 0.08);
+    }
+}
+
+/* Tia sáng bay vòng cung từ nút Nhận thưởng vào Rương Nhiệm Vụ */
+.quest-fly-orb {
+    position: fixed;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 10%, #4ade80 55%, #0d9488 100%);
+    box-shadow: 0 0 16px #4ade80, 0 0 28px #10b981;
+    pointer-events: none;
+    z-index: 7000;
+    transform: translate(-50%, -50%);
+}
+
+/* Hiệu ứng nảy khi tia sáng chạm vào rương nhiệm vụ */
+.chest-hit-pulse {
+    animation: chestHitPulse 0.32s ease;
+}
+
+@keyframes chestHitPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.22);
+        filter: drop-shadow(0 0 18px #4ade80);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Delay rung giữa 2 đợt ánh sáng (giảm 0.3s so với cũ) & biên độ tăng theo mốc */
+.shake-lv-0 {
+    animation: chestShakeLv0 0.45s ease-in-out;
+}
+
+.shake-lv-1 {
+    animation: chestShakeLv1 0.50s ease-in-out;
+}
+
+.shake-lv-2 {
+    animation: chestShakeLv2 0.55s ease-in-out;
+}
+
+.shake-lv-3 {
+    animation: chestShakeLv3 0.62s ease-in-out;
+}
+
+.shake-lv-4 {
+    animation: chestShakeLv4 0.70s ease-in-out;
+}

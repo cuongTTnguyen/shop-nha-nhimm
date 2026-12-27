@@ -3,112 +3,87 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Thử Thách Đúng/Sai - ROOT Việt Nam</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Thử Thách ROOT - Shop Nhà Nhimm</title>
     <script src="theme-init.js"></script>
-    <script>
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.classList.add('dark-theme');
-        }
-    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <!-- Thư viện SheetJS để đọc file Excel (.xlsx / .csv) -->
+    <link rel="stylesheet" href="quiz-quests.css">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root {
             --qz-bg: #f4f1ea;
             --qz-card: #ffffff;
             --qz-card-alt: #fdfaf3;
-            --qz-primary: #4a6741;
-            --qz-accent: #e67e22;
-            --qz-text: #2c3e50;
-            --qz-muted: #666666;
             --qz-border: #e0d9c5;
+            --qz-text: #2c2a26;
+            --qz-muted: #6c6a61;
+            --qz-primary: #4a6741;
+            --qz-accent: #d97706;
             --qz-green: #27ae60;
             --qz-red: #e74c3c;
-            --qz-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+            --chest-body: #8b5a2b;
+            --chest-lid: #a46b34;
+            --chest-trim: #d4a017;
         }
 
         body.dark-theme {
             --qz-bg: #121b16;
             --qz-card: #1a252f;
             --qz-card-alt: #23313d;
-            --qz-primary: #2d4430;
-            --qz-accent: #f1c40f;
-            --qz-text: #ecf0f1;
-            --qz-muted: #aab7b8;
             --qz-border: #2c3e50;
-            --qz-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            --qz-text: #ecf0f1;
+            --qz-muted: #95a5a6;
+            --qz-primary: #27ae60;
+            --qz-accent: #f1c40f;
+            --chest-body: #6e451e;
+            --chest-lid: #8c5a2b;
+            --chest-trim: #f1c40f;
         }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body.index-page {
-            background-color: var(--qz-bg);
+        body {
+            background: var(--qz-bg);
             color: var(--qz-text);
-            min-height: 100vh;
             margin: 0;
-            padding-top: 72px;
-            display: flex;
-            flex-direction: column;
-            transition: background-color 0.25s, color 0.25s;
-            font-family: "Inter", system-ui, -apple-system, sans-serif;
+            padding: 0;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        .quiz-container {
-            width: 100%;
-            max-width: 760px;
-            margin: 20px auto 60px;
-            padding: 0 16px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            position: relative;
-        }
-
-        /* ===== CANVAS PHÁO HOA GIẤY ===== */
         #confetti-canvas {
             position: fixed;
             inset: 0;
             pointer-events: none;
-            z-index: 6000;
+            z-index: 9000;
         }
 
-        /* ===== MÀN HÌNH KHỞI ĐẦU MỚI ===== */
+        .quiz-container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 36px 16px 60px;
+        }
+
         .home-hero {
-            background: var(--qz-card);
-            border: 1.5px solid var(--qz-border);
-            border-radius: 26px;
-            padding: 36px 24px 28px;
-            box-shadow: var(--qz-shadow);
-            text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
+            text-align: center;
             gap: 18px;
-            position: relative;
         }
 
         .score-label {
             font-size: 14px;
             font-weight: 800;
-            letter-spacing: 0.8px;
             text-transform: uppercase;
+            letter-spacing: 1.5px;
             color: var(--qz-muted);
-            margin-bottom: -10px;
         }
 
         .score-hero-number {
-            font-size: clamp(58px, 13vw, 88px);
+            font-size: clamp(56px, 14vw, 96px);
             font-weight: 900;
             line-height: 1;
             color: var(--qz-primary);
-            text-shadow: 0 6px 18px rgba(74, 103, 65, 0.16);
+            text-shadow: 0 6px 24px rgba(74, 103, 65, 0.2);
         }
 
         body.dark-theme .score-hero-number {
@@ -116,173 +91,171 @@
             text-shadow: 0 6px 24px rgba(241, 196, 15, 0.25);
         }
 
-        /* Thanh bo tròn 3 chỉ số ngang */
         .stats-pill-bar {
             width: 100%;
             max-width: 520px;
-            background: var(--qz-card-alt);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            background: var(--qz-card);
             border: 1.5px solid var(--qz-border);
             border-radius: 999px;
-            padding: 12px 16px;
-            display: grid;
-            grid-template-columns: 1fr auto 1fr auto 1fr;
-            align-items: center;
-            gap: 8px;
+            padding: 12px 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
         }
 
         .pill-stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
+            flex: 1;
+            text-align: center;
         }
 
         .pill-stat-val {
-            font-size: 19px;
+            font-size: 20px;
             font-weight: 900;
-            color: var(--qz-accent);
-            line-height: 1.15;
+            color: var(--qz-text);
         }
 
         .pill-stat-lbl {
             font-size: 11px;
             font-weight: 700;
             color: var(--qz-muted);
-            white-space: nowrap;
+            margin-top: 2px;
         }
 
         .pill-divider {
-            width: 1.5px;
-            height: 28px;
+            width: 1px;
+            height: 32px;
             background: var(--qz-border);
         }
 
-        /* Dòng trạng thái file Excel nhỏ gọn */
         .excel-status-line {
-            font-size: 12px;
+            font-size: 13px;
             color: var(--qz-muted);
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 10px;
             flex-wrap: wrap;
+            justify-content: center;
         }
 
         .btn-upload-inline {
-            background: var(--qz-card-alt);
-            border: 1px dashed var(--qz-border);
+            background: var(--qz-card);
+            border: 1px solid var(--qz-border);
             color: var(--qz-text);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
             cursor: pointer;
-            transition: border-color 0.2s;
+            font-weight: 700;
+            font-size: 12px;
         }
 
-        .btn-upload-inline:hover {
-            border-color: var(--qz-accent);
-            color: var(--qz-accent);
-        }
-
-        /* ===== HÀNG 3 NÚT Ở DƯỚI CÙNG ===== */
         .bottom-controls-row {
             width: 100%;
-            margin-top: 12px;
+            max-width: 520px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            position: relative;
-        }
-
-        /* Nhóm Cài đặt (nút bánh răng + bảng trượt mở bên cạnh) */
-        .settings-slot {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 1;
-            min-width: 0;
+            margin-top: 10px;
             position: relative;
         }
 
         .btn-icon-circle {
-            width: 54px;
-            height: 54px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
             border: 1.5px solid var(--qz-border);
-            background: var(--qz-card-alt);
+            background: var(--qz-card);
             color: var(--qz-text);
             font-size: 20px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.2s, color 0.2s, border-color 0.2s;
+            transition: transform 0.2s, border-color 0.2s, color 0.2s;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
         }
 
         .btn-icon-circle:hover {
             border-color: var(--qz-accent);
             color: var(--qz-accent);
+            transform: scale(1.06);
         }
 
         .btn-icon-circle.shrunk {
-            width: 42px;
-            height: 42px;
-            font-size: 16px;
+            transform: scale(0.92);
+            border-color: var(--qz-accent);
+            color: var(--qz-accent);
+        }
+
+        .btn-start-main {
+            flex: 1;
+            max-width: 260px;
+            padding: 16px 36px;
+            border: none;
+            border-radius: 999px;
             background: var(--qz-primary);
             color: #fff;
-            border-color: var(--qz-primary);
-            transform: rotate(90deg);
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 26px rgba(74, 103, 65, 0.32);
+            transition: transform 0.2s, background-color 0.2s;
         }
 
-        body.dark-theme .btn-icon-circle.shrunk {
+        body.dark-theme .btn-start-main {
             background: var(--qz-accent);
             color: #121b16;
-            border-color: var(--qz-accent);
+            box-shadow: 0 10px 26px rgba(241, 196, 15, 0.28);
         }
 
-        /* Bảng tùy chọn trượt mở mượt ngay cạnh nút Cài đặt */
+        .btn-start-main:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .btn-start-main:active {
+            transform: scale(0.97);
+        }
+
+        .settings-slot {
+            position: relative;
+        }
+
         .settings-slide-panel {
             position: absolute;
-            left: 50px;
-            bottom: 0;
-            z-index: 40;
+            bottom: 64px;
+            left: 0;
+            width: 290px;
             background: var(--qz-card);
             border: 1.5px solid var(--qz-border);
             border-radius: 18px;
-            padding: 14px;
-            width: min(310px, calc(100vw - 104px));
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+            padding: 16px;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.2);
             text-align: left;
-            display: flex;
+            display: none;
             flex-direction: column;
-            gap: 10px;
-            transform-origin: left bottom;
-            transform: translateX(-10px) scale(0.92);
-            opacity: 0;
-            pointer-events: none;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            gap: 14px;
+            z-index: 200;
         }
 
         .settings-slide-panel.open {
-            transform: translateX(0) scale(1);
-            opacity: 1;
-            pointer-events: auto;
+            display: flex;
+            animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .opt-group-label {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
             color: var(--qz-muted);
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .opt-toggle-row {
@@ -292,13 +265,13 @@
 
         .opt-btn {
             flex: 1;
-            padding: 7px 8px;
+            padding: 8px 10px;
             border-radius: 10px;
             border: 1.5px solid var(--qz-border);
             background: var(--qz-card-alt);
             color: var(--qz-text);
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 12.5px;
+            font-weight: 800;
             cursor: pointer;
             transition: all 0.18s;
         }
@@ -322,58 +295,791 @@
 
         .opt-select {
             width: 100%;
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* ===== 2 RƯƠNG SONG SONG (RƯƠNG HẠNG & RƯƠNG NHIỆM VỤ) ===== */
+        .chests-row {
+            margin-top: 16px;
+            width: 100%;
+            max-width: 520px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .chest-card {
+            padding: 16px 12px 14px;
+            border-radius: 20px;
+            background: var(--qz-card);
+            border: 1.5px solid var(--qz-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .chest-card.royal-card {
+            border-color: rgba(212, 160, 23, 0.55);
+            box-shadow: 0 8px 24px rgba(183, 28, 28, 0.1);
+        }
+
+        .chest-card.quest-chest-card {
+            border-color: rgba(46, 125, 50, 0.45);
+            box-shadow: 0 8px 24px rgba(46, 125, 50, 0.1);
+        }
+
+        .chest-card-title {
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+        }
+
+        .chest-card.royal-card .chest-card-title {
+            color: #b71c1c;
+        }
+
+        body.dark-theme .chest-card.royal-card .chest-card-title {
+            color: #ffd54f;
+        }
+
+        .chest-card.quest-chest-card .chest-card-title {
+            color: var(--qt-green, #2e7d32);
+        }
+
+        .chest-count-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            min-width: 28px;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background: linear-gradient(135deg, #2e7d32, #0d9488);
+            box-shadow: 0 3px 10px rgba(46, 125, 50, 0.35);
+        }
+
+        .chest-trigger {
+            position: relative;
+            width: 102px;
+            height: 90px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .chest-trigger:disabled {
+            cursor: not-allowed;
+            filter: grayscale(0.6) opacity(0.7);
+        }
+
+        .chest-trigger.ready {
+            animation: chestIdleWiggle 2.6s ease-in-out infinite;
+        }
+
+        .chest-trigger.ready:hover {
+            transform: scale(1.09);
+        }
+
+        .royal-shimmer {
+            animation: royalSparkle 2.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes royalSparkle {
+            0% {
+                opacity: 0.35;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes chestIdleWiggle {
+
+            0%,
+            82%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            86% {
+                transform: rotate(-6deg);
+            }
+
+            90% {
+                transform: rotate(6deg);
+            }
+
+            94% {
+                transform: rotate(-4deg);
+            }
+        }
+
+        .chest-status-text {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--qz-accent);
+            min-height: 18px;
+            text-align: center;
+        }
+
+        .chest-status-text.locked {
+            color: var(--qz-muted);
+            font-weight: 600;
+        }
+
+        /* ===== CỤM NÚT MỞ NHANH RƯƠNG NHIỆM VỤ ===== */
+        .quick-open-row {
             margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            position: relative;
+            width: 100%;
+        }
+
+        .btn-quick-open {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #2e7d32, #0d9488);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 3px 10px rgba(46, 125, 50, 0.3);
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .btn-quick-open:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .btn-quick-open:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .quick-mult-wrap {
+            position: relative;
+        }
+
+        .btn-quick-mult {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            min-width: 42px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .btn-quick-mult:hover:not(:disabled) {
+            border-color: #2e7d32;
+            color: #2e7d32;
+        }
+
+        .btn-quick-mult:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .quick-mult-popover {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            right: 0;
+            background: var(--qz-card);
+            border: 1.5px solid var(--qz-border);
+            border-radius: 14px;
+            padding: 10px 12px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 170px;
+        }
+
+        .quick-mult-popover.open {
+            display: flex;
+            animation: modalPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .quick-mult-input-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quick-mult-input {
+            width: 58px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-weight: 800;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .btn-mult-max {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: none;
+            background: var(--qz-accent);
+            color: #121b16;
+            font-size: 11.5px;
+            font-weight: 900;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .quick-mult-slider {
+            width: 100%;
+            accent-color: #0d9488;
+            cursor: pointer;
+        }
+
+        /* ===== 2 NÚT BÊN DƯỚI: LỊCH SỬ & TOÀN BỘ CÂU HỎI ===== */
+        .extra-nav-row {
+            margin-top: 12px;
+            width: 100%;
+            max-width: 520px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-extra-nav {
+            padding: 13px 16px;
+            border-radius: 16px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card);
+            color: var(--qz-text);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+            transition: transform 0.18s, border-color 0.2s, color 0.2s;
+        }
+
+        .btn-extra-nav:hover {
+            border-color: var(--qz-accent);
+            color: var(--qz-accent);
+            transform: translateY(-2px);
+        }
+
+        /* ===== SỬA VỊ TRÍ NÚT NHIỆM VỤ BÊN PHẢI & ỔN ĐỊNH KHI BẤM ===== */
+        .quest-floating-btn {
+            position: fixed !important;
+            right: 0 !important;
+            left: auto !important;
+            top: 50% !important;
+            bottom: auto !important;
+            transform: translateY(-50%) !important;
+            z-index: 4200 !important;
+            border-radius: 14px 0 0 14px !important;
+            border-right: none !important;
+            border-left: 1.5px solid rgba(46, 125, 50, 0.55) !important;
+            border-top: 1.5px solid rgba(46, 125, 50, 0.55) !important;
+            border-bottom: 1.5px solid rgba(46, 125, 50, 0.55) !important;
+            padding: 14px 10px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            background: var(--qz-card) !important;
+            color: var(--qz-green) !important;
+            font-weight: 900 !important;
+            font-size: 12px !important;
+            letter-spacing: 0.5px !important;
+            writing-mode: vertical-rl !important;
+            text-orientation: mixed !important;
+            box-shadow: -4px 6px 20px rgba(0, 0, 0, 0.2) !important;
+            cursor: pointer !important;
+            transition: background-color 0.2s ease, color 0.2s ease, padding-right 0.2s ease !important;
+        }
+
+        .quest-floating-btn:hover {
+            padding-right: 16px !important;
+            background: var(--qz-green) !important;
+            color: #fff !important;
+        }
+
+        .quest-floating-btn:active {
+            transform: translateY(-50%) !important;
+        }
+
+        .quest-overlay {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 5100 !important;
+        }
+
+        .quest-drawer {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: auto !important;
+            z-index: 5200 !important;
+            transform: translateX(105%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            pointer-events: none;
+        }
+
+        .quest-drawer.open {
+            transform: translateX(0) !important;
+            pointer-events: auto !important;
+        }
+
+        /* ===== MODAL LỊCH SỬ & TOÀN BỘ CÂU HỎI ===== */
+        .qa-modal-card {
+            max-width: 640px !important;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .qa-scroll-body {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+            padding-right: 4px;
+            max-height: 62vh;
+        }
+
+        .qa-item-card {
+            position: relative;
+            padding: 13px 15px;
+            border-radius: 14px;
+            background: var(--qz-card-alt);
+            border: 2px solid var(--qz-border);
+            text-align: left;
+            line-height: 1.45;
+        }
+
+        .qa-item-card.is-correct {
+            border-color: var(--qz-green);
+            box-shadow: 0 0 0 1px rgba(39, 174, 96, 0.25);
+        }
+
+        .qa-item-card.is-wrong {
+            border-color: var(--qz-red);
+            box-shadow: 0 0 0 1px rgba(231, 76, 60, 0.28);
+            padding-right: 40px;
+        }
+
+        .qa-wrong-x {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--qz-red);
+            color: #fff;
+            font-weight: 900;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .qa-item-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--qz-muted);
+            flex-wrap: wrap;
+        }
+
+        .qa-faction-tag {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--qz-card);
+            border: 1px solid var(--qz-border);
+            color: var(--qz-accent);
+        }
+
+        .qa-question-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--qz-text);
+            margin-bottom: 6px;
+        }
+
+        .qa-answer-line {
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .qa-filter-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .qa-search-input {
+            flex: 1;
+            min-width: 160px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--qz-border);
+            background: var(--qz-card-alt);
+            color: var(--qz-text);
+            font-size: 13px;
+        }
+
+        .qa-filter-select {
             padding: 8px 10px;
             border-radius: 10px;
             border: 1.5px solid var(--qz-border);
             background: var(--qz-card-alt);
             color: var(--qz-text);
             font-size: 12.5px;
-            font-weight: 600;
-            outline: none;
+            font-weight: 700;
         }
 
-        /* Nút BẮT ĐẦU to nhất ở giữa */
-        .btn-start-main {
-            flex: 0 0 auto;
-            padding: 16px 38px;
-            border-radius: 999px;
-            border: none;
-            background: linear-gradient(135deg, #4a6741 0%, #344c2d 100%);
-            color: #fff;
-            font-size: 18px;
-            font-weight: 900;
-            letter-spacing: 0.6px;
-            cursor: pointer;
-            box-shadow: 0 10px 26px rgba(74, 103, 65, 0.34);
-            display: inline-flex;
+        /* ===== MODAL HOẠT CẢNH MỞ RƯƠNG (#chest-modal) ===== */
+        #chest-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 12, 10, 0.94);
+            display: none;
             align-items: center;
-            gap: 10px;
-            transition: transform 0.18s, box-shadow 0.18s;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 6500;
         }
 
-        .btn-start-main:hover {
-            transform: translateY(-2px) scale(1.03);
+        #chest-modal.active {
+            display: flex;
         }
 
-        .btn-start-main:active {
-            transform: scale(0.97);
-        }
-
-        body.dark-theme .btn-start-main {
-            background: linear-gradient(135deg, #f1c40f 0%, #d4ac0d 100%);
-            color: #121b16;
-            box-shadow: 0 10px 26px rgba(241, 196, 15, 0.32);
-        }
-
-        .lb-slot {
+        .chest-light-beams {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
             display: flex;
             align-items: center;
-            justify-content: flex-end;
-            flex: 1;
+            justify-content: center;
         }
 
-        /* ===== POPUP NỘI BỘ (Dùng chung cho Thông báo, BXH, Tạm dừng) ===== */
+        .chest-beam {
+            position: absolute;
+            bottom: -15vh;
+            width: 145px;
+            height: 132vh;
+            opacity: 0;
+            filter: blur(22px);
+            transform-origin: bottom center;
+            transition: opacity 0.32s ease, background 0.35s ease;
+        }
+
+        .chest-beam.center {
+            transform: translateX(0) rotate(0deg);
+            width: 190px;
+        }
+
+        .chest-beam.left {
+            transform: translateX(-130px) rotate(-14deg);
+        }
+
+        .chest-beam.right {
+            transform: translateX(130px) rotate(14deg);
+        }
+
+        .chest-beam.on {
+            opacity: 0.78;
+        }
+
+        .chest-aura-glow {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            opacity: 0;
+            filter: blur(44px);
+            transition: opacity 0.35s ease, transform 0.45s ease, background 0.32s ease;
+        }
+
+        .chest-aura-glow.on {
+            opacity: 0.7;
+            transform: scale(1.25);
+        }
+
+        #chest-burst-flash {
+            position: fixed;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+            transition: opacity 0.42s ease;
+        }
+
+        .chest-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #modal-chest-box {
+            width: 176px;
+            height: 154px;
+            position: relative;
+            transform: translateY(-78vh);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #modal-chest-box.pos-bottom {
+            transform: translateY(24vh);
+        }
+
+        #modal-chest-box.pos-mid-low {
+            transform: translateY(10vh);
+        }
+
+        #modal-chest-box.pos-center {
+            transform: translateY(0vh);
+        }
+
+        @keyframes chestShakeLv0 {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            25% {
+                transform: rotate(-5deg) scale(1.02);
+            }
+
+            55% {
+                transform: rotate(5deg) scale(1.02);
+            }
+
+            80% {
+                transform: rotate(-2deg) scale(1.01);
+            }
+        }
+
+        @keyframes chestShakeLv1 {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            20% {
+                transform: rotate(-8deg) scale(1.04);
+            }
+
+            45% {
+                transform: rotate(8deg) scale(1.05);
+            }
+
+            70% {
+                transform: rotate(-5deg) scale(1.03);
+            }
+
+            88% {
+                transform: rotate(3deg) scale(1.01);
+            }
+        }
+
+        @keyframes chestShakeLv2 {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            15% {
+                transform: rotate(-11deg) scale(1.06) translateX(-4px);
+            }
+
+            35% {
+                transform: rotate(11deg) scale(1.08) translateX(4px);
+            }
+
+            55% {
+                transform: rotate(-9deg) scale(1.06) translateX(-3px);
+            }
+
+            75% {
+                transform: rotate(7deg) scale(1.04) translateX(3px);
+            }
+        }
+
+        @keyframes chestShakeLv3 {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            12% {
+                transform: rotate(-14deg) scale(1.1) translate(-6px, -3px);
+            }
+
+            26% {
+                transform: rotate(14deg) scale(1.12) translate(6px, 2px);
+            }
+
+            42% {
+                transform: rotate(-12deg) scale(1.1) translate(-5px, 2px);
+            }
+
+            58% {
+                transform: rotate(12deg) scale(1.08) translate(5px, -3px);
+            }
+
+            76% {
+                transform: rotate(-7deg) scale(1.05);
+            }
+        }
+
+        @keyframes chestShakeLv4 {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            10% {
+                transform: rotate(-18deg) scale(1.14) translate(-9px, -4px);
+            }
+
+            20% {
+                transform: rotate(17deg) scale(1.16) translate(9px, 4px);
+            }
+
+            32% {
+                transform: rotate(-16deg) scale(1.15) translate(-8px, 3px);
+            }
+
+            44% {
+                transform: rotate(16deg) scale(1.16) translate(8px, -4px);
+            }
+
+            58% {
+                transform: rotate(-13deg) scale(1.12) translate(-6px, 2px);
+            }
+
+            72% {
+                transform: rotate(11deg) scale(1.09) translate(5px, -2px);
+            }
+
+            86% {
+                transform: rotate(-5deg) scale(1.04);
+            }
+        }
+
+        #modal-chest-lid-group {
+            transform-origin: 85px 62px;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #modal-chest-box.opened #modal-chest-lid-group {
+            transform: translateY(-30px) rotate(-18deg);
+        }
+
+        #exp-result-wrap {
+            position: relative;
+            z-index: 30;
+            margin-top: 22px;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.35);
+            transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #exp-result-wrap.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #exp-lottery-number {
+            font-size: clamp(46px, 11vw, 72px);
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 4px 28px rgba(255, 255, 255, 0.65);
+            line-height: 1;
+        }
+
+        #exp-rarity-label {
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        #btn-close-chest-modal {
+            margin-top: 22px;
+            padding: 12px 36px;
+            border: none;
+            border-radius: 999px;
+            background: var(--qz-accent);
+            color: #121b16;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+        }
+
+        #btn-close-chest-modal.show {
+            display: inline-block;
+        }
+
+        /* ===== POPUP NỘI BỘ (Dùng chung cho Thông báo, BXH, Tạm dừng, Lịch sử, Toàn bộ câu hỏi) ===== */
         .qz-modal-overlay {
             position: fixed;
             inset: 0;
@@ -562,7 +1268,6 @@
             z-index: 1000 !important;
         }
 
-        /* Overlay đếm ngược 3 - 2 - 1 - Bắt đầu! */
         #countdown-overlay {
             position: fixed;
             inset: 0;
@@ -613,7 +1318,6 @@
             }
         }
 
-        /* Nền phản hồi màu khi vuốt trái / phải */
         .swipe-bg-overlay {
             position: absolute;
             inset: 0;
@@ -690,7 +1394,7 @@
             gap: 6px;
         }
 
-        /* ===== NGỌN LỬA STREAK 5 TRẠNG THÁI (HẠ THẤP XUỐNG + POP/GLOW KHI LÊN CẤP) ===== */
+        /* ===== NGỌN LỬA STREAK 6 TRẠNG THÁI ===== */
         .streak-widget {
             position: relative;
             width: 74px;
@@ -799,7 +1503,6 @@
             filter: drop-shadow(0 0 30px rgba(41, 182, 246, 1));
         }
 
-        /* Hiệu ứng rung nhẹ + nháy đỏ khi trả lời sai / hết giờ */
         .flashcard.wrong-shake {
             animation: wrongShake 0.35s ease;
             border-color: #e74c3c !important;
@@ -867,14 +1570,12 @@
         .streak-count-overlay {
             position: absolute;
             top: 62%;
-            bottom: auto;
             left: 50%;
             transform: translate(-50%, -50%);
             transform-origin: center center;
             margin: 0;
             line-height: 1;
             text-align: center;
-            z-index: 10;
             font-size: 21px;
             font-weight: 900;
             color: #fff;
@@ -1075,7 +1776,6 @@
             background: #80d8ff;
         }
 
-        /* ===== CẤP STREAK 6 (25+): NGỌN LỬA HUYỀN THOẠI TÍM - HỒNG - XANH NGỌC ===== */
         .streak-lv6,
         .streak-level-6 {
             animation: lv6MythicGlow 2.2s ease-in-out infinite alternate;
@@ -1394,7 +2094,6 @@
             background: var(--qz-green);
         }
 
-        /* Nút trong Popup Tạm dừng & Thông báo */
         .modal-btn-row {
             display: flex;
             flex-direction: column;
@@ -1455,6 +2154,15 @@
                 padding: 14px 28px;
                 font-size: 16px;
             }
+
+            .chests-row {
+                gap: 10px;
+            }
+
+            .chest-trigger {
+                width: 86px;
+                height: 76px;
+            }
         }
     </style>
 </head>
@@ -1472,13 +2180,12 @@
     <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMenu()"></div>
     <div id="left-sidebar" class="left-sidebar"></div>
 
-    <!-- ===== MÀN HÌNH KHỞI ĐẦU MỚI ===== -->
-    <main class="quiz-container">
+    <!-- ===== MÀN HÌNH KHỞI ĐẦU ===== -->
+    <main class="quiz-container" id="view-home">
         <section class="home-hero">
             <div class="score-label">Điểm số của bạn</div>
             <div class="score-hero-number" id="stat-best-score">0</div>
 
-            <!-- Thanh bo tròn 3 chỉ số xếp ngang -->
             <div class="stats-pill-bar">
                 <div class="pill-stat">
                     <div class="pill-stat-val" id="stat-best-streak">0</div>
@@ -1504,9 +2211,7 @@
                 <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="display:none;">
             </div>
 
-            <!-- Hàng 3 nút dưới cùng -->
             <div class="bottom-controls-row">
-                <!-- Trái: Nút Cài đặt + bảng trượt mở bên cạnh -->
                 <div class="settings-slot">
                     <button type="button" class="btn-icon-circle" id="btn-toggle-settings" title="Cài đặt">
                         <i class="fas fa-gear"></i>
@@ -1541,20 +2246,171 @@
                     </div>
                 </div>
 
-                <!-- Giữa: Nút Bắt đầu nổi bật -->
                 <button type="button" class="btn-start-main" id="btn-start-quiz">
                     <i class="fas fa-play"></i> BẮT ĐẦU
                 </button>
 
-                <!-- Phải: Nút Bảng xếp hạng -->
                 <div class="lb-slot">
                     <button type="button" class="btn-icon-circle" id="btn-open-lb" title="Bảng xếp hạng">
                         <i class="fas fa-trophy"></i>
                     </button>
                 </div>
             </div>
+
+            <!-- 2 RƯƠNG SONG SONG (RƯƠNG HẠNG & RƯƠNG NHIỆM VỤ) -->
+            <div class="chests-row">
+                <!-- Rương 1: Rương Thưởng Hạng (Vàng Hoàng Gia – Đỏ Ruby) -->
+                <div class="chest-card royal-card">
+                    <div class="chest-card-title"><i class="fas fa-crown"></i> Rương Hạng</div>
+                    <button type="button" class="chest-trigger ready" id="btn-open-chest"
+                        aria-label="Mở rương thưởng hằng tuần">
+                        <svg viewBox="0 0 170 148" width="100%" height="100%">
+                            <defs>
+                                <linearGradient id="royalGold" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#fff3b0" />
+                                    <stop offset="45%" stop-color="#f59e0b" />
+                                    <stop offset="100%" stop-color="#b45309" />
+                                </linearGradient>
+                                <linearGradient id="royalRuby" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#ef4444" />
+                                    <stop offset="50%" stop-color="#b91c1c" />
+                                    <stop offset="100%" stop-color="#7f1d1d" />
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="85" cy="80" rx="70" ry="52" fill="#f59e0b" opacity="0.16" />
+                            <rect x="20" y="64" width="130" height="70" rx="12" fill="url(#royalRuby)" stroke="#5c1313"
+                                stroke-width="4" />
+                            <path d="M18 64 Q85 16 152 64 Z" fill="url(#royalRuby)" stroke="#5c1313" stroke-width="4" />
+                            <rect x="42" y="34" width="15" height="100" fill="url(#royalGold)" stroke="#78350f"
+                                stroke-width="1.5" />
+                            <rect x="113" y="34" width="15" height="100" fill="url(#royalGold)" stroke="#78350f"
+                                stroke-width="1.5" />
+                            <rect x="18" y="57" width="134" height="12" rx="4" fill="url(#royalGold)" stroke="#78350f"
+                                stroke-width="2.5" />
+                            <path d="M68 44 L73 28 L85 38 L97 28 L102 44 Z" fill="url(#royalGold)" stroke="#78350f"
+                                stroke-width="2" />
+                            <polygon points="85,54 98,67 85,82 72,67" fill="url(#royalGold)" stroke="#78350f"
+                                stroke-width="2.5" />
+                            <polygon points="85,59 92,67 85,76 78,67" fill="#38bdf8" />
+                            <circle class="royal-shimmer" cx="30" cy="40" r="3.5" fill="#fef08a" />
+                            <circle class="royal-shimmer" cx="142" cy="36" r="4" fill="#fef08a"
+                                style="animation-delay:0.6s" />
+                        </svg>
+                    </button>
+                    <div class="chest-status-text" id="chest-status">Đã chuẩn bị, mở ngay!</div>
+                </div>
+
+                <!-- Rương 2: Rương Nhiệm Vụ (Xanh Ngọc – Xanh Lá) -->
+                <div class="chest-card quest-chest-card">
+                    <div class="chest-count-badge" id="quest-chest-badge">x0</div>
+                    <div class="chest-card-title"><i class="fas fa-gem"></i> Rương Nhiệm Vụ</div>
+                    <button type="button" class="chest-trigger" id="btn-open-quest-chest" aria-label="Mở rương nhiệm vụ"
+                        disabled>
+                        <svg viewBox="0 0 170 148" width="100%" height="100%">
+                            <defs>
+                                <linearGradient id="questTeal" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#34d399" />
+                                    <stop offset="55%" stop-color="#0d9488" />
+                                    <stop offset="100%" stop-color="#115e59" />
+                                </linearGradient>
+                                <linearGradient id="questGreen" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#4ade80" />
+                                    <stop offset="55%" stop-color="#2e7d32" />
+                                    <stop offset="100%" stop-color="#1b5e20" />
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="85" cy="80" rx="66" ry="48" fill="#4ade80" opacity="0.16" />
+                            <rect x="22" y="66" width="126" height="66" rx="14" fill="url(#questGreen)" stroke="#14532d"
+                                stroke-width="4" />
+                            <path d="M20 66 Q85 24 150 66 Z" fill="url(#questTeal)" stroke="#134e4a" stroke-width="4" />
+                            <rect x="46" y="38" width="12" height="94" fill="url(#questTeal)" stroke="#134e4a"
+                                stroke-width="1.5" />
+                            <rect x="112" y="38" width="12" height="94" fill="url(#questTeal)" stroke="#134e4a"
+                                stroke-width="1.5" />
+                            <rect x="20" y="60" width="130" height="10" rx="4" fill="#a7f3d0" stroke="#134e4a"
+                                stroke-width="2" />
+                            <polygon points="85,54 97,62 97,75 85,82 73,75 73,62" fill="#34d399" stroke="#134e4a"
+                                stroke-width="2.5" />
+                            <circle cx="85" cy="68" r="5" fill="#d9f99d" />
+                        </svg>
+                    </button>
+                    <div class="chest-status-text locked" id="quest-chest-status">Làm nhiệm vụ để nhận</div>
+
+                    <!-- Nút Mở nhanh & chọn số lượng x1 -> Max -->
+                    <div class="quick-open-row">
+                        <button type="button" class="btn-quick-open" id="btn-quick-open-quest" disabled>
+                            <i class="fas fa-bolt"></i> Mở nhanh
+                        </button>
+                        <div class="quick-mult-wrap">
+                            <button type="button" class="btn-quick-mult" id="btn-quick-mult" disabled>x1</button>
+                            <div class="quick-mult-popover" id="quick-mult-popover">
+                                <div style="font-size:11.5px;font-weight:800;color:var(--qz-muted);">Số lượng mở nhanh
+                                </div>
+                                <div class="quick-mult-input-row">
+                                    <input type="number" class="quick-mult-input" id="quick-mult-input" min="1"
+                                        value="1">
+                                    <button type="button" class="btn-mult-max" id="btn-mult-max">Max</button>
+                                </div>
+                                <input type="range" class="quick-mult-slider" id="quick-mult-slider" min="1" max="1"
+                                    value="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2 NÚT BÊN DƯỚI: LỊCH SỬ & TOÀN BỘ CÂU HỎI -->
+            <div class="extra-nav-row">
+                <button type="button" class="btn-extra-nav" id="btn-open-history">
+                    <i class="fas fa-clock-rotate-left"></i> Lịch sử
+                </button>
+                <button type="button" class="btn-extra-nav" id="btn-open-all-questions">
+                    <i class="fas fa-book-open"></i> Toàn bộ câu hỏi
+                </button>
+            </div>
         </section>
     </main>
+
+    <!-- NÚT NỔI NHIỆM VỤ BÊN PHẢI -->
+    <button type="button" class="quest-floating-btn" id="btn-open-quests" aria-label="Mở bảng nhiệm vụ">
+        <span class="quest-badge-dot" id="quest-badge-dot"></span>
+        <i class="fas fa-scroll"></i>
+        <span>Nhiệm vụ</span>
+    </button>
+
+    <!-- DRAWER BẢNG NHIỆM VỤ -->
+    <div class="quest-overlay" id="quest-overlay"></div>
+    <aside class="quest-drawer" id="quest-drawer" aria-label="Danh sách nhiệm vụ">
+        <div class="quest-drawer-header">
+            <h2 class="quest-drawer-title"><i class="fas fa-scroll"></i> Nhiệm vụ</h2>
+            <button type="button" class="qz-modal-close" id="btn-close-quests" style="position:static;"
+                aria-label="Đóng">&times;</button>
+        </div>
+        <div class="quest-drawer-body" id="quest-list-container"></div>
+    </aside>
+
+    <!-- ===== MODAL HOẠT CẢNH MỞ RƯƠNG TOÀN MÀN HÌNH (#chest-modal) ===== -->
+    <div id="chest-modal">
+        <div class="chest-light-beams">
+            <div id="beam-left" class="chest-beam left"></div>
+            <div id="beam-center" class="chest-beam center"></div>
+            <div id="beam-right" class="chest-beam right"></div>
+            <div id="chest-aura-glow" class="chest-aura-glow"></div>
+        </div>
+        <div id="chest-burst-flash"></div>
+
+        <div class="chest-stage">
+            <div id="modal-chest-box">
+                <div id="modal-chest-inner" style="width:100%;height:100%;"></div>
+            </div>
+
+            <div id="exp-result-wrap">
+                <div id="exp-lottery-number">+0 EXP</div>
+                <div id="exp-rarity-label"></div>
+                <button type="button" id="btn-close-chest-modal">Đóng</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ===== MÀN HÌNH CHƠI TOÀN MÀN HÌNH ===== -->
     <div id="quiz-arena">
@@ -1571,7 +2427,6 @@
                 <span class="arena-pill" id="arena-progress">1 / 10</span>
             </div>
 
-            <!-- NGỌN LỬA STREAK 5 TRẠNG THÁI (HẠ THẤP XUỐNG DỄ NHÌN) -->
             <div class="streak-widget streak-lv1" id="streak-widget" title="Chuỗi trả lời đúng liên tiếp">
                 <div class="pine-tree">
                     <div class="pine-layer l1"></div>
@@ -1615,7 +2470,7 @@
         <div id="countdown-text">3</div>
     </div>
 
-    <!-- ===== POPUP BẢNG XẾP HẠNG (3 MỤC, BẤM ĐỂ CHUYỂN) ===== -->
+    <!-- ===== POPUP BẢNG XẾP HẠNG ===== -->
     <div class="qz-modal-overlay" id="lb-modal">
         <div class="qz-modal-card">
             <button type="button" class="qz-modal-close" id="btn-close-lb" aria-label="Đóng">&times;</button>
@@ -1637,6 +2492,35 @@
         </div>
     </div>
 
+    <!-- ===== POPUP LỊCH SỬ LẦN CHƠI GẦN NHẤT ===== -->
+    <div class="qz-modal-overlay" id="history-modal">
+        <div class="qz-modal-card qa-modal-card">
+            <button type="button" class="qz-modal-close" id="btn-close-history" aria-label="Đóng">&times;</button>
+            <h2 style="margin:0 36px 4px 0; font-size:20px; color:var(--qz-primary);">
+                <i class="fas fa-clock-rotate-left"></i> Lịch sử lần chơi gần nhất
+            </h2>
+            <div id="history-summary" style="font-size:12.5px; color:var(--qz-muted);"></div>
+            <div class="qa-scroll-body" id="history-list-body"></div>
+        </div>
+    </div>
+
+    <!-- ===== POPUP TOÀN BỘ CÂU HỎI & ĐÁP ÁN ===== -->
+    <div class="qz-modal-overlay" id="all-questions-modal">
+        <div class="qz-modal-card qa-modal-card">
+            <button type="button" class="qz-modal-close" id="btn-close-all-questions" aria-label="Đóng">&times;</button>
+            <h2 style="margin:0 36px 4px 0; font-size:20px; color:var(--qz-primary);">
+                <i class="fas fa-book-open"></i> Toàn bộ câu hỏi &amp; đáp án
+            </h2>
+            <div class="qa-filter-row">
+                <input type="text" class="qa-search-input" id="all-q-search" placeholder="Tìm nội dung câu hỏi...">
+                <select class="qa-filter-select" id="all-q-faction">
+                    <option value="ALL">Tất cả phe</option>
+                </select>
+            </div>
+            <div class="qa-scroll-body" id="all-questions-list-body"></div>
+        </div>
+    </div>
+
     <!-- ===== POPUP TẠM DỪNG GAME ===== -->
     <div class="qz-modal-overlay" id="pause-modal">
         <div class="qz-modal-card" style="max-width: 360px; text-align:center;">
@@ -1650,7 +2534,7 @@
         </div>
     </div>
 
-    <!-- ===== POPUP THÔNG BÁO NỘI BỘ (Thay thế alert/confirm/prompt) ===== -->
+    <!-- ===== POPUP THÔNG BÁO NỘI BỘ ===== -->
     <div class="qz-modal-overlay" id="notice-modal">
         <div class="qz-modal-card" style="max-width: 380px; text-align:center;">
             <button type="button" class="qz-modal-close" id="btn-close-notice" aria-label="Đóng">&times;</button>
@@ -1667,6 +2551,7 @@
     <script src="script.js"></script>
     <script type="module" src="auth-helper.js"></script>
     <script src="layout-helper.js"></script>
+    <script src="quiz-quests.js"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
@@ -1674,6 +2559,7 @@
         import {
             getFirestore, collection, doc, getDoc, getDocs, setDoc, query, orderBy, limit, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { addUserExp } from "./gamification-helper.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyApRi3KOcuCyN_RH9gNl2g17f03_D5t_l0",
@@ -1687,6 +2573,16 @@
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+
+        // Fallback an toàn cho quiz-quests.js nếu file ngoài chưa tải xong
+        const LOCAL_RARITIES = typeof CHEST_RARITIES !== 'undefined' ? CHEST_RARITIES : [
+            { id: 0, name: 'Thường', chance: 45, pctMin: 0, pctMax: 0.2, color: '#94a3b8', delayMs: 400 },
+            { id: 1, name: 'Hiếm', chance: 28, pctMin: 0.2, pctMax: 0.45, color: '#38bdf8', delayMs: 450 },
+            { id: 2, name: 'Sử Thi', chance: 15, pctMin: 0.45, pctMax: 0.7, color: '#a855f7', delayMs: 500 },
+            { id: 3, name: 'Huyền Thoại', chance: 8, pctMin: 0.7, pctMax: 0.9, color: '#f59e0b', delayMs: 560 },
+            { id: 4, name: 'Thần Thoại', chance: 4, pctMin: 0.9, pctMax: 1.0, color: '#ef4444', delayMs: 650 }
+        ];
+        const delayMs = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
         // ===== POPUP THÔNG BÁO NỘI BỘ =====
         function showNotice(message, title = "Thông báo") {
@@ -1712,13 +2608,15 @@
         let questionBanks = { ...DEFAULT_BANKS };
         let currentUser = null;
         let userProfile = null;
+        let myCurrentRank = 999;
+        let lastChestWeekKey = localStorage.getItem('root_quiz_last_chest_week') || '';
 
         // Cài đặt
-        let controlMode = 'swipe';   // 'swipe' | 'button'
-        let orderMode = 'random';    // 'random' | 'sequential'
-        let scopeMode = 'all';       // 'all' | 'faction'
+        let controlMode = 'swipe';
+        let orderMode = 'random';
+        let scopeMode = 'all';
 
-        // Trạng thái lượt chơi
+        // Trạng thái lượt chơi & lịch sử
         let activeQuestions = [];
         let qIndex = 0;
         let sessionScore = 0;
@@ -1727,6 +2625,8 @@
         let lastStreakTier = 1;
         let sessionBestStreak = 0;
         let sessionAnswered = 0;
+        let sessionHistory = [];
+        let lastHistory = [];
         let timerInterval = null;
         let timeLeft = 30;
         let isPaused = false;
@@ -1736,31 +2636,755 @@
 
         // Dữ liệu BXH & Thống kê cá nhân
         let lbRowsCache = [];
-        let lbModeIndex = 0; // 0: bestScore, 1: totalAnswered, 2: bestStreak
+        let lbModeIndex = 0;
         const LB_MODES = [
             { key: 'bestScore', title: 'Điểm cao nhất', icon: 'fa-crown', sub: 'Chỉ tính lượt chơi Ngẫu nhiên • Bấm vào bảng để chuyển mục' },
             { key: 'totalAnswered', title: 'Trả lời nhiều câu nhất', icon: 'fa-list-check', sub: 'Tổng số câu đã trả lời • Bấm vào bảng để chuyển mục' },
             { key: 'bestStreak', title: 'Chuỗi cao nhất', icon: 'fa-fire', sub: 'Chỉ tính lượt chơi Ngẫu nhiên • Bấm vào bảng để chuyển mục' }
         ];
 
-        let myStats = { bestScore: 0, bestStreak: 0, totalCorrect: 0, totalAnswered: 0 };
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        let myStats = {
+            bestScore: 0,
+            bestStreak: 0,
+            totalCorrect: 0,
+            totalAnswered: 0,
+            dailyStreakDays: 0,
+            lastPlayDate: '',
+            todayPlays10Q: 0,
+            questLevels: { streak: 0, daily: 0, plays: 0 },
+            questChests: 0
+        };
+
+        // Đồng bộ cho quiz-quests.js
+        window.quizState = myStats;
 
         function loadLocalStats() {
             try {
                 const raw = localStorage.getItem('root_quiz_stats');
-                if (raw) myStats = { ...myStats, ...JSON.parse(raw) };
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    myStats = {
+                        ...myStats,
+                        ...parsed,
+                        questLevels: { ...myStats.questLevels, ...(parsed.questLevels || {}) }
+                    };
+                }
+                const rawHist = localStorage.getItem('root_quiz_last_history');
+                if (rawHist) lastHistory = JSON.parse(rawHist) || [];
             } catch (e) { }
+            if (myStats.lastPlayDate && myStats.lastPlayDate !== todayStr()) {
+                myStats.todayPlays10Q = 0;
+            }
+            window.quizState = myStats;
             renderMyStats();
+            updateQuestsUI();
         }
+
         function saveLocalStats() {
+            window.quizState = myStats;
             localStorage.setItem('root_quiz_stats', JSON.stringify(myStats));
         }
+
+        function saveLastHistory() {
+            if (sessionHistory.length > 0) {
+                lastHistory = [...sessionHistory];
+                localStorage.setItem('root_quiz_last_history', JSON.stringify(lastHistory));
+            }
+        }
+
         function renderMyStats(rankText = null) {
             document.getElementById('stat-best-score').textContent = Math.round(myStats.bestScore * 10) / 10;
             document.getElementById('stat-best-streak').textContent = myStats.bestStreak;
             document.getElementById('stat-correct-ratio').textContent = `${myStats.totalCorrect} / ${myStats.totalAnswered}`;
             if (rankText !== null) document.getElementById('stat-rank').textContent = rankText;
         }
+
+        // ===== NHIỆM VỤ (Cố định bên phải, mở/đóng mượt không lỗi) =====
+        function hasClaimableQuest() {
+            if (typeof QUEST_DEFS === 'undefined') return false;
+            return QUEST_DEFS.some(q => {
+                const lvl = myStats.questLevels[q.key] || 0;
+                if (lvl >= q.milestones.length) return false;
+                return q.getProgress() >= q.milestones[lvl];
+            });
+        }
+
+        function updateQuestBadge() {
+            const dot = document.getElementById('quest-badge-dot');
+            if (dot) dot.classList.toggle('show', hasClaimableQuest());
+        }
+
+        function renderQuests() {
+            const container = document.getElementById('quest-list-container');
+            if (!container) return;
+            if (typeof QUEST_DEFS === 'undefined') {
+                container.innerHTML = `<div style="padding:18px;text-align:center;color:var(--qz-muted);">Chưa tải được danh sách nhiệm vụ (kiểm tra file quiz-quests.js).</div>`;
+                return;
+            }
+
+            container.innerHTML = QUEST_DEFS.map(q => {
+                const lvl = myStats.questLevels[q.key] || 0;
+                const isDone = lvl >= q.milestones.length;
+                if (isDone) {
+                    return `
+                        <div class="quest-card" id="qcard-${q.key}">
+                            <div class="quest-card-top">
+                                <div class="quest-card-name">${q.name}</div>
+                                <span class="quest-reward-pill">Hoàn tất</span>
+                            </div>
+                            <div class="quest-card-desc" style="color:var(--qt-green, #2e7d32);font-weight:700;">Đã hoàn thành tất cả cấp độ!</div>
+                        </div>`;
+                }
+                const target = q.milestones[lvl];
+                const reward = q.rewards[lvl];
+                const prog = q.getProgress();
+                const pct = Math.min(100, Math.round((prog / target) * 100));
+                const canClaim = prog >= target;
+                return `
+                    <div class="quest-card ${canClaim ? 'claimable' : ''}" id="qcard-${q.key}">
+                        <div class="quest-card-top">
+                            <div class="quest-card-name">${q.name} (Cấp ${lvl + 1}/${q.milestones.length})</div>
+                            <span class="quest-reward-pill">+${reward} Rương</span>
+                        </div>
+                        <div class="quest-card-desc">${q.getDesc(target)}</div>
+                        <div class="quest-progress-bar">
+                            <div class="quest-progress-fill" style="width:${pct}%"></div>
+                        </div>
+                        <div class="quest-card-footer">
+                            <span class="quest-progress-text">${Math.min(prog, target)} / ${target}</span>
+                            <button type="button" class="btn-claim-quest" data-qkey="${q.key}" ${canClaim ? '' : 'disabled'}>Nhận thưởng</button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            container.querySelectorAll('.btn-claim-quest').forEach(btn => {
+                btn.onclick = () => {
+                    claimQuestWithEffects(btn.dataset.qkey, btn, () => {
+                        saveLocalStats();
+                        persistScores();
+                        updateChestHomeUI();
+                        renderQuests();
+                    });
+                };
+            });
+            updateQuestBadge();
+        }
+
+        function updateQuestsUI() {
+            window.quizState = myStats;
+            renderQuests();
+            updateChestHomeUI();
+        }
+
+        const qDrawer = document.getElementById('quest-drawer');
+        const qOverlay = document.getElementById('quest-overlay');
+        function openQuestDrawer() {
+            window.quizState = myStats;
+            renderQuests();
+            qDrawer.classList.add('open');
+            qOverlay.classList.add('open');
+        }
+        function closeQuestDrawer() {
+            qDrawer.classList.remove('open');
+            qOverlay.classList.remove('open');
+        }
+        document.getElementById('btn-open-quests').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (qDrawer.classList.contains('open')) closeQuestDrawer();
+            else openQuestDrawer();
+        });
+        document.getElementById('btn-close-quests').addEventListener('click', closeQuestDrawer);
+        qOverlay.addEventListener('click', closeQuestDrawer);
+
+        function recordPlaySessionForQuests(answeredCount) {
+            if (answeredCount <= 0) return;
+            const today = todayStr();
+            if (myStats.lastPlayDate !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+                if (myStats.lastPlayDate === yStr) {
+                    myStats.dailyStreakDays = (myStats.dailyStreakDays || 0) + 1;
+                } else {
+                    myStats.dailyStreakDays = 1;
+                }
+                myStats.todayPlays10Q = 0;
+                myStats.lastPlayDate = today;
+            }
+            if (answeredCount >= 10) {
+                myStats.todayPlays10Q = (myStats.todayPlays10Q || 0) + 1;
+            }
+            saveLocalStats();
+            updateQuestsUI();
+        }
+
+        // ===== XỔ SỐ EXP TĂNG DẦN THEO TỈ LỆ % (20–70 SỐ, 60% NHANH / 40% CHẬM DẦN) =====
+        let expLotteryTimer = null;
+        let expLotteryRunId = 0;
+
+        function cancelExpLottery() {
+            expLotteryRunId++;
+            if (expLotteryTimer !== null) {
+                clearTimeout(expLotteryTimer);
+                expLotteryTimer = null;
+            }
+        }
+        window.addEventListener('beforeunload', cancelExpLottery);
+
+        function buildAscendingExpSequence(finalExp, minExp, maxExp) {
+            const target = Math.max(1, Math.round(finalExp));
+            const range = Math.max(1, maxExp - minExp);
+            const pct = Math.min(1, Math.max(0, (target - minExp) / range));
+            let totalSteps = Math.max(20, Math.min(70, 20 + Math.round(pct * 50)));
+
+            // Trường hợp biên: nếu finalExp < totalSteps thì giảm totalSteps xuống bằng finalExp
+            if (target < totalSteps) {
+                totalSteps = target;
+            }
+
+            if (totalSteps <= 1) return [target];
+
+            const seq = new Array(totalSteps);
+            let prev = 0;
+
+            for (let i = 0; i < totalSteps - 1; i++) {
+                const remaining = totalSteps - 1 - i; // số bước còn lại sau bước i
+                const minVal = i === 0 ? 1 : prev + 1;
+                const maxVal = target - remaining;
+
+                let val = minVal;
+                const slack = maxVal - minVal;
+                if (slack > 0) {
+                    const avgStep = slack / (remaining + 1);
+                    const maxJump = Math.min(slack, Math.max(1, Math.ceil(avgStep * 2)));
+                    val = minVal + Math.floor(Math.random() * (maxJump + 1));
+                }
+
+                seq[i] = val;
+                prev = val;
+            }
+
+            seq[totalSteps - 1] = target;
+            return seq;
+        }
+
+        function runWeightedExpLottery(numEl, finalExp, minExp, maxExp) {
+            cancelExpLottery();
+            const runId = expLotteryRunId;
+            const seq = buildAscendingExpSequence(finalExp, minExp, maxExp);
+            const totalSteps = seq.length;
+            const fastCutoff = Math.floor(totalSteps * 0.6);
+
+            return new Promise((resolve) => {
+                let idx = 0;
+
+                const tick = () => {
+                    if (runId !== expLotteryRunId) {
+                        resolve();
+                        return;
+                    }
+
+                    const val = seq[idx];
+                    numEl.textContent = `+${val} EXP`;
+
+                    if (idx >= totalSteps - 1) {
+                        expLotteryTimer = setTimeout(() => {
+                            expLotteryTimer = null;
+                            resolve();
+                        }, 180);
+                        return;
+                    }
+
+                    let stepDelay = 55;
+                    if (idx >= fastCutoff) {
+                        const slowCount = Math.max(1, (totalSteps - 1) - fastCutoff);
+                        const progress = (idx - fastCutoff + 1) / slowCount; // (0, 1]
+                        stepDelay = Math.round(55 + Math.pow(progress, 2.5) * 380);
+                    }
+
+                    idx++;
+                    expLotteryTimer = setTimeout(tick, stepDelay);
+                };
+
+                tick();
+            });
+        }
+
+        // ===== RƯƠNG THƯỞNG HẰNG TUẦN & RƯƠNG NHIỆM VỤ + MỞ NHANH =====
+        const CHEST_WEEK_STORAGE_KEY = 'root_quiz_last_chest_week';
+        let chestCountdownTimer = null;
+        let isChestOpening = false;
+        let quickOpenCount = 1;
+
+        const ROYAL_CHEST_SVG = `
+            <svg viewBox="0 0 170 148" width="176" height="154">
+                <g id="modal-chest-lid-group">
+                    <path d="M18 64 Q85 16 152 64 Z" fill="#b91c1c" stroke="#5c1313" stroke-width="4"/>
+                    <rect x="42" y="34" width="15" height="30" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+                    <rect x="113" y="34" width="15" height="30" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+                    <rect x="18" y="57" width="134" height="12" rx="4" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/>
+                    <path d="M68 44 L73 28 L85 38 L97 28 L102 44 Z" fill="#fde047" stroke="#78350f" stroke-width="2"/>
+                </g>
+                <rect x="20" y="64" width="130" height="70" rx="12" fill="#991b1b" stroke="#5c1313" stroke-width="4"/>
+                <rect x="42" y="64" width="15" height="70" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+                <rect x="113" y="64" width="15" height="70" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+                <polygon points="85,54 98,67 85,82 72,67" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/>
+                <polygon points="85,59 92,67 85,76 78,67" fill="#38bdf8"/>
+            </svg>`;
+
+        const QUEST_CHEST_SVG = `
+            <svg viewBox="0 0 170 148" width="176" height="154">
+                <g id="modal-chest-lid-group">
+                    <path d="M20 66 Q85 24 150 66 Z" fill="#0d9488" stroke="#134e4a" stroke-width="4"/>
+                    <rect x="46" y="38" width="12" height="28" fill="#34d399" stroke="#134e4a" stroke-width="1.5"/>
+                    <rect x="112" y="38" width="12" height="28" fill="#34d399" stroke="#134e4a" stroke-width="1.5"/>
+                    <rect x="20" y="60" width="130" height="10" rx="4" fill="#a7f3d0" stroke="#134e4a" stroke-width="2"/>
+                </g>
+                <rect x="22" y="66" width="126" height="66" rx="14" fill="#2e7d32" stroke="#14532d" stroke-width="4"/>
+                <rect x="46" y="66" width="12" height="66" fill="#0d9488" stroke="#134e4a" stroke-width="1.5"/>
+                <rect x="112" y="66" width="12" height="66" fill="#0d9488" stroke="#134e4a" stroke-width="1.5"/>
+                <polygon points="85,54 97,62 97,75 85,82 73,75 73,62" fill="#34d399" stroke="#134e4a" stroke-width="2.5"/>
+                <circle cx="85" cy="68" r="5" fill="#d9f99d"/>
+            </svg>`;
+
+        function getCurrentWeekKey(now = new Date()) {
+            const d = new Date(now);
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() - d.getDay());
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getNextSundayMidnight(now = new Date()) {
+            const d = new Date(now);
+            d.setHours(0, 0, 0, 0);
+            const daysUntilSunday = (7 - d.getDay()) || 7;
+            d.setDate(d.getDate() + daysUntilSunday);
+            return d;
+        }
+
+        function getExpRangeByRank(rank) {
+            if (rank === 1) return [200, 300];
+            if (rank >= 2 && rank <= 3) return [100, 200];
+            if (rank >= 4 && rank <= 10) return [50, 100];
+            return [10, 70];
+        }
+
+        function rollChestRarity() {
+            const r = Math.random() * 100;
+            let acc = 0;
+            for (const item of LOCAL_RARITIES) {
+                acc += item.chance;
+                if (r <= acc) return item;
+            }
+            return LOCAL_RARITIES[0];
+        }
+
+        function generateChestColorSequence(targetId) {
+            const c3 = targetId;
+            const c1 = Math.floor(Math.random() * (c3 + 1));
+            const c2 = c1 + Math.floor(Math.random() * (c3 - c1 + 1));
+            return [c1, c2, c3];
+        }
+
+        function syncQuickOpenControls() {
+            const avail = Math.max(0, myStats.questChests || 0);
+            const qBtnQuick = document.getElementById('btn-quick-open-quest');
+            const qBtnMult = document.getElementById('btn-quick-mult');
+            const qInput = document.getElementById('quick-mult-input');
+            const qSlider = document.getElementById('quick-mult-slider');
+            const qPopover = document.getElementById('quick-mult-popover');
+
+            if (avail <= 0) {
+                quickOpenCount = 1;
+                qBtnQuick.disabled = true;
+                qBtnMult.disabled = true;
+                qBtnMult.textContent = 'x1';
+                qPopover.classList.remove('open');
+                return;
+            }
+
+            quickOpenCount = Math.max(1, Math.min(avail, quickOpenCount));
+            qBtnQuick.disabled = false;
+            qBtnMult.disabled = false;
+            qBtnMult.textContent = `x${quickOpenCount}`;
+            qInput.max = avail;
+            qInput.value = quickOpenCount;
+            qSlider.max = avail;
+            qSlider.value = quickOpenCount;
+        }
+
+        function updateChestHomeUI() {
+            const btn = document.getElementById('btn-open-chest');
+            const statusEl = document.getElementById('chest-status');
+            if (btn && statusEl) {
+                clearInterval(chestCountdownTimer);
+                const currentWeekKey = getCurrentWeekKey();
+                const openedKey = lastChestWeekKey || localStorage.getItem(CHEST_WEEK_STORAGE_KEY) || '';
+
+                if (openedKey === currentWeekKey) {
+                    btn.disabled = true;
+                    btn.classList.remove('ready');
+                    statusEl.classList.add('locked');
+
+                    const tick = () => {
+                        const diff = Math.max(0, getNextSundayMidnight() - new Date());
+                        if (diff === 0) {
+                            lastChestWeekKey = '';
+                            localStorage.removeItem(CHEST_WEEK_STORAGE_KEY);
+                            updateChestHomeUI();
+                            return;
+                        }
+                        const days = Math.floor(diff / 86400000);
+                        const hrs = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                        const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                        const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                        statusEl.textContent = `Mở lại sau: ${days}d ${hrs}:${mins}:${secs}`;
+                    };
+                    tick();
+                    chestCountdownTimer = setInterval(tick, 1000);
+                } else {
+                    btn.disabled = false;
+                    btn.classList.add('ready');
+                    statusEl.classList.remove('locked');
+                    statusEl.textContent = 'Đã chuẩn bị, mở ngay!';
+                }
+            }
+
+            const qBtn = document.getElementById('btn-open-quest-chest');
+            const qBadge = document.getElementById('quest-chest-badge');
+            const qStatus = document.getElementById('quest-chest-status');
+            if (qBtn && qBadge && qStatus) {
+                qBadge.textContent = `x${myStats.questChests || 0}`;
+                if ((myStats.questChests || 0) > 0) {
+                    qBtn.disabled = false;
+                    qBtn.classList.add('ready');
+                    qStatus.classList.remove('locked');
+                    qStatus.textContent = '10 – 150 EXP / lượt';
+                } else {
+                    qBtn.disabled = true;
+                    qBtn.classList.remove('ready');
+                    qStatus.classList.add('locked');
+                    qStatus.textContent = 'Làm nhiệm vụ để nhận';
+                }
+            }
+            syncQuickOpenControls();
+        }
+
+        // Sự kiện nút chọn số lượng x1 -> Max
+        const qMultBtn = document.getElementById('btn-quick-mult');
+        const qMultPopover = document.getElementById('quick-mult-popover');
+        const qMultInput = document.getElementById('quick-mult-input');
+        const qMultSlider = document.getElementById('quick-mult-slider');
+
+        qMultBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (qMultBtn.disabled) return;
+            syncQuickOpenControls();
+            qMultPopover.classList.toggle('open');
+        });
+        document.addEventListener('click', (e) => {
+            if (!qMultPopover.contains(e.target) && e.target !== qMultBtn) {
+                qMultPopover.classList.remove('open');
+            }
+        });
+        document.getElementById('btn-mult-max').addEventListener('click', () => {
+            quickOpenCount = Math.max(1, myStats.questChests || 1);
+            syncQuickOpenControls();
+        });
+        qMultInput.addEventListener('input', () => {
+            const v = parseInt(qMultInput.value, 10) || 1;
+            quickOpenCount = Math.max(1, Math.min(Math.max(1, myStats.questChests || 1), v));
+            qMultSlider.value = quickOpenCount;
+            qMultBtn.textContent = `x${quickOpenCount}`;
+        });
+        qMultSlider.addEventListener('input', () => {
+            quickOpenCount = parseInt(qMultSlider.value, 10) || 1;
+            qMultInput.value = quickOpenCount;
+            qMultBtn.textContent = `x${quickOpenCount}`;
+        });
+
+        // Mở nhanh rương nhiệm vụ: cộng EXP & hiển thị popup kết quả ngay lập tức
+        document.getElementById('btn-quick-open-quest').addEventListener('click', async () => {
+            if (isChestOpening) return;
+            if (!currentUser) {
+                showNotice('Vui lòng đăng nhập tài khoản trước khi mở rương thưởng!', 'Chưa đăng nhập');
+                return;
+            }
+            const count = Math.min(myStats.questChests || 0, Math.max(1, quickOpenCount));
+            if (count <= 0) return;
+
+            qMultPopover.classList.remove('open');
+            myStats.questChests -= count;
+            saveLocalStats();
+            updateChestHomeUI();
+
+            let totalExp = 0;
+            const breakdown = [];
+            for (let i = 0; i < count; i++) {
+                const r = rollChestRarity();
+                const pct = r.pctMin + Math.random() * (r.pctMax - r.pctMin);
+                const exp = Math.round(10 + (150 - 10) * pct);
+                totalExp += exp;
+                breakdown.push(`${exp} (${r.name})`);
+            }
+
+            try {
+                await setDoc(doc(db, "quiz-scores", currentUser.uid), {
+                    uid: currentUser.uid,
+                    questChests: myStats.questChests,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                await addUserExp(currentUser.uid, `Mở nhanh ${count} Rương Nhiệm Vụ`, totalExp);
+            } catch (err) {
+                console.warn('Lỗi mở nhanh rương:', err);
+            }
+
+            showNotice(
+                `Bạn đã mở nhanh ${count} Rương Nhiệm Vụ và nhận được +${totalExp} EXP!\nChi tiết: ${breakdown.join(', ')}`,
+                'Mở nhanh thành công!'
+            );
+        });
+
+        // Mở rương có hoạt cảnh: CHỈ hiện thông báo EXP sau khi hoàn tất hoạt cảnh mở rương
+        async function openChestFlow(type) {
+            if (isChestOpening) return;
+            if (!currentUser) {
+                showNotice('Vui lòng đăng nhập tài khoản trước khi mở rương thưởng!', 'Chưa đăng nhập');
+                return;
+            }
+
+            let minExp = 10, maxExp = 150;
+            let expReason = "Rương thưởng Quiz hằng tuần";
+
+            if (type === 'royal') {
+                const currentWeekKey = getCurrentWeekKey();
+                if (lastChestWeekKey === currentWeekKey || localStorage.getItem(CHEST_WEEK_STORAGE_KEY) === currentWeekKey) {
+                    updateChestHomeUI();
+                    return;
+                }
+                let rankForReward = myCurrentRank;
+                if (lbRowsCache.length > 0) {
+                    const idx = lbRowsCache.findIndex(r => r.uid === currentUser.uid);
+                    rankForReward = idx >= 0 ? idx + 1 : 999;
+                }
+                [minExp, maxExp] = getExpRangeByRank(rankForReward);
+                lastChestWeekKey = currentWeekKey;
+                localStorage.setItem(CHEST_WEEK_STORAGE_KEY, currentWeekKey);
+            } else {
+                if ((myStats.questChests || 0) <= 0) return;
+                myStats.questChests -= 1;
+                saveLocalStats();
+                minExp = 10;
+                maxExp = 150;
+                expReason = "Rương Nhiệm Vụ Quiz";
+            }
+
+            isChestOpening = true;
+            updateChestHomeUI();
+
+            const rarity = rollChestRarity();
+            const pct = rarity.pctMin + Math.random() * (rarity.pctMax - rarity.pctMin);
+            const finalExp = Math.round(minExp + (maxExp - minExp) * pct);
+            const seq = generateChestColorSequence(rarity.id);
+
+            // Chạy song song hoạt cảnh trước, cộng EXP sau khi hết hiệu ứng để popup thông báo không bật lên sớm
+            const modal = document.getElementById('chest-modal');
+            const chestBox = document.getElementById('modal-chest-box');
+            const chestInner = document.getElementById('modal-chest-inner');
+            const beamCenter = document.getElementById('beam-center');
+            const beamLeft = document.getElementById('beam-left');
+            const beamRight = document.getElementById('beam-right');
+            const aura = document.getElementById('chest-aura-glow');
+            const burst = document.getElementById('chest-burst-flash');
+            const resultWrap = document.getElementById('exp-result-wrap');
+            const numEl = document.getElementById('exp-lottery-number');
+            const labelEl = document.getElementById('exp-rarity-label');
+            const btnClose = document.getElementById('btn-close-chest-modal');
+
+            chestInner.innerHTML = type === 'royal' ? ROYAL_CHEST_SVG : QUEST_CHEST_SVG;
+            chestBox.className = '';
+            chestInner.className = '';
+            [beamCenter, beamLeft, beamRight, aura].forEach(el => {
+                el.classList.remove('on');
+                el.style.background = '';
+            });
+            resultWrap.classList.remove('show');
+            btnClose.classList.remove('show');
+            numEl.textContent = '+0 EXP';
+            labelEl.textContent = '';
+            modal.classList.add('active');
+
+            await delayMs(40);
+            chestBox.classList.add('pos-bottom');
+            await delayMs(580);
+
+            const positions = ['pos-bottom', 'pos-mid-low', 'pos-center'];
+            const beams = [beamCenter, beamLeft, beamRight];
+
+            for (let i = 0; i < 3; i++) {
+                const cObj = LOCAL_RARITIES[seq[i]];
+
+                for (let prev = 0; prev < i; prev++) {
+                    const origColor = LOCAL_RARITIES[seq[prev]].color;
+                    if (seq[i] > seq[prev]) {
+                        beams[prev].style.background = `linear-gradient(to top, ${origColor} 0%, ${origColor} 15%, ${cObj.color} 15%, ${cObj.color} 85%, transparent 100%)`;
+                    }
+                }
+
+                beams[i].style.background = `linear-gradient(to top, ${cObj.color}, transparent 85%)`;
+                beams[i].classList.add('on');
+                aura.style.background = cObj.color;
+                aura.classList.add('on');
+
+                chestInner.className = '';
+                void chestInner.offsetWidth;
+                chestInner.classList.add(`shake-lv-${cObj.id}`);
+                await delayMs(500);
+
+                chestBox.className = positions[i];
+                if (i < 2) await delayMs(cObj.delayMs);
+            }
+
+            chestBox.classList.add('opened');
+            burst.style.background = rarity.color;
+            burst.style.opacity = '0.78';
+            setTimeout(() => { burst.style.opacity = '0'; }, 380);
+
+            resultWrap.classList.add('show');
+            labelEl.style.color = rarity.color;
+            labelEl.textContent = `Độ hiếm: ${rarity.name}`;
+
+            // Chạy xổ số 5-30 số, chậm dần ở 5 số cuối
+            await runWeightedExpLottery(numEl, finalExp, minExp, maxExp);
+            labelEl.textContent = `Độ hiếm: ${rarity.name} • +${finalExp} EXP`;
+            btnClose.classList.add('show');
+
+            // Lưu & cộng EXP sau khi đã xong hiệu ứng mở rương
+            try {
+                const payload = {
+                    uid: currentUser.uid,
+                    questChests: myStats.questChests,
+                    updatedAt: serverTimestamp()
+                };
+                if (type === 'royal') payload.lastChestWeekKey = lastChestWeekKey;
+                await setDoc(doc(db, "quiz-scores", currentUser.uid), payload, { merge: true });
+                await addUserExp(currentUser.uid, expReason, finalExp);
+            } catch (err) {
+                console.warn('Lỗi cộng EXP mở rương:', err);
+            }
+
+            isChestOpening = false;
+        }
+
+        document.getElementById('btn-open-chest').onclick = () => openChestFlow('royal');
+        document.getElementById('btn-open-quest-chest').onclick = () => openChestFlow('quest');
+        document.getElementById('btn-close-chest-modal').onclick = () => {
+            cancelExpLottery();
+            document.getElementById('chest-modal').classList.remove('active');
+            updateChestHomeUI();
+        };
+
+        // ===== POPUP LỊCH SỬ LẦN CHƠI GẦN NHẤT =====
+        function renderHistoryModal() {
+            const summaryEl = document.getElementById('history-summary');
+            const bodyEl = document.getElementById('history-list-body');
+            if (!lastHistory || lastHistory.length === 0) {
+                summaryEl.textContent = 'Chưa có lịch sử chơi gần đây.';
+                bodyEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--qz-muted);">Hãy chơi một lượt để xem lại các câu bạn vừa trả lời nhé!</div>`;
+                return;
+            }
+            const correctCount = lastHistory.filter(h => h.isCorrect).length;
+            summaryEl.textContent = `Đúng ${correctCount} / ${lastHistory.length} câu trong lần chơi gần nhất`;
+            bodyEl.innerHTML = lastHistory.map((h, i) => `
+                <div class="qa-item-card ${h.isCorrect ? 'is-correct' : 'is-wrong'}">
+                    ${h.isCorrect ? '' : '<span class="qa-wrong-x" title="Trả lời sai">✕</span>'}
+                    <div class="qa-item-meta">
+                        <span>Câu ${i + 1}</span>
+                        <span class="qa-faction-tag">${h.faction || 'Chung'}</span>
+                    </div>
+                    <div class="qa-question-text">${h.question}</div>
+                    <div class="qa-answer-line">
+                        <span style="color:${h.isCorrect ? 'var(--qz-green)' : 'var(--qz-red)'};">
+                            Bạn chọn: ${h.chosenLabel}
+                        </span>
+                        <span style="color:var(--qz-green);">
+                            Đáp án đúng: ${h.correctLabel}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('btn-open-history').onclick = () => {
+            renderHistoryModal();
+            document.getElementById('history-modal').classList.add('show');
+        };
+        document.getElementById('btn-close-history').onclick = () => {
+            document.getElementById('history-modal').classList.remove('show');
+        };
+
+        // ===== POPUP TOÀN BỘ CÂU HỎI & ĐÁP ÁN =====
+        function populateAllQuestionsFilter() {
+            const sel = document.getElementById('all-q-faction');
+            const names = Object.keys(questionBanks);
+            sel.innerHTML = `<option value="ALL">Tất cả phe (${names.reduce((s, k) => s + questionBanks[k].length, 0)} câu)</option>` +
+                names.map(n => `<option value="${n}">${n} (${questionBanks[n].length})</option>`).join('');
+        }
+
+        function renderAllQuestionsModal() {
+            const kw = (document.getElementById('all-q-search').value || '').trim().toLowerCase();
+            const fFilter = document.getElementById('all-q-faction').value;
+            const bodyEl = document.getElementById('all-questions-list-body');
+
+            const items = [];
+            Object.keys(questionBanks).forEach(k => {
+                if (fFilter !== 'ALL' && k !== fFilter) return;
+                questionBanks[k].forEach(q => {
+                    if (!kw || q.question.toLowerCase().includes(kw) || (q.faction || k).toLowerCase().includes(kw)) {
+                        items.push({ ...q, faction: q.faction || k });
+                    }
+                });
+            });
+
+            if (items.length === 0) {
+                bodyEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--qz-muted);">Không tìm thấy câu hỏi phù hợp.</div>`;
+                return;
+            }
+
+            bodyEl.innerHTML = items.map((q, i) => {
+                const ansLabel = q.correct === 'right' ? q.rightLabel : q.leftLabel;
+                return `
+                    <div class="qa-item-card is-correct">
+                        <div class="qa-item-meta">
+                            <span>#${i + 1}</span>
+                            <span class="qa-faction-tag">${q.faction}</span>
+                        </div>
+                        <div class="qa-question-text">${q.question}</div>
+                        <div class="qa-answer-line">
+                            <span style="color:var(--qz-green);">Đáp án: ${ansLabel}</span>
+                            <span style="color:var(--qz-muted);font-weight:600;">(${q.rightLabel} / ${q.leftLabel})</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('btn-open-all-questions').onclick = () => {
+            populateAllQuestionsFilter();
+            renderAllQuestionsModal();
+            document.getElementById('all-questions-modal').classList.add('show');
+        };
+        document.getElementById('btn-close-all-questions').onclick = () => {
+            document.getElementById('all-questions-modal').classList.remove('show');
+        };
+        document.getElementById('all-q-search').addEventListener('input', renderAllQuestionsModal);
+        document.getElementById('all-q-faction').addEventListener('change', renderAllQuestionsModal);
 
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
@@ -1776,10 +3400,32 @@
                         myStats.bestStreak = Math.max(myStats.bestStreak, Number(d.bestStreak || 0));
                         myStats.totalCorrect = Math.max(myStats.totalCorrect, Number(d.totalCorrect || 0));
                         myStats.totalAnswered = Math.max(myStats.totalAnswered, Number(d.totalAnswered || 0));
+                        if (typeof d.dailyStreakDays === 'number') myStats.dailyStreakDays = Math.max(myStats.dailyStreakDays, d.dailyStreakDays);
+                        if (d.lastPlayDate) myStats.lastPlayDate = d.lastPlayDate;
+                        if (typeof d.todayPlays10Q === 'number' && d.lastPlayDate === todayStr()) {
+                            myStats.todayPlays10Q = Math.max(myStats.todayPlays10Q, d.todayPlays10Q);
+                        }
+                        if (d.questLevels) {
+                            myStats.questLevels = {
+                                streak: Math.max(myStats.questLevels.streak || 0, d.questLevels.streak || 0),
+                                daily: Math.max(myStats.questLevels.daily || 0, d.questLevels.daily || 0),
+                                plays: Math.max(myStats.questLevels.plays || 0, d.questLevels.plays || 0)
+                            };
+                        }
+                        if (typeof d.questChests === 'number') {
+                            myStats.questChests = Math.max(myStats.questChests, d.questChests);
+                        }
+                        if (d.lastChestWeekKey) {
+                            lastChestWeekKey = d.lastChestWeekKey;
+                            localStorage.setItem(CHEST_WEEK_STORAGE_KEY, d.lastChestWeekKey);
+                        }
+                        window.quizState = myStats;
                         renderMyStats();
+                        updateQuestsUI();
                     }
                 } catch (e) { }
             }
+            updateChestHomeUI();
             loadLeaderboard();
         });
 
@@ -1789,13 +3435,13 @@
             const targetSheetName = wb.Sheets['Sheet1'] ? 'Sheet1' : wb.SheetNames[0];
             const rows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { header: 1, defval: "" });
             rows.forEach((r, idx) => {
-                if (idx === 0) return; // Bỏ qua dòng tiêu đề
-                const factionName = (r[0] || "Chung").toString().trim();      // Cột A: Tên phe
-                const qText = (r[1] || "").toString().trim();                  // Cột B: Câu hỏi
+                if (idx === 0) return;
+                const factionName = (r[0] || "Chung").toString().trim();
+                const qText = (r[1] || "").toString().trim();
                 if (!qText) return;
-                const rightLabel = (r[2] || "Đúng").toString().trim();         // Cột C: dạng trả lời (phải)
-                const leftLabel = (r[3] || "Sai").toString().trim();           // Cột D: Unnamed: 3 (trái)
-                const ansRaw = (r[4] || "").toString().trim().toLowerCase();   // Cột E: câu trả lời chính xác
+                const rightLabel = (r[2] || "Đúng").toString().trim();
+                const leftLabel = (r[3] || "Sai").toString().trim();
+                const ansRaw = (r[4] || "").toString().trim().toLowerCase();
 
                 const rightLow = rightLabel.toLowerCase();
                 const leftLow = leftLabel.toLowerCase();
@@ -1863,6 +3509,8 @@
         });
 
         tryLoadDefaultExcel();
+        updateChestHomeUI();
+        updateQuestsUI();
 
         // ===== NÚT CÀI ĐẶT & BẢNG TRƯỢT MỞ =====
         const settingsBtn = document.getElementById('btn-toggle-settings');
@@ -1916,7 +3564,7 @@
             };
         });
 
-        // ===== POPUP BẢNG XẾP HẠNG (BẤM ĐỂ XOAY VÒNG 3 MỤC) =====
+        // ===== POPUP BẢNG XẾP HẠNG =====
         document.getElementById('btn-open-lb').onclick = () => {
             document.getElementById('lb-modal').classList.add('show');
             loadLeaderboard();
@@ -1978,7 +3626,7 @@
             if (streak > prevVal || tier > lastStreakTier) {
                 w.classList.remove('tier-pop');
                 c.classList.remove('count-pop');
-                void w.offsetWidth; // trigger reflow
+                void w.offsetWidth;
                 w.classList.add('tier-pop');
                 c.classList.add('count-pop');
             }
@@ -2103,12 +3751,16 @@
             lastStreakTier = 1;
             sessionBestStreak = 0;
             sessionAnswered = 0;
+            sessionHistory = [];
             isPaused = false;
             isTransitioning = true;
 
             document.getElementById('arena-score').textContent = '0';
             updateStreakUI();
             document.getElementById('quiz-arena').classList.add('active');
+            const questBtn = document.getElementById('btn-open-quests');
+            if (questBtn) questBtn.style.display = 'none';
+            if (typeof closeQuestDrawer === 'function') closeQuestDrawer();
             document.getElementById('card-question').textContent = 'Chuẩn bị...';
             document.getElementById('card-faction').textContent = orderMode === 'random' ? 'Ngẫu nhiên' : (scopeMode === 'faction' ? selectFaction.value : 'Theo thứ tự');
 
@@ -2151,11 +3803,16 @@
                 isPaused = false;
                 pauseModal.classList.remove('show');
                 document.getElementById('quiz-arena').classList.remove('active');
+                const questBtn = document.getElementById('btn-open-quests');
+                if (questBtn) questBtn.style.display = 'flex';
+                if (typeof closeQuestDrawer === 'function') closeQuestDrawer();
                 resetQuitButton();
+                saveLastHistory();
                 if (orderMode === 'random') {
                     myStats.bestScore = Math.max(myStats.bestScore, sessionScore);
                     myStats.bestStreak = Math.max(myStats.bestStreak, sessionBestStreak, streak);
                 }
+                recordPlaySessionForQuests(sessionAnswered);
                 await persistScores();
                 renderMyStats();
                 await loadLeaderboard();
@@ -2201,6 +3858,14 @@
             sessionAnswered++;
             myStats.totalAnswered++;
 
+            sessionHistory.push({
+                question: q.question,
+                faction: q.faction || 'Chung',
+                chosenLabel: choice === 'timeout' ? 'Hết giờ' : (choice === 'right' ? q.rightLabel : q.leftLabel),
+                correctLabel: q.correct === 'right' ? q.rightLabel : q.leftLabel,
+                isCorrect
+            });
+
             if (isCorrect) {
                 const earned = calcScoreForTime(timeLeft);
                 sessionScore = Math.round((sessionScore + earned) * 10) / 10;
@@ -2219,15 +3884,15 @@
             }
             saveLocalStats();
             renderMyStats();
+            updateQuestsUI();
 
             document.getElementById('arena-score').textContent = sessionScore;
             updateStreakUI();
 
-            // Hiệu ứng khi trả lời sai / hết giờ
             const card = document.getElementById('flashcard');
             card.querySelectorAll('.wrong-feedback-badge').forEach(el => el.remove());
             card.classList.remove('wrong-shake');
-            let delayMs = 220;
+            let delayMsNext = 220;
 
             if (!isCorrect) {
                 const badge = document.createElement('div');
@@ -2236,7 +3901,7 @@
                 card.appendChild(badge);
                 void card.offsetWidth;
                 card.classList.add('wrong-shake');
-                delayMs = 420;
+                delayMsNext = 420;
             } else {
                 card.style.opacity = '0';
                 card.style.transform = choice === 'right' ? 'translateX(120px) rotate(8deg)' : (choice === 'left' ? 'translateX(-120px) rotate(-8deg)' : 'scale(0.92)');
@@ -2251,7 +3916,11 @@
                     renderCurrentQuestion();
                 } else {
                     document.getElementById('quiz-arena').classList.remove('active');
+                    const questBtn = document.getElementById('btn-open-quests');
+                    if (questBtn) questBtn.style.display = 'flex';
                     isTransitioning = false;
+                    saveLastHistory();
+                    recordPlaySessionForQuests(sessionAnswered);
                     await persistScores();
                     await loadLeaderboard();
                     showNotice(
@@ -2259,10 +3928,10 @@
                         "Hoàn thành thử thách!"
                     );
                 }
-            }, delayMs);
+            }, delayMsNext);
         }
 
-        // ===== XỬ LÝ VUỐT FLASHCARD (Pointer Events thống nhất) =====
+        // ===== XỬ LÝ VUỐT FLASHCARD =====
         const cardEl = document.getElementById('flashcard');
         let isDragging = false;
         let startX = 0;
@@ -2316,6 +3985,11 @@
                     bestStreak: myStats.bestStreak,
                     totalCorrect: myStats.totalCorrect,
                     totalAnswered: myStats.totalAnswered,
+                    dailyStreakDays: myStats.dailyStreakDays,
+                    lastPlayDate: myStats.lastPlayDate,
+                    todayPlays10Q: myStats.todayPlays10Q,
+                    questLevels: myStats.questLevels,
+                    questChests: myStats.questChests,
                     updatedAt: serverTimestamp()
                 }, { merge: true });
             } catch (e) {
@@ -2359,8 +4033,12 @@
                 lbRowsCache = [];
                 snap.forEach(d => lbRowsCache.push(d.data()));
                 let myRank = '#-';
+                myCurrentRank = 999;
                 lbRowsCache.forEach((r, i) => {
-                    if (currentUser && r.uid === currentUser.uid) myRank = `#${i + 1}`;
+                    if (currentUser && r.uid === currentUser.uid) {
+                        myRank = `#${i + 1}`;
+                        myCurrentRank = i + 1;
+                    }
                 });
                 renderMyStats(myRank);
                 renderLeaderboardUI();

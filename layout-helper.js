@@ -44,11 +44,140 @@ function setupGlobalLayout() {
             .header-nav .nav-item:hover::after { width: 100%; }
             .header-nav .nav-item:hover { color: #d35400 !important; }
 
+            /* --- NÚT 3 GẠCH & ANIMATION NGÔI SAO 4 CÁNH (NHANH, GỌN, 2 CHIỀU) --- */
             .menu-btn {
-                background: none; border: none; cursor: pointer; padding: 10px;
-                display: flex; flex-direction: column; gap: 5px; position: relative; z-index: 10000;
+                background: none; border: none; cursor: pointer;
+                width: 44px; height: 44px; padding: 0;
+                display: flex; flex-direction: column;
+                justify-content: center; align-items: center;
+                gap: 5px; position: relative; z-index: 10000;
+                overflow: visible !important;
             }
-            .menu-btn span { width: 25px; height: 3px; background: #4a6741; border-radius: 2px; transition: 0.3s; }
+            .menu-btn span {
+                display: block;
+                width: 24px; height: 3px;
+                background: #4a6741; border-radius: 2px;
+                position: relative;
+                transform-origin: center center;
+            }
+            .menu-btn .menu-diamond-icon {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+                opacity: 0;
+                transform: scale(0);
+            }
+            .menu-btn .menu-diamond-icon svg {
+                width: 26px;
+                height: 26px;
+                overflow: visible;
+                filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+            }
+            .menu-btn .menu-diamond-icon .d-wing {
+                transform-origin: 12px 12px;
+            }
+
+            /* === MỞ SIDEBAR (NHANH ~0.42s): 3 gạch gom vào -> sao 4 cánh hiện to dần === */
+            .menu-btn.is-open span:nth-child(1) {
+                animation: barOrbitIn1 0.28s cubic-bezier(0.36, 0, 0.2, 1) forwards;
+            }
+            .menu-btn.is-open span:nth-child(2) {
+                animation: barOrbitIn2 0.28s cubic-bezier(0.36, 0, 0.2, 1) 0.03s forwards;
+            }
+            .menu-btn.is-open span:nth-child(3) {
+                animation: barOrbitIn3 0.28s cubic-bezier(0.36, 0, 0.2, 1) 0.06s forwards;
+            }
+            .menu-btn.is-open .menu-diamond-icon {
+                animation: diamondGrowIn 0.2s cubic-bezier(0.22, 1.35, 0.36, 1) 0.24s forwards;
+            }
+
+            @keyframes barOrbitIn1 {
+                0%   { transform: translate(0, 0) rotate(0deg) scaleX(1); opacity: 1; }
+                30%  { transform: translate(12px, -10px) rotate(90deg) scaleX(0.6); opacity: 0.95; }
+                70%  { transform: translate(-10px, -6px) rotate(220deg) scaleX(0.4); opacity: 0.85; }
+                100% { transform: translate(0, 8px) rotate(360deg) scaleX(0); opacity: 0; }
+            }
+            @keyframes barOrbitIn2 {
+                0%   { transform: translate(0, 0) rotate(0deg) scaleX(1); opacity: 1; }
+                30%  { transform: translate(14px, 10px) rotate(-90deg) scaleX(0.6); opacity: 0.95; }
+                70%  { transform: translate(-10px, 6px) rotate(-220deg) scaleX(0.4); opacity: 0.85; }
+                100% { transform: translate(0, 0) rotate(-360deg) scaleX(0); opacity: 0; }
+            }
+            @keyframes barOrbitIn3 {
+                0%   { transform: translate(0, 0) rotate(0deg) scaleX(1); opacity: 1; }
+                30%  { transform: translate(12px, -8px) rotate(90deg) scaleX(0.6); opacity: 0.95; }
+                70%  { transform: translate(-10px, -8px) rotate(220deg) scaleX(0.4); opacity: 0.85; }
+                100% { transform: translate(0, -8px) rotate(360deg) scaleX(0); opacity: 0; }
+            }
+            @keyframes diamondGrowIn {
+                0%   { opacity: 0; transform: scale(0) rotate(-40deg); }
+                70%  { opacity: 1; transform: scale(1.12) rotate(5deg); }
+                100% { opacity: 1; transform: scale(1) rotate(0deg); }
+            }
+
+            /* === ĐÓNG SIDEBAR (NHANH ~0.34s): sao 4 cánh tách cánh -> chuyển lại 3 gạch === */
+            .menu-btn.is-closing .menu-diamond-icon {
+                opacity: 1;
+                transform: scale(1);
+                animation: diamondFadeOut 0.22s ease forwards;
+            }
+            .menu-btn.is-closing .d-wing-top {
+                animation: wingSplitTop 0.22s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+            }
+            .menu-btn.is-closing .d-wing-right {
+                animation: wingSplitRight 0.22s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+            }
+            .menu-btn.is-closing .d-wing-bottom {
+                animation: wingSplitBottom 0.22s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+            }
+            .menu-btn.is-closing .d-wing-left {
+                animation: wingSplitLeft 0.22s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+            }
+            .menu-btn.is-closing span:nth-child(1) {
+                animation: barReform1 0.22s cubic-bezier(0.22, 1.25, 0.36, 1) 0.08s both;
+            }
+            .menu-btn.is-closing span:nth-child(2) {
+                animation: barReform2 0.22s cubic-bezier(0.22, 1.25, 0.36, 1) 0.11s both;
+            }
+            .menu-btn.is-closing span:nth-child(3) {
+                animation: barReform3 0.22s cubic-bezier(0.22, 1.25, 0.36, 1) 0.14s both;
+            }
+
+            @keyframes diamondFadeOut {
+                0%   { opacity: 1; transform: scale(1); }
+                100% { opacity: 0; transform: scale(0.75); }
+            }
+            @keyframes wingSplitTop {
+                0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+                100% { transform: translate(0, -10px) scaleX(2) scaleY(0.35); opacity: 0; }
+            }
+            @keyframes wingSplitRight {
+                0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+                100% { transform: translate(8px, 0) rotate(90deg) scaleX(1.5) scaleY(0.3); opacity: 0; }
+            }
+            @keyframes wingSplitBottom {
+                0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+                100% { transform: translate(0, 10px) scaleX(2) scaleY(0.35); opacity: 0; }
+            }
+            @keyframes wingSplitLeft {
+                0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+                100% { transform: translate(-8px, 0) rotate(-90deg) scaleX(1.5) scaleY(0.3); opacity: 0; }
+            }
+            @keyframes barReform1 {
+                0%   { transform: translateY(-6px) scaleX(0.25); opacity: 0; }
+                100% { transform: translateY(0) scaleX(1); opacity: 1; }
+            }
+            @keyframes barReform2 {
+                0%   { transform: scaleX(0.2); opacity: 0; }
+                100% { transform: scaleX(1); opacity: 1; }
+            }
+            @keyframes barReform3 {
+                0%   { transform: translateY(6px) scaleX(0.25); opacity: 0; }
+                100% { transform: translateY(0) scaleX(1); opacity: 1; }
+            }
 
             .settings-btn {
                 background: none; border: none; cursor: pointer; font-size: 18px; color: #4a6741;
@@ -56,6 +185,102 @@ function setupGlobalLayout() {
                 text-decoration: none; transition: 0.3s;
             }
             .settings-btn:hover { transform: rotate(45deg) scale(1.1); color: #d35400; }
+
+            /* --- BỐ CỤC THANH BÊN (SIDEBAR): ẨN HOÀN TOÀN MẶC ĐỊNH + ANIMATION TRƯỢT MƯỢT --- */
+            .left-sidebar {
+                position: fixed !important;
+                top: 70px !important;
+                left: 0 !important;
+                height: calc(100vh - 70px) !important;
+                height: calc(100dvh - 70px) !important;
+                max-height: calc(100dvh - 70px) !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+                z-index: 9998 !important;
+                /* Ẩn hoàn toàn khi chưa mở */
+                transform: translateX(-105%) !important;
+                opacity: 0 !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                            opacity 0.22s ease,
+                            visibility 0s linear 0.28s !important;
+            }
+            .left-sidebar.open {
+                transform: translateX(0) !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+                transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                            opacity 0.22s ease,
+                            visibility 0s linear 0s !important;
+            }
+            #sidebar-overlay {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+            }
+            #sidebar-overlay.active {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transition: opacity 0.25s ease, visibility 0s linear 0s;
+            }
+            .left-sidebar .sidebar-nav {
+                flex: 1 1 auto !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                -webkit-overflow-scrolling: touch;
+                margin: 0 !important;
+                padding: 10px 0 24px 0 !important;
+                list-style: none !important;
+                box-sizing: border-box !important;
+            }
+            .left-sidebar .sidebar-nav > li {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .left-sidebar .sidebar-nav > li > a,
+            .left-sidebar .sidebar-nav .submenu-header {
+                padding: 10px 16px !important;
+                line-height: 1.35 !important;
+                display: flex !important;
+                align-items: center !important;
+                gap: 8px !important;
+                box-sizing: border-box !important;
+            }
+            .left-sidebar .sidebar-nav .submenu-header {
+                justify-content: space-between !important;
+            }
+            .left-sidebar .sidebar-nav .submenu-header .submenu-label {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .left-sidebar .sidebar-nav .submenu {
+                margin: 0 !important;
+                padding: 0 !important;
+                list-style: none !important;
+            }
+            .left-sidebar .sidebar-nav .submenu li a {
+                padding: 8px 16px 8px 34px !important;
+                line-height: 1.3 !important;
+                display: block !important;
+                box-sizing: border-box !important;
+            }
+            .left-sidebar .sidebar-nav::-webkit-scrollbar {
+                width: 5px;
+            }
+            .left-sidebar .sidebar-nav::-webkit-scrollbar-thumb {
+                background: rgba(127, 140, 141, 0.35);
+                border-radius: 4px;
+            }
+            .left-sidebar .sidebar-nav::-webkit-scrollbar-track {
+                background: transparent;
+            }
 
             /* --- HỆ THỐNG THÔNG BÁO (NOTIFICATION BELL & DROPDOWN) --- */
             .notif-wrapper {
@@ -173,6 +398,9 @@ function setupGlobalLayout() {
                 position: relative;
                 overflow: hidden;
                 transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+            }
+            body.btn-fx-enabled .menu-btn {
+                overflow: visible !important;
             }
             body.btn-fx-enabled button:active,
             body.btn-fx-enabled .btn-channel:active,
@@ -405,7 +633,7 @@ function setupGlobalLayout() {
             }
 
             body.dark-theme .left-sidebar, body.dark-theme #search-bar-container { background: #1a252f !important; color: #ecf0f1 !important; border-right: 1px solid #34495e; }
-            body.dark-theme .sidebar-header, body.dark-theme .submenu { background: #121b16 !important; border-bottom-color: #2c3e50 !important; }
+            body.dark-theme .submenu { background: #121b16 !important; }
             body.dark-theme .sidebar-nav a, body.dark-theme .submenu-header { color: #ecf0f1 !important; }
             body.dark-theme .sidebar-nav a:hover, body.dark-theme .submenu-header:hover { background: #2c3e50 !important; color: #f1c40f !important; }
 
@@ -441,6 +669,14 @@ function setupGlobalLayout() {
             <div class="header-left">
                 <button class="menu-btn" onclick="window.toggleSidebarMenu()" aria-label="Menu">
                     <span></span><span></span><span></span>
+                    <div class="menu-diamond-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path class="d-wing d-wing-top" d="M9.2 9.2 L12 2 L14.8 9.2" />
+                            <path class="d-wing d-wing-right" d="M14.8 9.2 L22 12 L14.8 14.8" />
+                            <path class="d-wing d-wing-bottom" d="M14.8 14.8 L12 22 L9.2 14.8" />
+                            <path class="d-wing d-wing-left" d="M9.2 14.8 L2 12 L9.2 9.2" />
+                        </svg>
+                    </div>
                 </button>
             </div>
             <div class="header-center">
@@ -486,27 +722,28 @@ function setupGlobalLayout() {
 
     const sidebarEl = document.getElementById('left-sidebar');
     if (sidebarEl) {
+        // Đảm bảo luôn ẩn hoàn toàn khi mới tải trang
+        sidebarEl.classList.remove('open');
+        const overlayInit = document.getElementById('sidebar-overlay');
+        if (overlayInit) overlayInit.classList.remove('active');
+
         sidebarEl.innerHTML = `
-            <div class="sidebar-header">
-                <span class="sidebar-title">MENU</span>
-                <button class="close-sidebar" onclick="window.toggleSidebarMenu()">&times;</button>
-            </div>
             <ul class="sidebar-nav">
                 <li><a href="index.html">🏠 Trang chủ</a></li>
                 <li><a href="tong-hop-phe.html">🐾 Tổng hợp phe</a></li>
                 <li><a href="san-pham.html">🛒 Mua sắm</a></li>
                 <li><a href="set-keo.html" style="color:#d35400; font-weight:bold;">🤝 Tìm người chơi (Set Kèo)</a></li>
                 <li class="has-submenu">
-                    <div class="submenu-header" onclick="window.toggleSubmenu(this)">🎲 Công cụ Boardgame <span class="arrow">▼</span></div>
+                    <div class="submenu-header" onclick="window.toggleSubmenu(this)"><span class="submenu-label">🎲 Công cụ Boardgame</span> <span class="arrow">▼</span></div>
                     <ul class="submenu">
                         <li><a href="cong-cu.html?tab=dice">· Đổ xúc xắc</a></li>
                         <li><a href="cong-cu.html?tab=first">· Chọn người đi đầu</a></li>
                         <li><a href="setup.html">· Setup bàn chơi</a></li>
                     </ul>
                 </li>
-                <li><a href="quiz.html">Câu hói</a></li>
+                <li><a href="quiz.html">❓ Quiz về FAQ</a></li>
                 <li class="has-submenu">
-                    <div class="submenu-header" onclick="window.toggleSubmenu(this)">📜 Luật chơi <span class="arrow">▼</span></div>
+                    <div class="submenu-header" onclick="window.toggleSubmenu(this)"><span class="submenu-label">📜 Luật chơi</span> <span class="arrow">▼</span></div>
                     <ul class="submenu">
                         <li><a href="luat-choi-root.html">· Luật chơi ROOT</a></li>
                         <li><a href="luat-choi-fort.html">· Luật chơi Fort</a></li>
@@ -517,7 +754,7 @@ function setupGlobalLayout() {
                 <li><a href="vong-quay.html">🎡 Vòng quay may mắn</a></li>
                 <li><a href="cai-dat.html">⚙️ Cài đặt chung</a></li>
                 <li><a href="ung-ho.html">🎁 Donate</a></li>
-                <li style="margin-top:20px; border-top:1px dashed #ccc; padding-top:15px;">
+                <li style="margin-top:12px; border-top:1px dashed #ccc; padding-top:8px;">
                     <a href="dang-nhap.html" id="nav-auth-btn" style="color:#4a6741; font-weight:bold;"><i class="fas fa-user-circle"></i> Đăng nhập</a>
                 </li>
             </ul>
@@ -558,19 +795,62 @@ function setupGlobalLayout() {
         `;
     }
 
-    // 3. CẬP NHẬT GIỎ HÀNG & ĐIỀU KHIỂN SIDEBAR
+    // 3. CẬP NHẬT GIỎ HÀNG & ĐIỀU KHIỂN SIDEBAR (3 GẠCH -> SAO 4 CÁNH -> MỞ SIDEBAR, BẤM LẠI -> ĐÓNG)
     try {
         const cart = JSON.parse(localStorage.getItem('cart')) || [];
         const countEl = document.getElementById('cart-count');
         if (countEl) countEl.innerText = cart.reduce((sum, item) => sum + (item.soLuong || 0), 0);
     } catch (e) { }
 
-    if (typeof window.toggleSidebarMenu !== 'function') {
-        window.toggleSidebarMenu = function () {
-            document.getElementById('left-sidebar')?.classList.toggle('open');
-            document.getElementById('sidebar-overlay')?.classList.toggle('active');
-        };
-    }
+    let menuAnimTimer = null;
+    let sidebarOpenTimer = null;
+    let isSidebarOpen = false;
+
+    window.toggleSidebarMenu = function () {
+        const sidebar = document.getElementById('left-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const menuBtn = document.querySelector('.menu-btn');
+        if (!sidebar || !overlay) return;
+
+        if (menuAnimTimer) {
+            clearTimeout(menuAnimTimer);
+            menuAnimTimer = null;
+        }
+        if (sidebarOpenTimer) {
+            clearTimeout(sidebarOpenTimer);
+            sidebarOpenTimer = null;
+        }
+
+        if (!isSidebarOpen) {
+            isSidebarOpen = true;
+            // Đổi 3 gạch thành sao 4 cánh trước
+            if (menuBtn) {
+                menuBtn.classList.remove('is-closing');
+                void menuBtn.offsetWidth;
+                menuBtn.classList.add('is-open');
+            }
+            // Sau khi sao 4 cánh hiện ra thì mới trượt mở sidebar
+            sidebarOpenTimer = setTimeout(() => {
+                sidebar.classList.add('open');
+                overlay.classList.add('active');
+            }, 260);
+        } else {
+            isSidebarOpen = false;
+            // Ẩn sidebar ngay với animation trượt mượt
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            // Tách sao 4 cánh thành 3 gạch
+            if (menuBtn) {
+                menuBtn.classList.remove('is-open');
+                void menuBtn.offsetWidth;
+                menuBtn.classList.add('is-closing');
+                menuAnimTimer = setTimeout(() => {
+                    menuBtn.classList.remove('is-closing');
+                }, 400);
+            }
+        }
+    };
+
     if (typeof window.toggleSubmenu !== 'function') {
         window.toggleSubmenu = function (el) {
             el?.parentElement?.classList.toggle('open');
@@ -619,7 +899,7 @@ function setupGlobalLayout() {
 
             if (localStorage.getItem('rootvn_sfx') === 'on') window.playWoodClickSfx();
 
-            if (document.body.classList.contains('btn-fx-enabled')) {
+            if (document.body.classList.contains('btn-fx-enabled') && !target.classList.contains('menu-btn')) {
                 const rect = target.getBoundingClientRect();
                 const ripple = document.createElement('span');
                 ripple.className = 'wood-ripple';
@@ -742,7 +1022,6 @@ function setupGlobalLayout() {
 
 function initGlobalSearchBar() {
     let searchContainer = document.getElementById('search-bar-container');
-    // Giữ nguyên thanh tìm kiếm cục bộ nếu trang hiện tại đã có ô tìm kiếm riêng
     if (searchContainer && (document.getElementById('product-search-input') || document.getElementById('faction-search-input'))) {
         return;
     }
@@ -780,7 +1059,6 @@ function initGlobalSearchBar() {
 
         let html = '';
 
-        // 1. Gợi ý từ cache Phe Phái
         try {
             const facCache = JSON.parse(sessionStorage.getItem('rootvn_cache_factions') || 'null');
             const matchedFactions = (facCache?.data || []).filter(f =>
@@ -801,7 +1079,6 @@ function initGlobalSearchBar() {
             }
         } catch (e) { }
 
-        // 2. Gợi ý từ cache Sản Phẩm
         try {
             const prodCache = JSON.parse(sessionStorage.getItem('rootvn_cache_products') || 'null');
             const matchedProds = (prodCache?.data || []).filter(sp =>
@@ -822,7 +1099,6 @@ function initGlobalSearchBar() {
             }
         } catch (e) { }
 
-        // 3. Lối tắt nhanh
         const quickLinks = [
             { title: 'Luật chơi ROOT Tiếng Việt', sub: 'Tra cứu luật cơ bản & nâng cao', url: 'luat-choi-root.html', icon: 'fa-book' },
             { title: 'Trình Tạo Bàn Chơi ROOT (Setup)', sub: 'Chia phe & tính Reach tự động', url: 'setup.html', icon: 'fa-chess-board' },
@@ -850,7 +1126,6 @@ function initGlobalSearchBar() {
     input.addEventListener('input', () => renderSearchResults(input.value));
     btn.addEventListener('click', () => renderSearchResults(input.value));
 
-    // Tự đóng thanh tìm kiếm khi bấm ra vùng bên ngoài
     document.addEventListener('click', (e) => {
         if (!searchContainer.classList.contains('search-bar-hidden') &&
             !searchContainer.contains(e.target) &&
@@ -860,14 +1135,10 @@ function initGlobalSearchBar() {
     });
 }
 
-// =========================================================================
-// RƯƠNG KHO BÁU SĂN GIFTCODE NGẪU NHIÊN TRÊN TRANG WEB
-// =========================================================================
 async function initMysteryGiftChest() {
     const path = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (path.startsWith('admin') || ['cai-dat.html', 'gio-hang.html', 'dang-nhap.html'].includes(path)) return;
 
-    // Tỉ lệ 28% xuất hiện mỗi lần chuyển trang
     if (Math.random() > 0.28) return;
 
     try {
@@ -963,4 +1234,3 @@ async function initMysteryGiftChest() {
 }
 
 document.addEventListener('DOMContentLoaded', setupGlobalLayout);
-
